@@ -1,0 +1,38 @@
+[project]
+name = "getnet-multi-agent"
+version = "0.1.0"
+description = "Multi-agent merchant support for Getnet: router, knowledge (RAG + web), support tools, human handoff."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168.0",
+    "uvicorn>=0.56.0",
+    "pydantic>=2.14.4",
+    "langgraph>=1.3.3",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+    "openai>=3.68.0",
+    "fastembed>=0.9.1",
+    "bm25s>=0.3.17",
+    "numpy>=2.5.5",
+    "httpx>=0.29.0",
+    "trafilatura>=2.4.0",
+    "ddgs>=9.16.1",
+    "tavily-python>=0.8.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["eval: needs a real LLM and network (not run in CI)"]
+addopts = "-q -m 'not eval'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
