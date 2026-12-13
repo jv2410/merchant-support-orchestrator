@@ -1,4 +1,4 @@
-.PHONY: install test lint hooks
+.PHONY: install test lint hooks scan
 
 install:
 	uv sync
@@ -11,3 +11,6 @@ lint:
 
 hooks:
 	git config core.hooksPath .githooks
+
+scan:
+	gitleaks git --no-banner --redact .

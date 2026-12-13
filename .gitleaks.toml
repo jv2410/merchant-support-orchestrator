@@ -1,0 +1,9 @@
+# Default gitleaks rules plus a rule for Google API keys in the newer "AQ." format.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "google-api-key-aq"
+description = "Google API key (AQ. format)"
+regex = '''AQ\.[A-Za-z0-9_\-]{40,}'''
+keywords = ["AQ."]
