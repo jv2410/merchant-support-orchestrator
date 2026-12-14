@@ -69,8 +69,10 @@ class GraphState(TypedDict, total=False):
     conversation_id: str
     trace_id: str
     mode: Literal["full", "degraded"]
-    # Input after the guard.
+    # Input: the raw message is cleared by the guard, which keeps only the masked copy.
+    message_raw: str
     message_masked: str
+    block_reason: str | None
     history: list[dict]
     blocked: bool
     # Router output.

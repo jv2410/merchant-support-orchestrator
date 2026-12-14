@@ -2,9 +2,24 @@
 
 from langgraph.graph import END, START, StateGraph
 
-from app.agents import escalation, knowledge, router, support, synthesizer
+from app.agents import escalation, guard, knowledge, router, support, synthesizer
 from app.agents.common import Deps
 from app.state import GraphState
+
+
+def guard_node(state: GraphState) -> dict:
+    result = guard.run_guard(state.get("message_raw", ""))
+    return {
+        "message_raw": "",  # PII never travels further than this node
+        "message_masked": result.masked,
+        "blocked": result.blocked,
+        "block_reason": result.reason,
+        "route": [*state.get("route", []), "guard"],
+    }
+
+
+def after_guard(state: GraphState) -> str:
+    return "synthesizer" if state.get("blocked") else "router"
 
 
 def after_router(state: GraphState) -> str:
@@ -20,13 +35,15 @@ def after_support(state: GraphState) -> str:
 
 def build_graph(deps: Deps, checkpointer=None):
     g = StateGraph(GraphState)
+    g.add_node("guard", guard_node)
     g.add_node("router", lambda s: router.route(s, deps))
     g.add_node("knowledge", lambda s: knowledge.answer(s, deps))
     g.add_node("support", lambda s: support.resolve(s, deps))
     g.add_node("escalation", lambda s: escalation.escalate(s, deps))
     g.add_node("synthesizer", lambda s: synthesizer.synthesize(s, deps))
 
-    g.add_edge(START, "router")
+    g.add_edge(START, "guard")
+    g.add_conditional_edges("guard", after_guard, ["router", "synthesizer"])
     g.add_conditional_edges(
         "router",
         after_router,

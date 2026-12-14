@@ -82,7 +82,7 @@ def create_app(
             "conversation_id": conversation_id,
             "trace_id": trace_id,
             "mode": "full",
-            "message_masked": req.message,
+            "message_raw": req.message,
             "history": [],
             "route": [],
             "usage": Usage(),
