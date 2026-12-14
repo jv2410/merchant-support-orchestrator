@@ -18,7 +18,7 @@ Demo video: _link added on submission_.
 ### Goals not met
 
 - **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (10/10 on `gemini-3.8-flash`); identical recordings differ by about ±2, so one recording is not proof. The weakest answer is S04 (Pix without a bank account): it passes the code checks in 6 of 6 knowledge-v6 runs, but omits that the merchant links a receiving account of their choice (Claude judge correctness 3/5) — [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), replayed in CI.
-- **Prompt examples leaked evaluation questions:** five router examples and the Support example copied challenge questions until `3518cdf`, and a final review found that the Synthesizer example still carries S05's and S08's seeded answers and the Knowledge example is close to S09. All published results, including `pass3v4`, were measured with those examples; the fix and a new recording wait for the Gemini key (HTTP 402 since 2026-12-14 13:00).
+- **Prompt examples leaked evaluation questions:** fixed in two passes: router/support examples in `3518cdf`, synthesizer/knowledge examples in `4e21a9b` (invented products, values, codes and terminals; `tests/unit/test_prompt_leakage.py` now checks the whole text of every prompt against evaluation questions and seeded values). Every result before the next recording (pending: the Gemini key returns HTTP 402 since 2026-12-14 13:00), including `pass3v4`, used leaky examples.
 - **Human check is small and not blind:** Human check: 10 answers labelled from an AI-drafted (Claude) pre-fill, reviewed and corrected by the author against the cited sources; single labeller; not a blind label. Agreement: Claude judge 7/10 (correctness) and 8/10 (groundedness) exact, Gemini judge 8/10 and 10/10, all within ±1.
 - **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in `sealed1`).
 - **Retrieval has no effective relevance threshold:** 5/5 off-topic queries return passages; the router's `out_of_scope`, Knowledge's refusal and the degraded-mode vocabulary rule stop them.
@@ -131,7 +131,7 @@ Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without a
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 232 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 234 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -268,7 +268,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 232 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 234 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -682,6 +682,10 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 113 | 13:20 | 988 | docs | `3533ff1` docs(readme): model choice table; Gemini 4 Hydrogen not measured (HTTP 402 billing on every Gemini call) |
 | 114 | 13:20 | 989 | docs | `b169fcb` docs(readme): evaluator guide rows named after the challenge's areas |
 | 115 | 13:23 | 991 | docs | `ecbd6d8` docs: fix the 41 coherence-audit findings (README, spec deviations, plan, research) |
+| 116 | 13:24 | 992 | tests | `b182f67` test(docs): README headline numbers and replay commands must match the result files |
+| 117 | 13:26 | 995 | docs | `184bad7` docs(readme): clean-clone Docker timings measured on Apple Silicon (build 212 s, ready 38 s, first answer 0.48 s) |
+| 118 | 13:31 | 999 | docs | `7f43bce` docs(readme): shorter goals not met; the remaining prompt leak stated; S06 17/18; 61 min from spec to core-end |
+| 119 | 13:32 | 1001 | fix | `4e21a9b` fix(prompts): second leak pass: synthesizer, knowledge and support examples use invented products, values, codes and terminals |
 
 This README commit and later ones follow the table; run the script for the full list.
 
