@@ -244,7 +244,15 @@ Failures, read one by one:
 
 S01 is the case whose answer varies between runs; S08's run-3 failure was the deterministic bug above, not variance.
 
-**pass^3 was not measured.** The run started (`evals/run_eval.py --repeat 3` on S01–S10) but the Gemini free-tier quota, **500 requests per day for this model** (HTTP 429 "Quota exceeded … generate_content_free_tier_requests, limit: 500"), ran out after the day's evaluations; 27 of 30 answers came from degraded mode. The file is kept and marked invalid ([`e2e-pass3-INVALID-free-tier-quota-exhausted-…json`](evals/results/)). It is a real-world check of the quota threat: all 30 requests were answered (degraded), none failed. pass^3 runs again when the quota resets. The fixes made after run 3 (follow-up bug, operator role, history, guard, prompts, router plan) are covered by tests but **not yet measured end to end**.
+**pass^3 on the 10 challenge scenarios** (after all the fixes from the review, `gemini-3.5-flash-lite`, 30/30 answers in full mode; [`e2e-pass3-gemini-3.5-flash-lite-2026-12-14T0037.json`](evals/results/)):
+
+| | Value |
+|---|---|
+| **pass^3** (scenario passes in all 3 runs) | **5/10 = 0.50** (S02, S05, S07, S09, S10) |
+| pass@1 per run | 0.8 · 0.7 · 0.5 (mean 0.667) |
+| Latency p50 / p95 | ≈ 3.3 s / 5.5–6.5 s |
+
+Per scenario: S01 1/3 (verifier rejected twice → handoff in 2 runs), S03 2/3 and S08 2/3 (in one run each the answer had the official rule or steps but **no `[n]` citation, so no source was attached** — the code-graded citation check fails), S04 0/3 (refusal or partial answer), S06 0/3 (cites the fees page and a blog instead of the advance help pages). A first attempt the evening before is kept and marked invalid: the free-tier quota (500 requests/day for this model, HTTP 429) ran out mid-run and 27/30 answers came from degraded mode ([`e2e-pass3-INVALID-…json`](evals/results/)); all 30 requests were still answered.
 
 ### LLM judge on the 10 challenge scenarios
 
@@ -412,6 +420,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 44 | 23:30 | 158 | build | `4c69eac` feat(graph): respect the router's plan; Knowledge -> Support hop decided in code |
 | 45 | 00:03 | 191 | tests | `22765dd` test(evals): held-out retrieval with the router's query; pass^3 attempt invalid (free-tier quota) |
 | 46 | 00:04 | 193 | spec | `24c7db4` docs(spec): collaboration rule matches the graph (router plan kept, both hops) |
+| 47 | 00:04 | 193 | docs | `8dd9e29` docs(readme): sync timeline |
 
 This README commit and later ones follow the table; run the script for the full list.
 
