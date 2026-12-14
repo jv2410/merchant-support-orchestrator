@@ -36,7 +36,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [ ] T26 Degraded mode: rule router + glossary, extractive Knowledge, templated tools (AC-O5)
 - [ ] T14 Verifier with one retry and handoff (AC-G1, AC-G2)
 - [ ] T15 LLM retry + provider fallback chain (AC-S6)
-- [ ] T16 Conversation memory with ownership (AC-M1)
+- [x] T16 Conversation memory with ownership (AC-M1)
 - [ ] T17 Escalation: idempotent ticket, `interrupt()`, operator reply, resume (AC-H1, AC-H2)
 - [ ] T18 Observability: JSON logs, merchant_ref, tokens/cost, prompt version (AC-O3)
 

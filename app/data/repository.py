@@ -52,3 +52,37 @@ def terminals(db_path: str, merchant_id: str) -> list[dict]:
             (merchant_id,),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def conversation_owner(db_path: str, conversation_id: str) -> str | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT merchant_id FROM conversations WHERE conversation_id = ?", (conversation_id,)
+        ).fetchone()
+    return row["merchant_id"] if row else None
+
+
+def create_conversation(db_path: str, conversation_id: str, merchant_id: str, now: str) -> None:
+    with connect(db_path) as conn:
+        conn.execute(
+            "INSERT INTO conversations (conversation_id, merchant_id, created_at) VALUES (?, ?, ?)",
+            (conversation_id, merchant_id, now),
+        )
+
+
+def add_message(db_path: str, conversation_id: str, role: str, content: str, now: str) -> None:
+    with connect(db_path) as conn:
+        conn.execute(
+            "INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, ?, ?, ?)",
+            (conversation_id, role, content, now),
+        )
+
+
+def messages(db_path: str, conversation_id: str, limit: int = 50) -> list[dict]:
+    with connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT role, content, created_at FROM messages WHERE conversation_id = ?"
+            " ORDER BY id DESC LIMIT ?",
+            (conversation_id, limit),
+        ).fetchall()
+    return [dict(r) for r in reversed(rows)]

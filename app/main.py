@@ -3,18 +3,21 @@
 import logging
 import time
 import uuid
+from datetime import UTC, datetime
 
-from fastapi import FastAPI, Header
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from app.agents.common import TEMPLATES, Deps
 from app.auth import authenticate, check_identity
 from app.config import Settings, load_settings
+from app.data import repository
 from app.data.seed import seed
 from app.graph import build_graph
 from app.state import Handoff, Source, Usage
 
 log = logging.getLogger("app.api")
+MEMORY_TURNS = 3  # previous exchanges given to the agents as context
 
 
 class ChatRequest(BaseModel):
@@ -76,14 +79,21 @@ def create_app(
         check_identity(principal, req.user_id)
         started = time.perf_counter()
         trace_id = uuid.uuid4().hex[:16]
+        now = datetime.now(UTC).isoformat(timespec="seconds")
         conversation_id = req.conversation_id or uuid.uuid4().hex
+        owner = repository.conversation_owner(db_path, conversation_id)
+        if owner is None:
+            repository.create_conversation(db_path, conversation_id, principal.id, now)
+        elif owner != principal.id:
+            raise HTTPException(status_code=404, detail="conversation_not_found")
+        history = repository.messages(db_path, conversation_id, limit=MEMORY_TURNS * 2)
         state = {
             "merchant_id": principal.id,  # from the API key, never from the body or the LLM
             "conversation_id": conversation_id,
             "trace_id": trace_id,
             "mode": "full",
             "message_raw": req.message,
-            "history": [],
+            "history": history,
             "route": [],
             "usage": Usage(),
         }
@@ -93,6 +103,10 @@ def create_app(
         except Exception:
             log.exception("graph_failed", extra={"trace_id": trace_id})
             result, answer, mode = state, TEMPLATES["unavailable"], "degraded"
+        # Only the masked message is stored: memory never keeps raw PII.
+        stored = result.get("message_masked") or "[message blocked by the guard]"
+        repository.add_message(db_path, conversation_id, "user", stored, now)
+        repository.add_message(db_path, conversation_id, "assistant", answer, now)
         return ChatResponse(
             answer=answer,
             conversation_id=conversation_id,
@@ -104,5 +118,15 @@ def create_app(
             trace_id=trace_id,
             latency_ms=int((time.perf_counter() - started) * 1000),
         )
+
+    @app.get("/conversations/{conversation_id}")
+    def conversation(conversation_id: str, x_api_key: str | None = Header(default=None)):
+        principal = authenticate(db_path, x_api_key)
+        if repository.conversation_owner(db_path, conversation_id) != principal.id:
+            raise HTTPException(status_code=404, detail="conversation_not_found")
+        return {
+            "conversation_id": conversation_id,
+            "messages": repository.messages(db_path, conversation_id),
+        }
 
     return app
