@@ -159,3 +159,26 @@ def wrap_web_tools(module, cassette: Cassette, mode: str) -> None:
             return result
 
         setattr(module, name, wrapper)
+
+
+def wrap_query_embeddings(module, cassette: Cassette, mode: str) -> None:
+    """Records or replays the query embeddings of `module.embed` (app.rag.index).
+
+    The embedding model's output differs slightly between CPUs (arm64 vs x86), which can
+    reorder near-equal passages and change what is sent to the LLM. Replaying the recorded
+    vectors makes a replay independent of the machine; ranking itself is deterministic."""
+    import numpy as np
+
+    real = module.embed
+
+    def wrapper(texts, model):
+        key = tool_key("embed", (list(texts),), {})
+        if mode == "replay":
+            return np.array(cassette.next(key)["response"], dtype=np.float32)
+        vectors = real(texts, model)
+        cassette.record(
+            {"call_hash": key, "agent": "tool:embed", "response": vectors.astype(float).tolist()}
+        )
+        return vectors
+
+    module.embed = wrapper

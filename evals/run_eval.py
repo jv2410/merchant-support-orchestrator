@@ -151,8 +151,10 @@ def record_or_replay(args, only) -> None:
         RecordingLLM,
         ReplayLLM,
         code_fingerprint,
+        wrap_query_embeddings,
         wrap_web_tools,
     )
+    from app.rag import index as rag_index
     from app.tools import web_tools
 
     name = args.record or args.replay
@@ -167,6 +169,7 @@ def record_or_replay(args, only) -> None:
         settings = load_settings()
         cassette = Cassette(tape)
         wrap_web_tools(web_tools, cassette, "record")
+        wrap_query_embeddings(rag_index, cassette, "record")
         llm = RecordingLLM(OpenAICompatClient(settings.providers), cassette)
         runs = [
             run(only, args.pause, llm=llm, model=settings.providers[0].model)
@@ -223,6 +226,8 @@ def record_or_replay(args, only) -> None:
     os.environ.update(meta.get("env", {}))  # ablation switches the run was recorded with
     cassette = Cassette(tape)
     wrap_web_tools(web_tools, cassette, "replay")
+    if any(e[0]["agent"] == "tool:embed" for e in cassette._entries.values()):
+        wrap_query_embeddings(rag_index, cassette, "replay")  # recordings made before keep live
     only = set(meta["only"]) if meta["only"] else None
     recorded_runs = meta.get("runs") or [meta["cases"]]  # older single-run recordings
     diffs, rates = [], []
