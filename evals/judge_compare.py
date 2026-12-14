@@ -63,7 +63,46 @@ def against_humans(judge_file: Path, labels: dict[str, dict]) -> dict:
     return {k: stats([(judged[i][k], int(labels[i][k])) for i in ids]) for k in KEYS}
 
 
+BLIND_JUDGES = {  # judge name -> judge files of the answers the blind labels refer to
+    judge: [
+        ROOT / "evals/results" / f"judge-e2e-{run}-by-{judge}-passages-tools-2026-12-14.json"
+        for run in ("pass3v6-gemini-3.5-flash-lite", "sealed3-gemini-3.5-flash-lite")
+    ]
+    for judge in ("claude-sonnet-5-5", "gemini-3.8-flash")
+}
+
+
+def blind_agreement(labels_file: Path) -> dict:
+    """Blind human labels for pass3v6 run 1 (S01-S10) and sealed3 (T01-T10) against both
+    judges of the same answers (judge-v2, passages + tool results)."""
+    labels = human_labels(labels_file)
+    result = {"labels": labels_file.name, "n_labelled": len(labels), "judges": {}}
+    for judge, files in BLIND_JUDGES.items():
+        judged = {i: r for f in files for i, r in scores(f).items()}
+        ids = sorted(judged.keys() & labels.keys())
+        apart = [
+            {
+                "id": i,
+                **{f"{k}_human": int(labels[i][k]) for k in KEYS},
+                **{f"{k}_judge": judged[i][k] for k in KEYS},
+            }
+            for i in ids
+            if any(abs(judged[i][k] - int(labels[i][k])) > 1 for k in KEYS)
+        ]
+        result["judges"][judge] = {
+            **{k: stats([(judged[i][k], int(labels[i][k])) for i in ids]) for k in KEYS},
+            "more_than_1_apart": apart,
+        }
+    return result
+
+
 def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "--blind":
+        result = blind_agreement(Path(sys.argv[2]))
+        out = ROOT / "evals/results/agreement-blind-human-vs-judges-pass3v6-sealed3.json"
+        out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+        print(json.dumps(result, indent=2, ensure_ascii=False), f"\nsaved {out}")
+        return
     if len(sys.argv) == 3:
         print(json.dumps(compare(Path(sys.argv[1]), Path(sys.argv[2])), indent=2))
         return

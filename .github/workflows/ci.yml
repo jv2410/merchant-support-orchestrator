@@ -18,7 +18,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run pytest
       - name: replay the recorded real-model eval run without a key (fails on any miss or diff)
-        run: REPLAY_DEBUG=miss uv run python -m evals.run_eval --replay pass3v7
+        run: REPLAY_DEBUG=miss uv run python -m evals.run_eval --replay pass3v8
 
   secrets:
     name: secret scan (gitleaks)

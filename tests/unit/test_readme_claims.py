@@ -29,18 +29,20 @@ def test_every_replay_command_names_the_recording_ci_replays():
     assert set(named) == {ci}, named
 
 
-def test_pass_hat_3_matches_the_recorded_results():
+def test_pass_hat_k_matches_the_recorded_results():
     ci = _ci_recording()
-    free = _result(f"e2e-{ci}-gemini-3.5-flash-lite.json")["pass_hat_3"]
-    paid = _result(f"e2e-{ci}-flash38-gemini-3.8-flash.json")["pass_hat_3"]
-    claim = f"pass^3 = **{round(free * 10)}/10** on the default model ({round(paid * 10)}/10 on"
+    free = _result(f"e2e-{ci}-gemini-3.5-flash-lite.json")
+    paid = _result(f"e2e-{ci}-flash38-gemini-3.8-flash.json")
+    k = free["k"]
+    score = lambda run: round(run[f"pass_hat_{k}"] * 10)  # noqa: E731
+    claim = f"pass^{k} = **{score(free)}/10** on the default model ({score(paid)}/10 on"
     assert claim in README
 
 
-def test_run8_and_sealed5_match_their_result_files():
-    run5 = _result("e2e-run8-gemini-3.5-flash-lite.json")
+def test_run9_and_sealed6_match_their_result_files():
+    run5 = _result("e2e-run9-gemini-3.5-flash-lite.json")
     assert f"{run5['passed']}/{run5['total']} = {run5['pass_at_1']:.3f}" in README
-    sealed = _result("e2e-sealed5-gemini-3.5-flash-lite.json")
+    sealed = _result("e2e-sealed6-gemini-3.5-flash-lite.json")
     assert f"pass@1 {sealed['passed']}/{sealed['total']} = {sealed['pass_at_1']:.2f}" in README
 
 

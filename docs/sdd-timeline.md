@@ -146,6 +146,10 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 138 | 15:19 | 1107 | build | `7ba081e` feat(ops): Grafana dashboard for the /metrics counters (deploy/grafana-dashboard.json) |
 | 139 | 15:37 | 1126 | tests | `a436a5f` test(evals): re-record after the answer-quality fixes: pass^3 9/10 free, 8/10 paid; run7 35/37; sealed4 9/10 |
 | 140 | 15:41 | 1129 | fix | `86f1cd6` fix(support): an account question is never answered without reading the account data |
+| 141 | 15:51 | 1139 | tests | `46aa59e` test(evals): re-record the 37-case eval (run8, 34/37) and the sealed set (sealed5, 9/10) after the Support data rule |
+| 142 | 15:53 | 1141 | tests | `feb6ff5` test(evals): fresh set of 60 cases, committed before any run |
+| 143 | 15:54 | 1142 | fix | `e5bbc05` fix(prompts): examples use a fictional product (Maquininha Exemplo X1), not the real Get Lite |
+| 144 | 16:03 | 1151 | other | `5bceb0c` evals(fresh): remove 11 near-duplicates of older sets and tighten 4 expectations, before the first run |
 
 This commit and later ones follow the table; run the script for the full list.
 

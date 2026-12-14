@@ -109,6 +109,30 @@
       "pass_hat_3": 0.8,
       "p50_ms": 13526,
       "p95_ms": 57767
+    },
+    {
+      "recording": "pass3v8",
+      "model": "gemini-3.5-flash-lite",
+      "questions": 50,
+      "llm_calls": 189,
+      "input_tokens": 381004,
+      "output_tokens": 12400,
+      "usd_per_question_paid_tier": 0.00291,
+      "pass_hat_5": 0.9,
+      "p50_ms": 3823,
+      "p95_ms": 6677
+    },
+    {
+      "recording": "pass3v8-flash38",
+      "model": "gemini-3.8-flash",
+      "questions": 50,
+      "llm_calls": 189,
+      "input_tokens": 392101,
+      "output_tokens": 15693,
+      "usd_per_question_paid_tier": 0.00706,
+      "pass_hat_5": 0.9,
+      "p50_ms": 15003,
+      "p95_ms": 54931
     }
   ],
   "claude_answer_column": "not run: the OpenAI-compatible client sends temperature=0 and response_format json_object, both rejected by claude-sonnet-5-5 (HTTP 400)",
@@ -339,6 +363,42 @@
       "usd_per_judged_answer": 0.00188
     },
     {
+      "judge_file": "judge-e2e-pass3v8-flash38-gemini-3.8-flash-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 38754,
+      "output_tokens": 1221,
+      "usd_total": 0.0897,
+      "usd_per_judged_answer": 0.00897
+    },
+    {
+      "judge_file": "judge-e2e-pass3v8-flash38-gemini-3.8-flash-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 22816,
+      "output_tokens": 467,
+      "usd_total": 0.0189,
+      "usd_per_judged_answer": 0.00189
+    },
+    {
+      "judge_file": "judge-e2e-pass3v8-gemini-3.5-flash-lite-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 38157,
+      "output_tokens": 1131,
+      "usd_total": 0.0876,
+      "usd_per_judged_answer": 0.00876
+    },
+    {
+      "judge_file": "judge-e2e-pass3v8-gemini-3.5-flash-lite-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 22334,
+      "output_tokens": 476,
+      "usd_total": 0.0185,
+      "usd_per_judged_answer": 0.00185
+    },
+    {
       "judge_file": "judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2-by-claude-sonnet-5-5-2026-12-14.json",
       "judge_model": "claude-sonnet-5-5",
       "answers_judged": 10,
@@ -364,6 +424,24 @@
       "output_tokens": 479,
       "usd_total": 0.0085,
       "usd_per_judged_answer": 0.00085
+    },
+    {
+      "judge_file": "judge-e2e-sealed3-gemini-3.5-flash-lite-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 30496,
+      "output_tokens": 1278,
+      "usd_total": 0.0738,
+      "usd_per_judged_answer": 0.00738
+    },
+    {
+      "judge_file": "judge-e2e-sealed3-gemini-3.5-flash-lite-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 17610,
+      "output_tokens": 466,
+      "usd_total": 0.015,
+      "usd_per_judged_answer": 0.0015
     }
   ],
   "gemini_4_hydrogen": "measured in pass3v6-hydrogen after the key was recharged; earlier HTTP 402 noted in the README"

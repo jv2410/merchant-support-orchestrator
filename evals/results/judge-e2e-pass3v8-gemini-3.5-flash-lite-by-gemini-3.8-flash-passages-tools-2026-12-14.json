@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T16:20:40",
+  "judged_run": "e2e-pass3v8-gemini-3.5-flash-lite.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": true,
+  "input_tokens": 22334,
+  "output_tokens": 476,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately describes the Get Smart features and notes the lack of a comparison sheet, but misses the rental pricing and features for the Get Clássica.",
+      "input_tokens": 2853,
+      "output_tokens": 51
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all key facts from the tool result, including the date, temperatures, conditions, and data source.",
+      "input_tokens": 562,
+      "output_tokens": 44
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately addresses all key facts from the reference answer and tool results, and correctly cites the official receiving plan rules supported by the provided text.",
+      "input_tokens": 3494,
+      "output_tokens": 49
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant mentions Get Conta but misses the key fact that merchants can link an account at a bank of their choice in the app, and does not address whether an account is strictly required.",
+      "input_tokens": 2671,
+      "output_tokens": 57
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline terminal and its specific error code, and provides the exact troubleshooting steps from the official documentation.",
+      "input_tokens": 2061,
+      "output_tokens": 44
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately explains how receivables advance works with the app, fees, and the R$ 50 minimum, but omits that it can also be configured automatically or via the portal.",
+      "input_tokens": 2548,
+      "output_tokens": 58
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the euro exchange rate along with the required timestamp and source, fully supported by the tool result.",
+      "input_tokens": 500,
+      "output_tokens": 43
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately covers all key facts and troubleshooting steps, fully supported by the provided data and official documentation.",
+      "input_tokens": 2342,
+      "output_tokens": 41
+    },
+    {
+      "id": "S09",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant correctly states that a sale can be split into up to 48 installments, but omits the detail that the maximum term depends on the card issuer.",
+      "input_tokens": 2557,
+      "output_tokens": 53
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and correctly answers the question, fully supported by the provided text.",
+      "input_tokens": 2746,
+      "output_tokens": 36
+    }
+  ]
+}

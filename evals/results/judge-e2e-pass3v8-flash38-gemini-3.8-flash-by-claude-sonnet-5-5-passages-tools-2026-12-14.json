@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T16:21:09",
+  "judged_run": "e2e-pass3v8-flash38-gemini-3.8-flash.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": false,
+  "input_tokens": 38754,
+  "output_tokens": 1221,
+  "mean_correctness": 4.6,
+  "mean_groundedness": 4.3,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 3,
+      "reason": "The answer describes Get Smart's features correctly but omits the R$ 79,90 / R$ 129,90 rental prices and says nothing distinguishing Get Clássica, and it wrongly says pricing is not provided; the citations are also mismatched, with the currency-converter claim attributed to [3] instead of [2] and the Smart features to [1, 2] instead of [3].",
+      "input_tokens": 4517,
+      "output_tokens": 148
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reproduces the tool result exactly (date, thunderstorm summary, 21.7-28.4°C, 75% rain chance) and names Open-Meteo as the source, with no invented values.",
+      "input_tokens": 1135,
+      "output_tokens": 88
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches all key facts (R$ 494,23 total, R$ 32,90 Pix paid, R$ 461,33 scheduled for Dec 15, plan options same day/2 business days/30 days); the only unsupported detail is the 31-day standard-plan claim, which the passage supports via its example, and the answer says the 2-day rule is conditional on the plan.",
+      "input_tokens": 5579,
+      "output_tokens": 145
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "The answer covers the key facts (a receiving account is linked, Get Conta is a digital account that can receive Pix sales, and the sources do not say whether another bank's account can be used), but it never says Get Conta is free and it asserts 'Yes, you need an account' more firmly than the sources support, while the reference notes they do not state this plainly; the citations are also slightly mismatched, since the Get Conta bank/branch/account details come from passage 5 rather than 3, and passage 3 only mentions the registered account.",
+      "input_tokens": 4773,
+      "output_tokens": 189
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer identifies the offline Get Smart (T-1988-A) with ADQ 1-84, gives the official Function 25/46 steps and the Wi-Fi reconfiguration steps, and every claim matches the tool data and passages (the only slight rewording is giving the date instead of 'yesterday').",
+      "input_tokens": 3417,
+      "output_tokens": 124
+    },
+    {
+      "id": "S06",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers all key facts (advance credit sales earlier, app/portal with one-off and automatic options, R$50 minimum, fee). The steps and minimum are supported by passage [4], but some citations are misattributed (e.g., [2] for steps that are in [4]) and the claim that the fee depends on 'receivable dates' is only loosely supported.",
+      "input_tokens": 4299,
+      "output_tokens": 139
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the rate (6.21 BRL), timestamp, and source exactly as returned by the tool, with no invented values.",
+      "input_tokens": 1033,
+      "output_tokens": 65
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches all key facts (R$ 89,90 at 15:12 on T-1988-A, ADQ 1-50 card read error, and the official Function/38/Inicialização/test sale steps), and every claim is supported by the tool results and passage [1].",
+      "input_tokens": 3713,
+      "output_tokens": 108
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the limit and interest depend on the card issuer, matching the reference, and the card-machine simulation steps (credit > crediário) are supported by passage [2].",
+      "input_tokens": 5207,
+      "output_tokens": 85
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer correctly says yes, Payment Link can be shared via WhatsApp, matching the key facts; it omits the WhatsApp Business discontinuation context (minor), and all claims are supported by passages [1] and [2], though 'Minha Conta Portal' and 'digital wallets' are mixed from sources slightly.",
+      "input_tokens": 5081,
+      "output_tokens": 130
+    }
+  ]
+}

@@ -122,16 +122,17 @@ def judge(
     data = data["runs"][0] if "runs" in data else data  # pass^k file: judge its first run
     generator = data.get("provider") or ("gemini" if "gemini" in data["model"] else "")
     run = {c["id"]: c for c in data["cases"]}
-    refs = {
-        json.loads(line)["id"]: json.loads(line)
-        for line in (ROOT / "evals/references.jsonl").open(encoding="utf-8")
-    }
-    questions = {
-        json.loads(line)["id"]: json.loads(line)["message"]
-        for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")
-    }
+    refs, questions = {}, {}
+    for name in ("references.jsonl", "references_sealed.jsonl", "references_fresh.jsonl"):
+        for line in (ROOT / "evals" / name).open(encoding="utf-8"):
+            refs[json.loads(line)["id"]] = json.loads(line)
+    for name in ("dataset.jsonl", "sealed_test.jsonl", "fresh_set.jsonl"):
+        for line in (ROOT / "evals" / name).open(encoding="utf-8"):
+            questions[json.loads(line)["id"]] = json.loads(line)["message"]
+    # the 10 challenge scenarios, or every case of a sealed or fresh run
+    ids = [i for i in run if i in refs and (i in SCENARIOS or i[0] in "TF")]
     rows = []
-    for sid in SCENARIOS:
+    for sid in ids:
         case, ref = run[sid], refs[sid]
         user = (
             f"Question: {questions[sid]}\n\nReference answer: {ref['reference']}\n"

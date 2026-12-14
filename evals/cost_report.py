@@ -61,7 +61,7 @@ def report(name: str) -> dict:
         "input_tokens": tin,
         "output_tokens": tout,
         "usd_per_question_paid_tier": round(cost / questions, 5),
-        "pass_hat_3": run["pass_hat_3"],
+        **{k: v for k, v in run.items() if k.startswith("pass_hat_")},  # pass^3 or pass^5
         "p50_ms": int(statistics.median(lat)),
         "p95_ms": lat[int(0.95 * (len(lat) - 1))],
     }

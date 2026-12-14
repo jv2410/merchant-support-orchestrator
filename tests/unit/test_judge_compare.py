@@ -37,3 +37,25 @@ def test_against_humans_uses_only_labelled_rows(tmp_path):
     result = against_humans(judge, labels)
     assert result["correctness"] == {"n": 1, "exact": 1.0, "within_1": 1.0, "mae": 0.0}
     assert result["groundedness"]["mae"] == 2.0
+
+
+def test_blind_agreement_lists_cases_more_than_one_point_apart(tmp_path, monkeypatch):
+    from evals import judge_compare
+
+    claude = _judge(tmp_path, "c.json", {"S01": (5, 5), "T01": (2, 5)})
+    gemini = _judge(tmp_path, "g.json", {"S01": (4, 5), "T01": (5, 5)})
+    monkeypatch.setattr(judge_compare, "BLIND_JUDGES", {"claude": [claude], "gemini": [gemini]})
+    labels = tmp_path / "labels.csv"
+    labels.write_text("id,correctness,groundedness\nS01,5,5\nT01,5,4\n", encoding="utf-8")
+    result = judge_compare.blind_agreement(labels)
+    assert result["n_labelled"] == 2
+    assert result["judges"]["claude"]["more_than_1_apart"] == [
+        {
+            "id": "T01",
+            "correctness_human": 5,
+            "groundedness_human": 4,
+            "correctness_judge": 2,
+            "groundedness_judge": 5,
+        }
+    ]
+    assert result["judges"]["gemini"]["correctness"]["exact"] == 0.5
