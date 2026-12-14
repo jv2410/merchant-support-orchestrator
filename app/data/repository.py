@@ -86,3 +86,76 @@ def messages(db_path: str, conversation_id: str, limit: int = 50) -> list[dict]:
             (conversation_id, limit),
         ).fetchall()
     return [dict(r) for r in reversed(rows)]
+
+
+def conversation_status(db_path: str, conversation_id: str) -> str | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT status FROM conversations WHERE conversation_id = ?", (conversation_id,)
+        ).fetchone()
+    return row["status"] if row else None
+
+
+def set_conversation_status(db_path: str, conversation_id: str, status: str) -> None:
+    with connect(db_path) as conn:
+        conn.execute(
+            "UPDATE conversations SET status = ? WHERE conversation_id = ?",
+            (status, conversation_id),
+        )
+
+
+def create_ticket(
+    db_path: str,
+    ticket_id: str,
+    conversation_id: str,
+    merchant_id: str,
+    turn_key: str,
+    reason: str,
+    summary: str,
+    now: str,
+) -> str:
+    """Idempotent per turn: a retried turn returns the ticket it already created."""
+    with connect(db_path) as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO tickets (ticket_id, conversation_id, merchant_id, turn_key,"
+            " reason, summary, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (ticket_id, conversation_id, merchant_id, turn_key, reason, summary, now),
+        )
+        row = conn.execute(
+            "SELECT ticket_id FROM tickets WHERE turn_key = ?", (turn_key,)
+        ).fetchone()
+    return row["ticket_id"]
+
+
+def open_ticket_for(db_path: str, conversation_id: str) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT ticket_id, reason, status FROM tickets WHERE conversation_id = ?"
+            " AND status = 'awaiting_operator' ORDER BY created_at DESC LIMIT 1",
+            (conversation_id,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def tickets(db_path: str, status: str = "awaiting_operator") -> list[dict]:
+    with connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT ticket_id, conversation_id, reason, summary, status, created_at"
+            " FROM tickets WHERE status = ? ORDER BY created_at",
+            (status,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def ticket(db_path: str, ticket_id: str) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT ticket_id, conversation_id, status FROM tickets WHERE ticket_id = ?",
+            (ticket_id,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def set_ticket_status(db_path: str, ticket_id: str, status: str) -> None:
+    with connect(db_path) as conn:
+        conn.execute("UPDATE tickets SET status = ? WHERE ticket_id = ?", (status, ticket_id))

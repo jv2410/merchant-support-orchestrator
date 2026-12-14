@@ -32,6 +32,10 @@ class ChatRequest(BaseModel):
     conversation_id: str | None = Field(default=None, max_length=64)
 
 
+class OperatorReply(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+
+
 class ChatResponse(BaseModel):
     answer: str
     conversation_id: str
@@ -98,6 +102,22 @@ def create_app(
         elif owner != principal.id:
             raise HTTPException(status_code=404, detail="conversation_not_found")
         history = repository.messages(db_path, conversation_id, limit=MEMORY_TURNS * 2)
+        pending = repository.open_ticket_for(db_path, conversation_id)
+        if pending:  # paused for a human: no agent runs, the message joins the ticket
+            from app.agents.guard import mask_pii
+
+            repository.add_message(db_path, conversation_id, "user", mask_pii(req.message), now)
+            return ChatResponse(
+                answer="An operator is handling this conversation and will reply here.",
+                conversation_id=conversation_id,
+                mode="full" if llm else "degraded",
+                route=["handoff_pending"],
+                tools_used=[],
+                sources=[],
+                handoff=Handoff(ticket_id=pending["ticket_id"], reason=pending["reason"]),
+                trace_id=trace_id,
+                latency_ms=int((time.perf_counter() - started) * 1000),
+            )
         state = {
             "merchant_id": principal.id,  # from the API key, never from the body or the LLM
             "conversation_id": conversation_id,
@@ -159,7 +179,25 @@ def create_app(
             raise HTTPException(status_code=404, detail="conversation_not_found")
         return {
             "conversation_id": conversation_id,
+            "status": repository.conversation_status(db_path, conversation_id),
             "messages": repository.messages(db_path, conversation_id),
         }
+
+    @app.get("/operator/tickets")
+    def list_tickets(x_api_key: str | None = Header(default=None)):
+        authenticate(db_path, x_api_key, role="operator")
+        return {"tickets": repository.tickets(db_path)}
+
+    @app.post("/operator/tickets/{ticket_id}/reply")
+    def reply(ticket_id: str, body: OperatorReply, x_api_key: str | None = Header(default=None)):
+        authenticate(db_path, x_api_key, role="operator")
+        found = repository.ticket(db_path, ticket_id)
+        if not found or found["status"] != "awaiting_operator":
+            raise HTTPException(status_code=404, detail="ticket_not_found")
+        now = datetime.now(UTC).isoformat(timespec="seconds")
+        repository.add_message(db_path, found["conversation_id"], "operator", body.message, now)
+        repository.set_ticket_status(db_path, ticket_id, "answered")
+        repository.set_conversation_status(db_path, found["conversation_id"], "open")
+        return {"ticket_id": ticket_id, "status": "answered"}
 
     return app

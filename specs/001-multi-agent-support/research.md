@@ -44,3 +44,7 @@ Measured with `python -m evals.retrieval_eval` on the 15 eval cases with expecte
 - **Grouped citations `[2, 5]` were not parsed**, so cited pages were missing from `sources`. Fixed with a test.
 - Model choice for the default: `gemini-3.5-flash-lite` answered scenario 1 well in ~4 s; `gemini-3.8-flash` gave a similar answer in ~43 s. Default stays flash-lite.
 - Retrieval eval after the short-chunk factor: recall@5 1.00, MRR 0.791.
+
+## 2026-12-13 · Human handoff design (T17)
+
+The plan proposed LangGraph `interrupt()` with a SQLite checkpointer. The reviewer flagged the risks (node re-run on resume, a new merchant message in an interrupted thread is not a resume, async checkpointer). Implemented instead: the graph run ends at the escalation node; the pause is the conversation status (`awaiting_operator`) plus a persistent, idempotent ticket. While paused, `/chat` runs no agent and appends the masked message to the conversation; `POST /operator/tickets/{id}/reply` delivers the reply and reopens the conversation. Same behavior for AC-H1/AC-H2, fewer moving parts, state visible in plain tables. Escalation triggers: router intent `human`, fraud/chargeback words, router confidence < 0.4, verifier rejecting twice.

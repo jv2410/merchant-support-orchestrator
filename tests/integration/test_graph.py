@@ -24,11 +24,16 @@ def db(tmp_path):
 
 
 def run(db, llm, message, merchant="cliente1988", passages=(HELP,)):
+    from app.data import repository
+
+    conversation_id = f"c-{abs(hash(message))}"
+    repository.create_conversation(db, conversation_id, merchant, "now")
     retriever = StubRetriever(list(passages))
     graph = build_graph(Deps(llm=llm, retriever=retriever, db_path=db, today=TODAY))
     state = graph.invoke(
         {
             "merchant_id": merchant,
+            "conversation_id": conversation_id,
             "message_raw": message,
             "trace_id": "t",
             "history": [],

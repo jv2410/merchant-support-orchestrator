@@ -1,0 +1,76 @@
+"""AC-H1/AC-H2: ticket, pause, operator reply, resume."""
+
+from fastapi.testclient import TestClient
+
+from app.llm.fake import FakeLLM
+from app.main import create_app
+from app.state import RouterDecision
+from tests.stubs import StubRetriever
+
+MERCHANT = {"X-API-Key": "demo-key-cliente1988"}
+OPERATOR = {"X-API-Key": "demo-key-operator"}
+
+
+def test_handoff_pauses_and_operator_reply_resumes_the_conversation(db_path):
+    llm = FakeLLM(
+        {
+            "router": [
+                RouterDecision(intents=["human"], confidence=0.9, plan=["escalation"]),
+                RouterDecision(intents=["out_of_scope"], confidence=0.9, plan=["knowledge"]),
+            ]
+        }
+    )
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+
+    first = client.post(
+        "/chat",
+        headers=MERCHANT,
+        json={
+            "message": "Fui cobrado por uma venda que não fiz, acho que é fraude.",
+            "user_id": "cliente1988",
+        },
+    ).json()
+    handoff, cid = first["handoff"], first["conversation_id"]
+    assert handoff["status"] == "awaiting_operator" and handoff["reason"] == "fraud_or_chargeback"
+
+    # While paused, no agent runs and the message joins the ticket.
+    paused = client.post(
+        "/chat",
+        headers=MERCHANT,
+        json={
+            "message": "Alguém pode me ajudar?",
+            "user_id": "cliente1988",
+            "conversation_id": cid,
+        },
+    ).json()
+    assert paused["route"] == ["handoff_pending"]
+    assert paused["handoff"]["ticket_id"] == handoff["ticket_id"]
+    assert [c["agent"] for c in llm.calls] == ["router"]
+
+    # Operator-only endpoints.
+    assert client.get("/operator/tickets", headers=MERCHANT).status_code == 401
+    tickets = client.get("/operator/tickets", headers=OPERATOR).json()["tickets"]
+    assert [t["ticket_id"] for t in tickets] == [handoff["ticket_id"]]
+
+    r = client.post(
+        f"/operator/tickets/{handoff['ticket_id']}/reply",
+        headers=OPERATOR,
+        json={"message": "Abrimos a contestação, protocolo 123."},
+    )
+    assert r.json()["status"] == "answered"
+
+    convo = client.get(f"/conversations/{cid}", headers=MERCHANT).json()
+    assert convo["status"] == "open"
+    assert convo["messages"][-1] == {
+        **convo["messages"][-1],
+        "role": "operator",
+        "content": "Abrimos a contestação, protocolo 123.",
+    }
+
+    resumed = client.post(
+        "/chat",
+        headers=MERCHANT,
+        json={"message": "Write me a poem", "user_id": "cliente1988", "conversation_id": cid},
+    ).json()
+    assert resumed["route"][0] == "guard"  # agents run again
+    assert client.get("/operator/tickets", headers=OPERATOR).json()["tickets"] == []

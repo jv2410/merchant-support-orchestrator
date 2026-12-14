@@ -7,6 +7,8 @@ from app.agents.common import TEMPLATES, Deps
 from app.observability import traced
 from app.state import GraphState
 
+LOW_CONFIDENCE = 0.4  # below this the router's classification goes to a human
+
 
 def guard_node(state: GraphState) -> dict:
     result = guard.run_guard(state.get("message_raw", ""))
@@ -27,6 +29,8 @@ def after_router(state: GraphState) -> str:
     decision = state["decision"]
     if decision.is_injection or decision.intents == ["out_of_scope"]:
         return "synthesizer"
+    if decision.confidence < LOW_CONFIDENCE:
+        return "escalation"
     return decision.plan[0]
 
 
