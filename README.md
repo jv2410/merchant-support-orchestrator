@@ -4,8 +4,35 @@ A containerized FastAPI service where cooperating agents answer Getnet merchants
 
 Demo video: _link added on submission_.
 
+## Evaluator guide (rubric V4)
+
+### Goals not met
+
+- **Challenge scenarios are not all reliable:** pass^3 = 5/10 on the 10 scenarios (S04 and S06 failed all 3 runs; S01 passed 1/3) — [`e2e-pass3-…-2026-12-14T0037.json`](evals/results/).
+- **Answer quality is not calibrated by humans:** the LLM judge (mean correctness 3.8/5) is the same model family as the generator and `evals/manual_labels.csv` is still empty.
+- **Two content gaps:** "Pix without a bank account" (S04) and "how advance works" (S06) — see [Failure analysis](#failure-analysis).
+- **Human handoff is a status-based pause**, not LangGraph `interrupt()`; there is no claim/409 for two operators answering the same ticket.
+- **No rate limit; one shared operator key.**
+
+### One row per criterion
+
+| Criterion (weight) | Evidence in this repo | Reproduce | Known limit |
+|---|---|---|---|
+| Business fit (8%) | Answers grounded in 231 pages of `getnet.net/br`, real Getnet error codes (ADQ 1-50, 1-84), seeded merchant scenarios matching the challenge | `make demo` (10 challenge requests) | Merchant data is seeded, not a real Getnet API |
+| Agentic (15%) | LangGraph with Router, Knowledge, Support, Escalation; router plan of ≤ 2 specialists kept in order; Support → Knowledge and Knowledge → Support hops decided in code; verifier with one retry | `uv run pytest tests/integration` | No LLM planner after a specialist's result beyond these two hops |
+| RAG (10%) | Hybrid BM25 + multilingual embeddings, RRF, router's Portuguese rewrite; retrieval recall@5 1.00 / MRR 0.869 (tuning set), held-out 0.875 / 0.646 (glossary) and 1.00 / 1.00 (router's query) | `uv run python -m evals.retrieval_eval --heldout [--router]` | Small sets (15 + 8 queries); S06 still cites a blog post |
+| Tools (10%) | Three read tools with no identity parameter; arguments validated; 4-call cap per request; web tools with fallbacks | `uv run pytest tests/unit/test_support_tools.py tests/unit/test_web_tools.py` | Read-only tools (see Goals not met) |
+| Security (13%) | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), gitleaks in pre-push and CI | `uv run pytest tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py tests/unit/test_sql_injection.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
+| Memory (8%) | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
+| Human oversight (7%) | Persistent idempotent ticket, paused conversation, operator endpoints, reply delivered and conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause; no claim/409 |
+| Evaluation (14%) | 37-case code-graded eval with 4 recorded runs, pass^3 on the 10 scenarios, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay run4` (offline) | Judge not human-calibrated; same family as the generator |
+| Observability (6%) | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 Prometheus counters | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
+| Production engineering (5%) | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo` | 1.6 GB image; SQLite, single instance |
+| Engineering judgment (4%) | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
+
 ## Contents
 
+- [Evaluator guide (rubric V4)](#evaluator-guide-rubric-v4)
 - [Quick start](#quick-start)
 - [Requirements → evidence](#requirements--evidence)
 - [Architecture](#architecture)
@@ -428,6 +455,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 46 | 00:04 | 193 | spec | `24c7db4` docs(spec): collaboration rule matches the graph (router plan kept, both hops) |
 | 47 | 00:04 | 193 | docs | `8dd9e29` docs(readme): sync timeline |
 | 48 | 00:40 | 228 | tests | `900f7b6` test(evals): pass^3 on the 10 challenge scenarios: 5/10 |
+| 49 | 00:45 | 234 | tests | `41b47c2` test(evals): record every LLM and web-tool call; replay the real run without a key |
 
 This README commit and later ones follow the table; run the script for the full list.
 
