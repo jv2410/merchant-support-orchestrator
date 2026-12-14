@@ -225,3 +225,45 @@ def test_followup_prefers_the_error_code_from_data_over_the_product_query():
         intents=["account", "product"], plan=["support"], search_query_pt="antecipação de vendas"
     )
     assert support.followup_for(state, receivables) == "antecipação de vendas"
+
+
+def test_followup_keeps_the_error_code_when_the_same_tool_runs_twice():
+    """Regression for the run-3 S08 failure: yesterday's declined sale, then today's empty
+    list. The second call used to overwrite the first and the code was lost."""
+    state = {"decision": decision(intents=["account"], plan=["support"])}
+    results = [
+        {
+            "tool": "get_transactions",
+            "result": {"date": "y", "transactions": [{"decline_code": "ADQ 1-50"}]},
+        },
+        {"tool": "get_transactions", "result": {"date": "t", "transactions": []}},
+    ]
+    assert support.followup_for(state, results) == "Erro ADQ 1-50 transação recusada"
+
+
+def test_support_two_transaction_calls_still_send_knowledge_to_the_error_page(db):
+    llm = FakeLLM(
+        {
+            "support": [
+                LLMResponse(
+                    tool_calls=[
+                        ToolCall(
+                            "c1", "get_transactions", {"date": "yesterday", "status": "declined"}
+                        ),
+                        ToolCall("c2", "get_transactions", {"date": "today", "status": "declined"}),
+                    ]
+                ),
+                "Yesterday's sale of R$ 89,90 was declined with ADQ 1-50; none today.",
+            ]
+        }
+    )
+    out = support.resolve(
+        {
+            "decision": decision(intents=["account"], plan=["support"]),
+            "merchant_id": "cliente1988",
+            "message_masked": "decline error",
+        },
+        deps(llm, db_path=db),
+    )
+    assert out["tools_used"] == ["get_transactions", "get_transactions"]
+    assert out["followup_query"] == "Erro ADQ 1-50 transação recusada"

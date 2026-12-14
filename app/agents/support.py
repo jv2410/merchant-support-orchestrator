@@ -107,16 +107,22 @@ def followup_for(state: GraphState, tool_results: list[dict]) -> str | None:
     product question asked in the same message, then the deposit rules.
     """
     decision = state["decision"]
-    by_tool = {r["tool"]: r["result"] for r in tool_results if "error" not in r["result"]}
-    for txn in by_tool.get("get_transactions", {}).get("transactions", []):
+    # Every successful call, in order: the same tool can run more than once (e.g. yesterday,
+    # then today), and a later empty result must not hide an earlier finding.
+    ok = [r for r in tool_results if "error" not in r["result"]]
+
+    def rows(tool: str, key: str) -> list[dict]:
+        return [row for r in ok if r["tool"] == tool for row in r["result"].get(key, [])]
+
+    for txn in rows("get_transactions", "transactions"):
         if txn.get("decline_code"):
             return f"Erro {txn['decline_code']} transação recusada"
-    for terminal in by_tool.get("get_terminal_status", {}).get("terminals", []):
+    for terminal in rows("get_terminal_status", "terminals"):
         if terminal["status"] != "online":
             code = terminal.get("last_error") or ""
             return f"maquininha sem conexão internet wi-fi {code}".strip()
     if "product" in decision.intents and decision.search_query_pt:
         return decision.search_query_pt
-    if by_tool.get("get_receivables", {}).get("receivables"):
+    if rows("get_receivables", "receivables"):
         return "prazo de recebimento das vendas plano de recebimento"
     return None
