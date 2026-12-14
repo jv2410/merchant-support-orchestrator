@@ -95,6 +95,10 @@ Notation: `A → B` means A runs, then B runs with A's follow-up.
 - AC-H1: Escalation (explicit request, low confidence, verifier rejection, fraud/chargeback topic) creates a persistent ticket (idempotent per turn) and returns `handoff.status = awaiting_operator`.
 - AC-H2: `POST /operator/tickets/{id}/reply` (operator key) delivers the reply into the conversation; `GET /conversations/{id}` shows it and the conversation resumes.
 
+### Tools with side effects
+
+- AC-T1: A write action (request a receivables advance) is never executed by the model's tool call. The tool only proposes it (amount from the merchant's scheduled card receivables); it executes only when the merchant's next message is an explicit confirmation (a whole phrase such as "sim" or "yes", no question or condition), once, without an LLM call; a refusal or any other message cancels it; the same sale day cannot be advanced twice; the confirmation message is stored masked. Tests: `tests/api/test_write_action.py`.
+
 ### Operability
 
 - AC-O1: `docker compose up` starts with the knowledge index and embedding model inside the image (no crawl or download at startup). `GET /health` and `GET /ready` respond; `/ready` reports the mode.
@@ -143,4 +147,5 @@ Changes made during implementation. The spec was updated here before the code th
 | Embedding model | `multilingual-e5-small` as an option | MiniLM multilingual only (e5-small is not in fastembed 0.9.1) | availability | `research.md` |
 | SQL injection | not blocked by the guard (just text) | explicit SQL payloads are blocked by the deterministic guard; queries stay parameterized | defense in depth for a payments context | `app/agents/guard.py` |
 | Router plan | plan cut to one specialist; Knowledge never after Support except by follow-up | plan of up to two specialists kept in the router's order; Knowledge → Support hop added | the router's plan was not used: code cut it to one specialist | `app/agents/router.py`, `app/graph.py`, `tests/integration/test_graph.py` |
+| Write action | Support tools were read-only | `request_receivables_advance` proposes; explicit confirmation in the next turn executes it once (AC-T1) | the support criterion asks for actions, and a financial write must never depend on the model alone | `app/tools/support_tools.py`, `app/main.py`, `tests/api/test_write_action.py` |
 | Router output | no `language` field | `language` added (en/pt) | English questions were answered in Portuguese | `app/state.py`, `research.md` |

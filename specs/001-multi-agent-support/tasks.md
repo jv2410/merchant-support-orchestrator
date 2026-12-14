@@ -7,7 +7,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - **P0 (must ship, in this order):** T00, T01, T27, T02, T04a, T05, T06–T11, T12, T13, T16, T19, T22, T23, T25.
 - **P1 (if P0 is green by 16:00):** T14, T17, T18, T20 (default provider, pass@1), T21, T26.
 - **P2 (README "next steps" if not done):** T15 provider fallback chain beyond degraded mode, OpenTelemetry export, pass^3, alternative-provider eval, judge calibration.
-- **Rules:** after T11 and after T16 the repo must be shippable (`docker compose up` + README quickstart work). No P1 task starts after 18:00. README and video start at 18:00 no matter what.
+- **Rules** (times are from the original plan; the work started at 20:51 on 2026-12-13, so the 16:00/18:00 cut-offs never applied as written): after T11 and after T16 the repo must be shippable (`docker compose up` + README quickstart work). No P1 task starts after 18:00. README and video start at 18:00 no matter what.
 - **Never cut:** secret scan before push, identity + auth, fail-closed guard, memory with ownership, published recall@5, lockfile, fresh-clone test, README, video ≤15 min.
 
 ## Phase 0: spec and data
