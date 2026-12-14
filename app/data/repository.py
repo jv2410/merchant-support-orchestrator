@@ -130,7 +130,7 @@ def create_ticket(
 def open_ticket_for(db_path: str, conversation_id: str) -> dict | None:
     with connect(db_path) as conn:
         row = conn.execute(
-            "SELECT ticket_id, reason, status FROM tickets WHERE conversation_id = ?"
+            "SELECT ticket_id, reason, status, created_at FROM tickets WHERE conversation_id = ?"
             " AND status = 'awaiting_operator' ORDER BY created_at DESC LIMIT 1",
             (conversation_id,),
         ).fetchone()
@@ -330,3 +330,20 @@ def audit_entries(db_path: str, ticket_id: str | None = None) -> list[dict]:
             (ticket_id, ticket_id),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def expire_ticket(db_path: str, ticket_id: str, conversation_id: str) -> bool:
+    """A ticket nobody answered in time: closed as expired, the conversation reopens."""
+    with connect(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE tickets SET status = 'expired' WHERE ticket_id = ?"
+            " AND status = 'awaiting_operator'",
+            (ticket_id,),
+        )
+        if cur.rowcount != 1:
+            return False
+        conn.execute(
+            "UPDATE conversations SET status = 'open' WHERE conversation_id = ?",
+            (conversation_id,),
+        )
+        return True

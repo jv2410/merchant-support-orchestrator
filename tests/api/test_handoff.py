@@ -351,3 +351,38 @@ def test_operator_keys_are_added_to_a_database_seeded_before_they_existed(tmp_pa
             "SELECT role FROM api_keys WHERE key_hash = ?", (hash_key("demo-key-operator-ana"),)
         ).fetchone()
     assert found == ("operator",)
+
+
+def test_unanswered_ticket_expires_after_the_ttl_and_the_assistant_answers_again(
+    db_path, monkeypatch
+):
+    import sqlite3
+
+    from app.data import repository
+
+    monkeypatch.setenv("HANDOFF_TTL_HOURS", "2")
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, cid = _ticket(client, llm)
+    body = {"message": "Ainda aguardo", "user_id": "cliente1988", "conversation_id": cid}
+    assert client.post("/chat", headers=MERCHANT, json=body).json()["route"] == ["handoff_pending"]
+
+    with sqlite3.connect(db_path) as conn:  # the ticket is now 3 hours old
+        conn.execute(
+            "UPDATE tickets SET created_at = datetime(created_at, '-3 hours') WHERE ticket_id = ?",
+            (tid,),
+        )
+        conn.execute(  # keep the ISO format the API writes
+            "UPDATE tickets SET created_at = replace(created_at, ' ', 'T') || '+00:00'"
+            " WHERE ticket_id = ?",
+            (tid,),
+        )
+    llm.add("router", RouterDecision(intents=["out_of_scope"], confidence=0.9, plan=["knowledge"]))
+    again = client.post("/chat", headers=MERCHANT, json=body).json()
+    assert again["route"] != ["handoff_pending"] and "router" in again["route"]
+    assert client.get(f"/operator/tickets/{tid}", headers=OPERATOR).json()["status"] == "expired"
+    assert [r["action"] for r in repository.audit_entries(db_path, tid)] == ["ticket_expired"]
+    late = client.post(
+        f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "x", "operator": "ana"}
+    )
+    assert late.status_code == 409  # an expired ticket cannot be answered

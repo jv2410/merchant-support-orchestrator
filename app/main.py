@@ -66,6 +66,11 @@ def _pending_view(action: dict | None) -> dict | None:
     return {"action": action["action"], "summary": action["summary"]} if action else None
 
 
+def _older_than(created_at: str, hours: float, now: str) -> bool:
+    age = datetime.fromisoformat(now) - datetime.fromisoformat(created_at)
+    return age.total_seconds() > hours * 3600
+
+
 def create_app(
     llm=None, db_path: str | None = None, settings: Settings | None = None, retriever=None
 ) -> FastAPI:
@@ -100,6 +105,7 @@ def create_app(
         warnings.append("default_hmac_secret")
         log.warning("security_event", extra={"event": "default_hmac_secret"})
     limiter = RateLimiter(int(os.getenv("RATE_LIMIT_PER_MIN", "120")))
+    ticket_ttl_hours = float(os.getenv("HANDOFF_TTL_HOURS", "24"))  # unanswered ticket expires
 
     def count_request(mode: str, started: float) -> None:
         """Every answered /chat turn counts, including the ones that return before the graph."""
@@ -206,6 +212,19 @@ def create_app(
                     latency_ms=int((time.perf_counter() - started) * 1000),
                 )
         pending = repository.open_ticket_for(db_path, conversation_id)
+        if pending and _older_than(pending["created_at"], ticket_ttl_hours, now):
+            # Nobody answered in time: the ticket expires and the assistant answers again.
+            if repository.expire_ticket(db_path, pending["ticket_id"], conversation_id):
+                repository.audit(
+                    db_path,
+                    "system",
+                    "ticket_expired",
+                    now,
+                    pending["ticket_id"],
+                    conversation_id,
+                    f"ttl_hours={ticket_ttl_hours:g}",
+                )
+            pending = None
         if pending:  # paused for a human: no agent runs, the message joins the ticket
             from app.agents.guard import mask_pii
 
