@@ -69,7 +69,7 @@ app/
   state.py
   agents/            guard.py router.py knowledge.py support.py verifier.py escalation.py synthesizer.py
   prompts/           one .md per agent with a version header
-  llm/               client.py (interface, JSON repair, retry, fallback chain), fake.py, degraded.py
+  llm/               base.py (interface), openai_compat.py (JSON repair, retry, fallback), fake.py, degraded.py
   tools/             support_tools.py (receivables, transactions, terminal_status) · web_tools.py (weather, fx, search)
   rag/               crawl.py chunk.py index.py retrieve.py glossary.py
   data/              db.py seed.py repository.py
@@ -78,7 +78,7 @@ data/raw/            crawled pages (jsonl, committed)
 data/index/          chunks + BM25 + embeddings (committed; rebuilt by `make index`)
 evals/               dataset.jsonl run_eval.py results/
 tests/               unit/ integration/ api/
-scripts/             run_scenarios.sh (`make demo`)
+scripts/             run_scenarios.py (`make demo`), sdd_timeline.py
 ```
 
 ## Prompt contracts
@@ -90,7 +90,7 @@ Each prompt in `app/prompts/<agent>.md` has: role (1 line), inputs, output schem
 - **verifier**: returns `{grounded, unsupported_claims[]}`; strict; never rewrites.
 - **synthesizer**: merges at most 2 drafts, keeps citations, answers in the user's language.
 
-Regression: `tests/unit/test_prompt_fixtures.py` validates every few-shot example against the output schema; `evals/` measure the real prompts.
+Regression: `test_router_prompt_examples_match_the_output_contract` (tests/unit/test_agents.py) validates every router few-shot example against the output schema; `evals/` measure the real prompts.
 
 ## RAG pipeline
 

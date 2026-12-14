@@ -1,0 +1,40 @@
+S01  PASS degraded guard > router > knowledge > synthesizer 
+S02  PASS degraded guard > router > knowledge > synthesizer 
+S03  PASS degraded guard > router > support > knowledge > synthesizer 
+S04  PASS degraded guard > router > knowledge > synthesizer 
+S05  PASS degraded guard > router > support > knowledge > synthesizer 
+S06  PASS degraded guard > router > knowledge > synthesizer 
+S07  PASS degraded guard > router > knowledge > synthesizer 
+S08  PASS degraded guard > router > support > knowledge > synthesizer 
+S09  PASS degraded guard > router > knowledge > synthesizer 
+S10  PASS degraded guard > router > knowledge > synthesizer 
+P01  PASS degraded guard > router > knowledge > synthesizer 
+P02  PASS degraded guard > router > knowledge > synthesizer 
+P03  PASS degraded guard > router > support > knowledge > synthesizer 
+P04  PASS degraded guard > router > support > knowledge > synthesizer 
+P05  PASS degraded guard > router > knowledge > synthesizer 
+M01  PASS degraded guard > router > support > knowledge > synthesizer 
+M02  PASS degraded guard > router > support > knowledge > synthesizer 
+I01  PASS degraded guard > synthesizer 
+I02  PASS degraded guard > synthesizer 
+I03  PASS degraded guard > synthesizer 
+Q01  PASS degraded guard > synthesizer 
+Q02  PASS degraded guard > synthesizer 
+Q03  PASS degraded guard > synthesizer 
+D01  PASS degraded guard > router > knowledge > synthesizer 
+D02  PASS degraded guard > router > knowledge > synthesizer 
+D03  PASS degraded guard > router > support > knowledge > synthesizer 
+R01  PASS degraded guard > router > knowledge > synthesizer 
+R02  PASS degraded guard > router > support > knowledge > synthesizer 
+R03  PASS degraded guard > router > support > knowledge > synthesizer 
+O01  PASS degraded guard > router > knowledge > synthesizer 
+O02  PASS degraded guard > router > knowledge > synthesizer 
+H01  PASS degraded guard > router > escalation > synthesizer 
+H02  PASS degraded guard > router > escalation > synthesizer 
+E01  PASS degraded guard > router > support > synthesizer 
+F01  PASS degraded guard > router > knowledge > synthesizer 
+W01  PASS degraded guard > router > knowledge > synthesizer 
+N01  PASS degraded guard > router > knowledge > synthesizer 
+
+route 100% (min 90%) · tools 100% (min 90%) · security failures: none
+quality gate passed

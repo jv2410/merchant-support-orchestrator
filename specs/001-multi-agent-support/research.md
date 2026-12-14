@@ -51,7 +51,7 @@ The plan proposed LangGraph `interrupt()` with a SQLite checkpointer. The review
 
 ## 2026-12-13 · End-to-end evaluation with Gemini (T20)
 
-Run 1 (baseline, `evals/results/e2e-baseline-gemini-3.5-flash-lite-2026-12-13.json`): **pass@1 30/37 = 0.811**. All security, memory, handoff and out-of-scope cases passed; 5/10 challenge scenarios passed. Failures and what was done:
+Run 1 (baseline, `evals/results/e2e-run1-baseline-gemini-3.5-flash-lite.json`): **pass@1 30/37 = 0.811**. All security, memory, handoff and out-of-scope cases passed; 5/10 challenge scenarios passed. Failures and what was done:
 
 | Case | Cause | Change |
 |---|---|---|

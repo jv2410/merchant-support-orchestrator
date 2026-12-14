@@ -7,8 +7,14 @@ import subprocess
 from datetime import datetime
 
 PHASES = [
-    ("docs(spec)", "spec"), ("test", "tests"), ("chore(data)", "data prep"), ("chore", "setup"),
-    ("feat", "build"), ("fix", "fix"), ("ci", "ci"), ("docs", "docs"),
+    ("docs(spec)", "spec"),
+    ("test", "tests"),
+    ("chore(data)", "data prep"),
+    ("chore", "setup"),
+    ("feat", "build"),
+    ("fix", "fix"),
+    ("ci", "ci"),
+    ("docs", "docs"),
 ]
 
 
@@ -22,8 +28,10 @@ def main() -> None:
     for line in refs.splitlines():
         name, sha = line.split()
         tags[sha] = name
-    rows = [line.split("\x1f") for line in
-            git("log", "--reverse", "--format=%H\x1f%aI\x1f%s").splitlines()]
+    rows = [
+        line.split("\x1f")
+        for line in git("log", "--reverse", "--format=%H\x1f%aI\x1f%s").splitlines()
+    ]
     start = datetime.fromisoformat(rows[0][1])
     print("| # | Time | +min | Phase | Commit |")
     print("|---|---|---|---|---|")

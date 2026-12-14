@@ -86,11 +86,11 @@ Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 |---|---|---|
 | ≥ 3 distinct agents + clear communication | Router, Knowledge, Support, Escalation as LangGraph nodes over a typed state ([`app/graph.py`](app/graph.py), [`app/state.py`](app/state.py)) | [`tests/integration/test_graph.py`](tests/integration/test_graph.py) |
 | Router decides agent or sequence, manages data flow | Structured output (`RouterDecision`), plan of ≤ 2 specialists, Support → Knowledge follow-up ([`app/agents/router.py`](app/agents/router.py)) | `test_router_normalizes_the_plan`, `test_two_intents_run_support_then_knowledge…` |
-| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 0.865 |
+| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 0.919 (run 3) |
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 91 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 97 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -170,7 +170,7 @@ For a payments company the hard part is not making agents answer, it is making s
 | The guard cannot fail open | An exception inside the guard blocks the message | `test_guard_exception_fails_closed` |
 | Personal data does not leak | CPF (check digits) and cards (Luhn) masked before the LLM, the logs and the stored conversation; logs use `merchant_ref = HMAC(user_id)` | `test_logs_never_contain_raw_user_id_or_cpf`, `test_follow_up_sees_previous_turns…` |
 | Conversations belong to their merchant | Ownership check on every read and write (404) | [`tests/api/test_memory.py`](tests/api/test_memory.py) |
-| No invented numbers | Amounts, dates and codes only from tools or cited passages; the verifier rejects unsupported claims | `test_verifier_rejection_retries_once…` |
+| Unsupported product claims are caught | The verifier checks every Knowledge (RAG) answer against its passages and rejects unsupported claims. Not verified: Support's account answer (numbers come straight from tool results), weather/FX answers and the Synthesizer's merge | `test_verifier_rejection_retries_once…`, `test_verifier_rejecting_twice_says_not_confirmed_and_hands_off` |
 | Sensitive cases go to a human | Fraud, chargeback, explicit request, low confidence, unverified answer → ticket, paused conversation | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
 | No secret is pushed | gitleaks in a pre-push hook (`make hooks`) and in CI; only the documented demo keys are allowlisted | CI job `secrets` |
 
@@ -198,7 +198,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 91 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; locally it scores route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 97 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -231,7 +231,7 @@ Failures, read one by one:
 
 | Case | Run 2 | Run 3 | What happened |
 |---|---|---|---|
-| S01 Get Clássica vs Get Smart | fail | pass* | Run 2: verifier false rejection → handoff. Run 3 passes the checks, but the answer is weak ("the sources do not compare them"). No page compares the two machines and the answer varies between runs. *The code-graded checks do not measure answer quality; an LLM judge would. |
+| S01 Get Clássica vs Get Smart | fail | pass (code checks) · **fail (judge correctness 1/5)** | Run 2: verifier false rejection → handoff. Run 3 passes the code checks only because the answer repeats "Get Smart"; the judge gives correctness 1/5 ("claims the sources do not contain prices or features"). No page compares the two machines and the answer varies between runs. |
 | S04 Pix without a bank account | fail | fail | The sources never state the requirement plainly; answers range from partial to "could not confirm" |
 | S06 receivables advance | fail | fail | Cites a blog post and the fees page instead of the advance help pages |
 | S08 decline error | pass | fail | **Bug, not variance.** Support called `get_transactions` twice (yesterday, then today); the follow-up kept only the last result per tool, so today's empty list hid yesterday's ADQ 1-50 and Knowledge searched without the code. Run 2 passed because the model called the tool once. Fixed in code; regression tests `test_followup_keeps_the_error_code_when_the_same_tool_runs_twice` and `test_support_two_transaction_calls_still_send_knowledge_to_the_error_page` |
@@ -281,7 +281,6 @@ The 10 challenge requests sent over HTTP to `docker compose up` (full mode, `gem
 
 All 10 answered in full mode, no handoff, no fallback (`getnet_llm_fallbacks_total 0`); median 7.9 s, max 36.1 s. S01 needed one verifier retry. S08 now carries the official ADQ 1-50 steps after the account facts. S04 still says the sources do not cover the general case.
 
-Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly what it would expose), an LLM judge from a different model family calibrated on hand-labeled answers, and a held-out set.
 
 ### Cost per question
 
@@ -344,9 +343,9 @@ Plus OpenTelemetry export of the node spans to the company's tracing stack, a we
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_PROVIDER` | `gemini` | `gemini`, `openai`, `anthropic`, `groq`, `openrouter` (OpenAI-compatible endpoints) |
-| `LLM_API_KEY` | empty | Empty → degraded mode |
-| `LLM_MODEL` | `gemini-3.5-flash-lite` | Chosen over `gemini-3.8-flash`: similar answers, ~4 s vs ~43 s on scenario 1 |
+| `LLM_PROVIDER` | empty (`gemini` in `.env.example`) | `gemini`, `openai`, `anthropic`, `groq`, `openrouter` (OpenAI-compatible endpoints) |
+| `LLM_API_KEY` | empty | If any of the three LLM variables is empty the service runs in degraded mode (`/ready` and every response say so) |
+| `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash`: similar answers, ~4 s vs ~43 s on scenario 1 |
 | `LLM_FALLBACK_PROVIDER` / `_API_KEY` / `_MODEL` | empty | Second provider tried before degraded mode |
 | `TAVILY_API_KEY` | empty | General web search; DuckDuckGo when empty |
 | `LOG_HMAC_SECRET` | `change-me` | Secret for `merchant_ref` |
@@ -385,10 +384,22 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 23 | 22:04 | 72 | setup | `e30f9c0` chore(security): allowlist the documented demo API keys in gitleaks |
 | 24 | 22:13 | 81 | tests | `db90809` test(evals): end-to-end evaluation with Gemini and eval-driven fixes (T20) |
 | 25 | 22:20 | 89 | tests | `29d2742` test(evals): run 2 after the eval-driven fixes: pass@1 32/37 = 0.865 |
+| 26 | 22:20 | 89 | docs | `7449bfa` docs(readme): quick start, requirements to evidence, architecture, RAG, security and governance, testing, evaluation, observability, SDD timeline (T22, T19) |
+| 27 | 22:35 | 104 | tests | `a28c0ca` test(evals): verifier-v2 and run 3: pass@1 34/37 = 0.919; clean-clone test passed (T23) |
+| 28 | 22:41 | 109 | spec | `1974c97` docs(spec): align spec, plan and tasks with the status-based handoff pause |
+| 29 | 22:45 | 113 | tests | `26d09e6` test(evals): LLM judge of correctness and groundedness on the 10 scenarios |
+| 30 | 22:45 | 113 | tests | `898c351` test(rag): 8 held-out retrieval queries reported separately |
+| 31 | 22:45 | 113 | ci | `464dcfb` ci: eval gate on the 37 dataset cases in degraded mode |
+| 32 | 22:45 | 113 | build | `55ae0f8` feat(observability): /metrics with five Prometheus counters |
+| 33 | 22:49 | 117 | tests | `2a6519d` test(e2e): the 10 challenge scenarios against the container, outputs saved |
+| 34 | 22:49 | 118 | docs | `dec646e` docs(readme): failure analysis of every failed eval case |
+| 35 | 22:50 | 118 | docs | `3a9cec3` docs(readme): threat model (IDOR, prompt injection, PII, SQL, quota, provider down) |
+| 36 | 22:51 | 119 | docs | `33be434` docs(readme): measured cost per question, free and paid tiers |
+| 37 | 23:23 | 151 | fix | `8826f0c` fix(support): keep findings from every tool call when a tool runs twice |
 
 This README commit and later ones follow the table; run the script for the full list.
 
-The core (retrieval, support tools, web tools, agents, graph and API, Docker) is the range between the tags `core-start` and `core-end`: **24 minutes** by tag time (21:28 → 21:52). Data preparation (crawl and index) happened before `core-start`; hardening, evaluation and documentation after `core-end`.
+The core (retrieval, support tools, web tools, agents, graph and API, Docker) is the range between the tags `core-start` and `core-end`: **24 minutes** between the tags' creation times (21:28 → 21:52); 27 minutes between the tagged commits (21:25 → 21:52), since `core-start` points at the last failing-test commit. Data preparation (crawl and index) happened before `core-start`; hardening, evaluation and documentation after `core-end`.
 
 ## Design decisions
 
@@ -409,7 +420,7 @@ The core (retrieval, support tools, web tools, agents, graph and API, Docker) is
 - Merchant data is seeded; the repository layer is where real Getnet APIs would plug in.
 - API keys stand in for production auth (OAuth/JWT with the merchant from the token).
 - No page on the site compares Get Clássica and Get Smart directly, so that answer is assembled from several pages and can vary between runs.
-- The evaluation is pass@1 on 37 cases with code-graded checks plus an LLM judge on the 10 challenge scenarios (same model family as the generator; human calibration labels pending); run-to-run variance on S01 and S08; next: pass^3 on the challenge scenarios and a judge from another model family.
+- The evaluation is pass@1 on 37 cases with code-graded checks plus an LLM judge on the 10 challenge scenarios (same model family as the generator; human calibration labels pending in `evals/manual_labels.csv`); S01's answer varies between runs; next: a judge from another model family.
 - Content freshness: a scheduled re-crawl with a diff report before re-indexing.
 - Tracing export (OpenTelemetry) and dashboards are described, not deployed.
 
