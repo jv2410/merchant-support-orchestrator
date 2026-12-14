@@ -410,6 +410,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 42 | 23:27 | 155 | fix | `84eb75c` fix(support,escalation): enforce the 4-call cap per batch; keep Support's answer on handoff |
 | 43 | 23:28 | 156 | build | `42d9539` feat(prompts): examples for Support and Synthesizer; Knowledge refusal detected by code |
 | 44 | 23:30 | 158 | build | `4c69eac` feat(graph): respect the router's plan; Knowledge -> Support hop decided in code |
+| 45 | 00:03 | 191 | tests | `22765dd` test(evals): held-out retrieval with the router's query; pass^3 attempt invalid (free-tier quota) |
+| 46 | 00:04 | 193 | spec | `24c7db4` docs(spec): collaboration rule matches the graph (router plan kept, both hops) |
 
 This README commit and later ones follow the table; run the script for the full list.
 
