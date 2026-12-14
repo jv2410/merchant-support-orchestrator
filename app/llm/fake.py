@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from app.llm.base import LLMError, LLMResponse
 
 Script = LLMResponse | BaseModel | str | Exception | Callable[[list[dict[str, Any]]], Any]
+VALID_ROLES = {"system", "user", "assistant", "tool"}  # what OpenAI-compatible APIs accept
 
 
 class FakeLLM:
@@ -29,6 +30,9 @@ class FakeLLM:
         self._queues[agent].extend(items)
 
     def complete(self, messages, *, agent, schema=None, tools=None) -> LLMResponse:
+        bad = {m.get("role") for m in messages} - VALID_ROLES
+        if bad:  # a real provider answers HTTP 400 here
+            raise ValueError(f"invalid message role(s) sent by '{agent}': {sorted(bad)}")
         self.calls.append({"agent": agent, "messages": messages, "schema": schema, "tools": tools})
         if not self._queues[agent]:
             raise LLMError(f"FakeLLM has no scripted response left for agent '{agent}'")

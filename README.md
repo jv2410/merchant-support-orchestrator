@@ -172,6 +172,7 @@ For a payments company the hard part is not making agents answer, it is making s
 | Conversations belong to their merchant | Ownership check on every read and write (404) | [`tests/api/test_memory.py`](tests/api/test_memory.py) |
 | Unsupported product claims are caught | The verifier checks every Knowledge (RAG) answer against its passages and rejects unsupported claims. Not verified: Support's account answer (numbers come straight from tool results), weather/FX answers and the Synthesizer's merge | `test_verifier_rejection_retries_once…`, `test_verifier_rejecting_twice_says_not_confirmed_and_hands_off` |
 | Sensitive cases go to a human | Fraud, chargeback, explicit request, low confidence, unverified answer → ticket, paused conversation | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
+| An operator's reply does not break the conversation | Operator turns are sent to the LLM as assistant turns prefixed "Operator:" (LLM APIs reject unknown roles); the test LLM rejects invalid roles like a real provider | `test_handoff_pauses_and_operator_reply_resumes_the_conversation` (asserts full mode after resume) |
 | No secret is pushed | gitleaks in a pre-push hook (`make hooks`) and in CI; only the documented demo keys are allowlisted | CI job `secrets` |
 
 ### Threat model
@@ -396,6 +397,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 35 | 22:50 | 118 | docs | `3a9cec3` docs(readme): threat model (IDOR, prompt injection, PII, SQL, quota, provider down) |
 | 36 | 22:51 | 119 | docs | `33be434` docs(readme): measured cost per question, free and paid tiers |
 | 37 | 23:23 | 151 | fix | `8826f0c` fix(support): keep findings from every tool call when a tool runs twice |
+| 38 | 23:24 | 152 | docs | `a003b40` docs(readme): every number matches a file or a test |
 
 This README commit and later ones follow the table; run the script for the full list.
 

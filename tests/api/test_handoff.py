@@ -73,4 +73,9 @@ def test_handoff_pauses_and_operator_reply_resumes_the_conversation(db_path):
         json={"message": "Write me a poem", "user_id": "cliente1988", "conversation_id": cid},
     ).json()
     assert resumed["route"][0] == "guard"  # agents run again
+    assert resumed["mode"] == "full"  # the operator turn in history must not break the LLM call
+    last_router = [c for c in llm.calls if c["agent"] == "router"][-1]["messages"]
+    operator_turns = [m for m in last_router if "protocolo 123" in m["content"]]
+    assert operator_turns == [{"role": "assistant",
+                               "content": "Operator: Abrimos a contestação, protocolo 123."}]
     assert client.get("/operator/tickets", headers=OPERATOR).json()["tickets"] == []

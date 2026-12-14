@@ -52,4 +52,12 @@ def language_rule(state: GraphState) -> str:
 
 
 def history_messages(state: GraphState, limit: int = 6) -> list[dict]:
-    return [{"role": m["role"], "content": m["content"]} for m in state.get("history", [])[-limit:]]
+    """Previous turns in the roles LLM APIs accept. An operator's reply becomes an
+    assistant turn marked "Operator:" (the API has no operator role)."""
+    turns = []
+    for m in state.get("history", [])[-limit:]:
+        if m["role"] == "operator":
+            turns.append({"role": "assistant", "content": f"Operator: {m['content']}"})
+        elif m["role"] in ("user", "assistant"):
+            turns.append({"role": m["role"], "content": m["content"]})
+    return turns
