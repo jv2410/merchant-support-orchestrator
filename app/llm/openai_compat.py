@@ -1,4 +1,5 @@
-"""LLM client for any OpenAI-compatible endpoint (Gemini, OpenAI, Anthropic, Groq, OpenRouter)."""
+"""LLM client for OpenAI-compatible endpoints (tested with Gemini; current Claude models reject
+its temperature and json_object, so Anthropic needs an adapter)."""
 
 import json
 import time

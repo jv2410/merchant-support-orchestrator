@@ -1,0 +1,60 @@
+{
+  "measured_at": "2026-12-14",
+  "source": "tokens reported by the provider (cassettes for answers, usage per judge call); official Standard-tier prices",
+  "answer_columns": [
+    {
+      "recording": "pass3v3",
+      "model": "gemini-3.5-flash-lite",
+      "questions": 30,
+      "llm_calls": 115,
+      "input_tokens": 217816,
+      "output_tokens": 8322,
+      "usd_per_question_paid_tier": 0.00287,
+      "pass_hat_3": 0.7,
+      "p50_ms": 3581,
+      "p95_ms": 5843
+    },
+    {
+      "recording": "pass3v3-flash38",
+      "model": "gemini-3.8-flash",
+      "questions": 30,
+      "llm_calls": 113,
+      "input_tokens": 218580,
+      "output_tokens": 9805,
+      "usd_per_question_paid_tier": 0.00669,
+      "pass_hat_3": 0.8,
+      "p50_ms": 14593,
+      "p95_ms": 52199
+    }
+  ],
+  "claude_answer_column": "not run: the OpenAI-compatible client sends temperature=0 and response_format json_object, both rejected by claude-sonnet-5-5 (HTTP 400); no new adapter was written",
+  "judges": [
+    {
+      "judge_file": "judge-e2e-pass3v3-flash38-gemini-3.8-flash-by-claude-sonnet-5-5-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 21000,
+      "output_tokens": 1287,
+      "usd_total": 0.0549,
+      "usd_per_judged_answer": 0.00549
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-claude-sonnet-5-5-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 17306,
+      "output_tokens": 1171,
+      "usd_total": 0.0463,
+      "usd_per_judged_answer": 0.00463
+    },
+    {
+      "judge_file": "judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2-by-claude-sonnet-5-5-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 15849,
+      "output_tokens": 1367,
+      "usd_total": 0.0454,
+      "usd_per_judged_answer": 0.00454
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 """Measured tokens, cost and latency per question of a recorded run.
 
 Tokens come from the cassette (what the provider reported); prices are the official
-Standard-tier USD per 1M tokens (https://aistudio.google.com/docs/pricing, read 2026-12-14).
+Standard-tier USD per 1M tokens (Gemini: https://aistudio.google.com/docs/pricing; Claude:
+Anthropic API pricing; both read 2026-12-14). Judge files carry the tokens each judge used.
 
 Usage: uv run python -m evals.cost_report pass3v2 [pass3v2-flash38 ...]
+       uv run python -m evals.cost_report --judge evals/results/judge-....json [...]
 """
 
 import json
@@ -15,7 +17,24 @@ ROOT = Path(__file__).resolve().parents[1]
 PRICES = {  # model: (input, output) USD per 1M tokens, paid tier
     "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-3.8-flash": (0.75, 3.75),  # through 2026-12-31; 1.50 / 7.50 from 2027-01-01
+    "claude-sonnet-5-5": (2.00, 10.00),
 }
+
+
+def judge_report(path: Path) -> dict:
+    data = json.loads(path.read_text())
+    price_in, price_out = PRICES[data["judge_model"]]
+    cost = (data["input_tokens"] * price_in + data["output_tokens"] * price_out) / 1e6
+    answers = len(data["scenarios"])
+    return {
+        "judge_file": path.name,
+        "judge_model": data["judge_model"],
+        "answers_judged": answers,
+        "input_tokens": data["input_tokens"],
+        "output_tokens": data["output_tokens"],
+        "usd_total": round(cost, 4),
+        "usd_per_judged_answer": round(cost / answers, 5),
+    }
 
 
 def report(name: str) -> dict:
@@ -48,5 +67,9 @@ def report(name: str) -> dict:
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:]:
-        print(json.dumps(report(name)))
+    if sys.argv[1:2] == ["--judge"]:
+        for path in sys.argv[2:]:
+            print(json.dumps(judge_report(Path(path))))
+    else:
+        for name in sys.argv[1:]:
+            print(json.dumps(report(name)))
