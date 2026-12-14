@@ -95,15 +95,17 @@ def after_verifier(state: GraphState) -> str:
     return "escalation" if state.get("escalate_reason") else "knowledge"
 
 
-def build_graph(deps: Deps, checkpointer=None):
+def build_graph(deps: Deps, checkpointer=None, on_node=None):
     g = StateGraph(GraphState)
-    g.add_node("guard", traced("guard", guard_node))
-    g.add_node("router", traced("router", lambda s: router.route(s, deps)))
-    g.add_node("knowledge", traced("knowledge", lambda s: knowledge.answer(s, deps)))
-    g.add_node("support", traced("support", lambda s: support.resolve(s, deps)))
-    g.add_node("escalation", traced("escalation", lambda s: escalation.escalate(s, deps)))
-    g.add_node("verifier", traced("verifier", lambda s: verifier.verify(s, deps)))
-    g.add_node("synthesizer", traced("synthesizer", lambda s: synthesizer.synthesize(s, deps)))
+    g.add_node("guard", traced("guard", guard_node, on_node))
+    g.add_node("router", traced("router", lambda s: router.route(s, deps), on_node))
+    g.add_node("knowledge", traced("knowledge", lambda s: knowledge.answer(s, deps), on_node))
+    g.add_node("support", traced("support", lambda s: support.resolve(s, deps), on_node))
+    g.add_node("escalation", traced("escalation", lambda s: escalation.escalate(s, deps), on_node))
+    g.add_node("verifier", traced("verifier", lambda s: verifier.verify(s, deps), on_node))
+    g.add_node(
+        "synthesizer", traced("synthesizer", lambda s: synthesizer.synthesize(s, deps), on_node)
+    )
 
     g.add_edge(START, "guard")
     g.add_conditional_edges("guard", after_guard, ["router", "synthesizer"])

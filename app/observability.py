@@ -50,8 +50,9 @@ def setup_logging() -> None:
     logger.setLevel(logging.INFO)
 
 
-def traced(name: str, fn):
-    """Wraps a graph node: logs its duration and outcome with the request's trace id."""
+def traced(name: str, fn, on_done=None):
+    """Wraps a graph node: logs its duration and outcome with the request's trace id;
+    `on_done(name, seconds)` receives the duration (used for /metrics)."""
     log = logging.getLogger("app.graph")
 
     @wraps(fn)
@@ -63,13 +64,12 @@ def traced(name: str, fn):
             log.exception("node_failed", extra={"trace_id": state.get("trace_id"), "node": name})
             raise
         finally:
+            seconds = time.perf_counter() - started
             log.info(
                 "node_done",
-                extra={
-                    "trace_id": state.get("trace_id"),
-                    "node": name,
-                    "ms": int((time.perf_counter() - started) * 1000),
-                },
+                extra={"trace_id": state.get("trace_id"), "node": name, "ms": int(seconds * 1000)},
             )
+            if on_done:
+                on_done(name, seconds)
 
     return node

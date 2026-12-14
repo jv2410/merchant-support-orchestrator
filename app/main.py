@@ -83,8 +83,8 @@ def create_app(
         retriever = Retriever(settings.index_dir)
 
     deps = Deps(llm=llm, retriever=retriever, db_path=db_path, settings=settings)
-    graph = build_graph(deps)
     metrics = Metrics()
+    graph = build_graph(deps, on_node=metrics.add_node_seconds)
     warnings: list[str] = []
     if llm and settings.log_hmac_secret == "change-me":
         # merchant_ref is reversible by enumeration with the public default secret.
@@ -104,7 +104,8 @@ def create_app(
 
     # Same graph without an LLM: used when no key is set or every provider failed (AC-O5).
     degraded_graph = build_graph(
-        Deps(llm=None, retriever=retriever, db_path=db_path, settings=settings)
+        Deps(llm=None, retriever=retriever, db_path=db_path, settings=settings),
+        on_node=metrics.add_node_seconds,
     )
     app = FastAPI(
         title="Getnet multi-agent support",
@@ -225,6 +226,7 @@ def create_app(
                 result = {**state, "answer": TEMPLATES["unavailable"], "mode": "degraded"}
         answer, mode = result["answer"], result.get("mode", "full")
         metrics.inc("getnet_requests_total", mode, key="mode")
+        metrics.observe_request(time.perf_counter() - started)
         if result.get("block_reason"):
             metrics.inc("getnet_blocked_total", result["block_reason"], key="reason")
         if result.get("handoff"):

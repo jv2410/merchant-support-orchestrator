@@ -58,3 +58,23 @@ def test_default_hmac_secret_is_flagged_in_full_mode(db_path, monkeypatch, caplo
         create_app(llm=FakeLLM(), db_path=db_path, retriever=StubRetriever([]), settings=safe)
     )
     assert client.get("/ready").json()["warnings"] == []
+
+
+def test_request_histogram_and_node_seconds(db_path):
+    llm = FakeLLM(
+        {
+            "router": [RouterDecision(intents=["out_of_scope"], confidence=0.9, plan=["knowledge"])]
+            * 2
+        }
+    )
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    for _ in range(2):
+        client.post("/chat", headers=MERCHANT, json={"message": "poem", "user_id": "cliente1988"})
+    text = client.get("/metrics", headers={"X-API-Key": "demo-key-operator"}).text
+    assert "# TYPE getnet_request_seconds histogram" in text
+    assert 'getnet_request_seconds_bucket{le="0.5"} 2' in text
+    assert 'getnet_request_seconds_bucket{le="+Inf"} 2' in text
+    assert "getnet_request_seconds_count 2" in text
+    assert "getnet_request_seconds_sum " in text
+    assert 'getnet_node_seconds_total{node="router"}' in text
+    assert 'getnet_node_seconds_total{node="guard"}' in text
