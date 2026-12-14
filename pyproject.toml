@@ -29,6 +29,7 @@ dev = [
 testpaths = ["tests"]
 markers = ["eval: needs a real LLM and network (not run in CI)"]
 addopts = "-q -m 'not eval'"
+filterwarnings = ["ignore:SOCKS support in urllib3:urllib3.exceptions.DependencyWarning"]
 
 [tool.ruff]
 line-length = 100

@@ -38,7 +38,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [ ] T15 LLM retry + provider fallback chain (AC-S6)
 - [x] T16 Conversation memory with ownership (AC-M1)
 - [ ] T17 Escalation: idempotent ticket, `interrupt()`, operator reply, resume (AC-H1, AC-H2)
-- [ ] T18 Observability: JSON logs, merchant_ref, tokens/cost, prompt version (AC-O3)
+- [x] T18 Observability: JSON logs, merchant_ref, tokens/cost, prompt version (AC-O3)
 
 ## Phase 4: quality and delivery
 - [ ] T19 All tests green offline; every AC mapped to a test in the README

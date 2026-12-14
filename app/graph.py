@@ -4,6 +4,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.agents import escalation, guard, knowledge, router, support, synthesizer
 from app.agents.common import Deps
+from app.observability import traced
 from app.state import GraphState
 
 
@@ -35,12 +36,12 @@ def after_support(state: GraphState) -> str:
 
 def build_graph(deps: Deps, checkpointer=None):
     g = StateGraph(GraphState)
-    g.add_node("guard", guard_node)
-    g.add_node("router", lambda s: router.route(s, deps))
-    g.add_node("knowledge", lambda s: knowledge.answer(s, deps))
-    g.add_node("support", lambda s: support.resolve(s, deps))
-    g.add_node("escalation", lambda s: escalation.escalate(s, deps))
-    g.add_node("synthesizer", lambda s: synthesizer.synthesize(s, deps))
+    g.add_node("guard", traced("guard", guard_node))
+    g.add_node("router", traced("router", lambda s: router.route(s, deps)))
+    g.add_node("knowledge", traced("knowledge", lambda s: knowledge.answer(s, deps)))
+    g.add_node("support", traced("support", lambda s: support.resolve(s, deps)))
+    g.add_node("escalation", traced("escalation", lambda s: escalation.escalate(s, deps)))
+    g.add_node("synthesizer", traced("synthesizer", lambda s: synthesizer.synthesize(s, deps)))
 
     g.add_edge(START, "guard")
     g.add_conditional_edges("guard", after_guard, ["router", "synthesizer"])

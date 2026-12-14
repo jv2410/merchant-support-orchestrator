@@ -14,10 +14,15 @@ from app.config import Settings, load_settings
 from app.data import repository
 from app.data.seed import seed
 from app.graph import build_graph
+from app.observability import estimated_cost_usd, merchant_ref, setup_logging
+from app.prompts import load_prompt
 from app.state import Handoff, Source, Usage
 
 log = logging.getLogger("app.api")
 MEMORY_TURNS = 3  # previous exchanges given to the agents as context
+PROMPT_VERSIONS = {
+    name: load_prompt(name)[0] for name in ("router", "knowledge", "support", "synthesizer")
+}
 
 
 class ChatRequest(BaseModel):
@@ -41,6 +46,7 @@ class ChatResponse(BaseModel):
 def create_app(
     llm=None, db_path: str | None = None, settings: Settings | None = None, retriever=None
 ) -> FastAPI:
+    setup_logging()
     settings = settings or load_settings()
     db_path = db_path or settings.db_path
     seed(db_path)
@@ -101,8 +107,26 @@ def create_app(
             result = graph.invoke(state)
             answer, mode = result["answer"], "full"
         except Exception:
-            log.exception("graph_failed", extra={"trace_id": trace_id})
+            log.exception("graph_failed", extra={"trace_id": trace_id})  # no ids, no message
             result, answer, mode = state, TEMPLATES["unavailable"], "degraded"
+        usage = result.get("usage") or Usage()
+        log.info(
+            "request_done",
+            extra={
+                "trace_id": trace_id,
+                "merchant_ref": merchant_ref(principal.id, settings.log_hmac_secret),
+                "mode": mode,
+                "route": result.get("route", []),
+                "tools": result.get("tools_used", []),
+                "blocked": result.get("block_reason"),
+                "llm_calls": usage.llm_calls,
+                "input_tokens": usage.input_tokens,
+                "output_tokens": usage.output_tokens,
+                "cost_usd": estimated_cost_usd(usage.input_tokens, usage.output_tokens),
+                "prompts": PROMPT_VERSIONS,
+                "latency_ms": int((time.perf_counter() - started) * 1000),
+            },
+        )
         # Only the masked message is stored: memory never keeps raw PII.
         stored = result.get("message_masked") or "[message blocked by the guard]"
         repository.add_message(db_path, conversation_id, "user", stored, now)
