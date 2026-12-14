@@ -219,6 +219,29 @@ Failures, read one by one:
 
 Run-to-run variance on the same cases (S01, S08) is the main open quality issue: it is what pass^3 would measure.
 
+### LLM judge on the 10 challenge scenarios
+
+Code-graded checks do not measure answer quality, so [`evals/judge.py`](evals/judge.py) grades the run-3 answers against a **reference answer with key facts per scenario** ([`evals/references.jsonl`](evals/references.jsonl), written from the official pages and the seeded data). The judge prompt ([`evals/judge.md`](evals/judge.md)) scores 1–5 for **correctness** (key facts covered, nothing wrong) and **groundedness** (every claim supported by the reference or the cited page excerpts). Judge model: `gemini-3.8-flash`, a different and stronger model than the generator but **the same family** (only a Gemini key was available; flagged in the results file).
+
+Result ([`evals/results/judge-…json`](evals/results/)): **mean correctness 3.8 / 5 · mean groundedness 5.0 / 5**.
+
+| Scenario | Correctness | Groundedness | Judge's reason |
+|---|---|---|---|
+| S01 | 1 | 5 | The assistant improperly claims the sources do not contain information on prices or features, failing to provide the key facts that exist in the reference. |
+| S02 | 5 | 5 | The assistant provides a dated, attributed, and complete weather forecast covering all key facts required for time-sensitive information. |
+| S03 | 5 | 5 | The assistant accurately covers all key facts including the net totals, specific payment dates, and the official receiving plan rules supported by the excerpt. |
+| S04 | 1 | 5 | The assistant refused to answer despite relevant facts existing in the documentation, though it made no ungrounded claims. |
+| S05 | 5 | 5 | The assistant accurately identifies the offline machine, the specific error code, and provides the exact troubleshooting steps supported by the cited documentation. |
+| S06 | 3 | 5 | The answer explains how to request it (automatic vs. one-off, app vs. portal) and notes the fee, but omits the core concept of receiving future credit card sales earlier as well as the R$ 50 minimum amount. |
+| S07 | 5 | 5 | The assistant provides a plausible, dated, and properly attributed exchange rate covering all key facts required by the reference. |
+| S08 | 3 | 5 | The assistant correctly identifies the declined transaction and error code, but completely omits the official resolution steps for code ADQ 1-50. |
+| S09 | 5 | 5 | The answer accurately states the maximum installment limit of up to 48x and correctly notes that it depends on the card issuer, fully grounded in the provided excerpts. |
+| S10 | 5 | 5 | The answer directly and accurately confirms that the Payment Link can be used to sell via WhatsApp, fully supported by the provided text. |
+
+Reading: the system does not invent (groundedness 5.0 everywhere, the verifier's job); where it loses is **completeness**: refusing when facts exist (S01, S04) and dropping the official steps after Support's account answer (S08).
+
+**Calibration with human labels**: [`evals/manual_labels.csv`](evals/manual_labels.csv) has one row per scenario for a human score (same 1–5 scales). After filling it, `uv run python -m evals.judge --agreement evals/results/judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2.json` prints exact agreement, agreement within ±1 and mean absolute error per score. _Human labels pending._
+
 Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly what it would expose), an LLM judge from a different model family calibrated on hand-labeled answers, and a held-out set.
 
 ## Observability and production monitoring
@@ -306,7 +329,7 @@ The core (retrieval, support tools, web tools, agents, graph and API, Docker) is
 - Merchant data is seeded; the repository layer is where real Getnet APIs would plug in.
 - API keys stand in for production auth (OAuth/JWT with the merchant from the token).
 - No page on the site compares Get Clássica and Get Smart directly, so that answer is assembled from several pages and can vary between runs.
-- The evaluation is pass@1 on 37 cases with code-graded checks (they do not grade answer quality) and shows run-to-run variance on S01 and S08; next: pass^3 on the challenge scenarios, an LLM judge from another model family calibrated on hand-labeled answers, and a held-out set.
+- The evaluation is pass@1 on 37 cases with code-graded checks plus an LLM judge on the 10 challenge scenarios (same model family as the generator; human calibration labels pending); run-to-run variance on S01 and S08; next: pass^3 on the challenge scenarios and a judge from another model family.
 - Content freshness: a scheduled re-crawl with a diff report before re-indexing.
 - Tracing export (OpenTelemetry) and dashboards are described, not deployed.
 

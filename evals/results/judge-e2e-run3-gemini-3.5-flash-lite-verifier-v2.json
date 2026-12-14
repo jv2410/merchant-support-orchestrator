@@ -1,0 +1,71 @@
+{
+  "run_at": "2026-12-13T22:44:41",
+  "judged_run": "e2e-run3-gemini-3.5-flash-lite-verifier-v2.json",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v1",
+  "same_family_as_generator": true,
+  "mean_correctness": 3.8,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 1,
+      "groundedness": 5,
+      "reason": "The assistant improperly claims the sources do not contain information on prices or features, failing to provide the key facts that exist in the reference."
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a dated, attributed, and complete weather forecast covering all key facts required for time-sensitive information."
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covers all key facts including the net totals, specific payment dates, and the official receiving plan rules supported by the excerpt."
+    },
+    {
+      "id": "S04",
+      "correctness": 1,
+      "groundedness": 5,
+      "reason": "The assistant refused to answer despite relevant facts existing in the documentation, though it made no ungrounded claims."
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline machine, the specific error code, and provides the exact troubleshooting steps supported by the cited documentation."
+    },
+    {
+      "id": "S06",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer explains how to request it (automatic vs. one-off, app vs. portal) and notes the fee, but omits the core concept of receiving future credit card sales earlier as well as the R$ 50 minimum amount."
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a plausible, dated, and properly attributed exchange rate covering all key facts required by the reference."
+    },
+    {
+      "id": "S08",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant correctly identifies the declined transaction and error code, but completely omits the official resolution steps for code ADQ 1-50."
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately states the maximum installment limit of up to 48x and correctly notes that it depends on the card issuer, fully grounded in the provided excerpts."
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer directly and accurately confirms that the Payment Link can be used to sell via WhatsApp, fully supported by the provided text."
+    }
+  ]
+}
