@@ -92,9 +92,10 @@ CREATE TABLE IF NOT EXISTS advance_requests (
 
 @contextmanager
 def connect(db_path: str):
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")  # wait for a concurrent writer instead of failing
     try:
         yield conn
         conn.commit()
@@ -104,4 +105,5 @@ def connect(db_path: str):
 
 def init_db(db_path: str) -> None:
     with connect(db_path) as conn:
+        conn.execute("PRAGMA journal_mode = WAL")  # readers do not block the writer
         conn.executescript(SCHEMA)

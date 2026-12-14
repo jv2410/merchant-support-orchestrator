@@ -202,7 +202,12 @@ def create_app(
             },
         )
         # Only the masked message is stored: memory never keeps raw PII.
-        stored = result.get("message_masked") or "[message blocked by the guard]"
+        if result.get("block_reason"):
+            stored = "[message blocked by the guard]"
+        else:  # also when both graphs failed: keep the masked text, never a false label
+            from app.agents.guard import mask_pii
+
+            stored = result.get("message_masked") or mask_pii(req.message)
         repository.add_message(db_path, conversation_id, "user", stored, now)
         repository.add_message(db_path, conversation_id, "assistant", answer, now)
         return ChatResponse(

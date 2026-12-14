@@ -58,3 +58,11 @@ def test_invalid_arguments_return_an_actionable_error(db):
     assert "error" in call("get_transactions", {"date": "last week"}, db)
     assert "error" in call("get_transactions", {"status": "pending"}, db)
     assert "error" in call("delete_everything", {}, db)
+
+
+def test_database_uses_wal_and_a_busy_timeout(db):
+    from app.data.db import connect
+
+    with connect(db) as conn:
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+        assert conn.execute("PRAGMA busy_timeout").fetchone()[0] >= 5000

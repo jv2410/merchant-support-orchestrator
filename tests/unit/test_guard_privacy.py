@@ -71,6 +71,10 @@ def test_logs_never_contain_raw_user_id_or_cpf(client, fake_llm, demo_keys, capl
     assert caplog.records, "requests must emit structured logs"
     assert "cliente1988" not in caplog.text
     assert "529.982.247-25" not in caplog.text
+    # Structured fields too: caplog.text shows only the message, not the `extra` fields.
+    for record in caplog.records:
+        fields = " ".join(str(v) for v in vars(record).values())
+        assert "cliente1988" not in fields and "529.982.247-25" not in fields, record.msg
     sent = " ".join(str(m) for call in fake_llm.calls for m in call["messages"])
     assert "529.982.247-25" not in sent  # masked before reaching the LLM
 

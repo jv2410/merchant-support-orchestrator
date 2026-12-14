@@ -53,3 +53,34 @@ def test_follow_up_sees_previous_turns_and_other_merchant_gets_404(db_path):
         json={"message": "hi", "user_id": "cliente2000", "conversation_id": cid},
     )
     assert r.status_code == 404
+
+
+def test_failed_request_is_stored_masked_not_as_blocked(db_path, monkeypatch):
+    from app import main as main_module
+
+    llm = FakeLLM({"router": [RuntimeError("boom")]})
+    client = make_client(db_path, llm, [CREDIARIO])
+    # Make the degraded graph fail too, so both graphs fail.
+    real_build = main_module.build_graph
+
+    def failing_build(deps, checkpointer=None):
+        graph = real_build(deps, checkpointer)
+        if deps.llm is None:
+
+            class Broken:
+                def invoke(self, state):
+                    raise RuntimeError("degraded down")
+
+            return Broken()
+        return graph
+
+    monkeypatch.setattr(main_module, "build_graph", failing_build)
+    client = make_client(db_path, llm, [CREDIARIO])
+    body = client.post(
+        "/chat",
+        headers=KEY_1988,
+        json={"message": "Meu CPF é 529.982.247-25, quando cai?", "user_id": "cliente1988"},
+    ).json()
+    stored = client.get(f"/conversations/{body['conversation_id']}", headers=KEY_1988).json()
+    user_turn = stored["messages"][0]["content"]
+    assert "blocked" not in user_turn and "529.982.247-25" not in user_turn

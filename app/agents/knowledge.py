@@ -90,8 +90,12 @@ def _web(state: GraphState, deps: Deps) -> dict:
     if entities.currency:
         name, result = "get_exchange_rate", web_tools.get_exchange_rate(entities.currency)
     elif entities.city or WEATHER_WORDS.search(question):
+        if not entities.city:  # never assume a city: ask for it
+            return {
+                "drafts": [*state.get("drafts", []), "Which city do you want the forecast for?"]
+            }
         name = "get_weather"
-        result = web_tools.get_weather(entities.city or "Porto Alegre", entities.date or "tomorrow")
+        result = web_tools.get_weather(entities.city, entities.date or "tomorrow")
     else:
         name = "web_search"
         result = web_tools.web_search(question, tavily_api_key=deps.settings.tavily_api_key)

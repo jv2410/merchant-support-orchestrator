@@ -349,3 +349,15 @@ def test_support_and_synthesizer_prompts_have_examples():
     for name in ("support", "synthesizer"):
         assert "## Example" in load_prompt(name)[1], name
     assert "could not confirm" in load_prompt("synthesizer")[1].lower()
+
+
+def test_weather_without_a_city_asks_for_it_instead_of_assuming_one(monkeypatch):
+    called = []
+    monkeypatch.setattr(
+        knowledge.web_tools, "get_weather", lambda city, day: called.append(city) or {}
+    )
+    out = knowledge.answer(
+        {"decision": decision(intents=["general_web"]), "message_masked": "Will it rain tomorrow?"},
+        deps(FakeLLM()),
+    )
+    assert called == [] and "city" in out["drafts"][-1].lower()
