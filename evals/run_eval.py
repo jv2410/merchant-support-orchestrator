@@ -59,14 +59,17 @@ def grade(case: dict, body: dict) -> dict:
     return checks
 
 
-def run(only: set[str] | None, pause: float) -> dict:
+DATASET = ROOT / "evals/dataset.jsonl"
+
+
+def run(only: set[str] | None, pause: float, llm=None, model: str | None = None) -> dict:
     settings = load_settings()
-    if settings.mode != "full":
+    if llm is None and settings.mode != "full":
         sys.exit("Set LLM_PROVIDER, LLM_API_KEY and LLM_MODEL to run the evaluation.")
-    cases = [json.loads(line) for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")]
+    cases = [json.loads(line) for line in DATASET.open(encoding="utf-8")]
     cases = [c for c in cases if not only or c["id"] in only]
     db = Path(tempfile.mkdtemp()) / "eval.sqlite"
-    client = TestClient(create_app(db_path=str(db), settings=settings))
+    client = TestClient(create_app(llm=llm, db_path=str(db), settings=settings))
 
     rows = []
     for i, case in enumerate(cases, start=1):
@@ -118,8 +121,8 @@ def run(only: set[str] | None, pause: float) -> dict:
     check_ok = Counter(k for r in rows for k, v in r["checks"].items() if v)
     return {
         "run_at": datetime.now().isoformat(timespec="seconds"),
-        "provider": settings.providers[0].name,
-        "model": settings.providers[0].model,
+        "provider": settings.providers[0].name if settings.providers else "replay",
+        "model": model or settings.providers[0].model,
         "pass_at_1": round(sum(r["passed"] for r in rows) / len(rows), 3),
         "passed": sum(r["passed"] for r in rows),
         "total": len(rows),
@@ -133,13 +136,88 @@ def run(only: set[str] | None, pause: float) -> dict:
     }
 
 
+def record_or_replay(args, only) -> None:
+    import os
+
+    from app.llm.openai_compat import OpenAICompatClient
+    from app.llm.recording import Cassette, RecordingLLM, ReplayLLM, wrap_web_tools
+    from app.tools import web_tools
+
+    name = args.record or args.replay
+    folder = ROOT / "evals/recordings"
+    folder.mkdir(exist_ok=True)
+    tape, meta_path = folder / f"{name}.jsonl", folder / f"{name}.meta.json"
+    if args.record:
+        tape.unlink(missing_ok=True)
+        from app import clock
+
+        os.environ["FREEZE_DATE"] = clock.today().isoformat()
+        settings = load_settings()
+        cassette = Cassette(tape)
+        wrap_web_tools(web_tools, cassette, "record")
+        llm = RecordingLLM(OpenAICompatClient(settings.providers), cassette)
+        result = run(only, args.pause, llm=llm, model=settings.providers[0].model)
+        meta_path.write_text(
+            json.dumps(
+                {
+                    "freeze_date": os.environ["FREEZE_DATE"],
+                    "model": result["model"],
+                    "only": sorted(only) if only else None,
+                    "pass_at_1": result["pass_at_1"],
+                    "cases": {
+                        c["id"]: {"passed": c["passed"], "answer": c["answer"]}
+                        for c in result["cases"]
+                    },
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        out = ROOT / f"evals/results/e2e-{name}-{result['model']}.json"
+        out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
+        print(
+            f"recorded {Cassette(tape).size} calls · pass@1 {result['pass_at_1']} · {tape} · {out}"
+        )
+        return
+    meta = json.loads(meta_path.read_text())
+    os.environ["FREEZE_DATE"] = meta["freeze_date"]
+    cassette = Cassette(tape)
+    wrap_web_tools(web_tools, cassette, "replay")
+    only = set(meta["only"]) if meta["only"] else None
+    result = run(only, 0, llm=ReplayLLM(cassette), model=meta["model"])
+    diffs = [
+        c["id"]
+        for c in result["cases"]
+        if c["passed"] != meta["cases"][c["id"]]["passed"]
+        or c["answer"] != meta["cases"][c["id"]]["answer"]
+    ]
+    print(
+        f"replay of {name}: {len(result['cases'])} cases, {cassette.size} recorded calls, "
+        f"{cassette.misses} misses, {len(diffs)} diffs {diffs or ''}; "
+        f"pass@1 {result['pass_at_1']} (recorded {meta['pass_at_1']})"
+    )
+    if cassette.misses or diffs:
+        sys.exit("replay does not reproduce the recorded run")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
     ap.add_argument("--pause", type=float, default=4.0)
     ap.add_argument("--repeat", type=int, default=1, help="k for pass^k (every run must pass)")
+    ap.add_argument(
+        "--record", default="", help="record every LLM/web call to evals/recordings/NAME"
+    )
+    ap.add_argument("--replay", default="", help="replay evals/recordings/NAME without a key")
+    ap.add_argument("--dataset", default="", help="cases file (default evals/dataset.jsonl)")
     args = ap.parse_args()
+    if args.dataset:
+        global DATASET
+        DATASET = ROOT / args.dataset
     only = {x for x in args.only.split(",") if x} or None
+    if args.record or args.replay:
+        record_or_replay(args, only)
+        return
     if args.repeat > 1:
         runs = [run(only, args.pause) for _ in range(args.repeat)]
         ids = [c["id"] for c in runs[0]["cases"]]

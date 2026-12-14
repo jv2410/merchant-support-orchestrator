@@ -17,6 +17,8 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run pytest
+      - name: replay the recorded real-model eval run without a key (fails on any miss or diff)
+        run: uv run python -m evals.run_eval --replay run4
 
   secrets:
     name: secret scan (gitleaks)
