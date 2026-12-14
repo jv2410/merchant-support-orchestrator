@@ -261,6 +261,8 @@ Retrieval (offline, glossary query):
 | Tuning set (dataset cases with expected URLs) | 15 | 1.00 | 0.869 | Used while tuning retrieval (see `research.md`): optimistic |
 | **Held-out** ([`evals/retrieval_heldout.jsonl`](evals/retrieval_heldout.jsonl)) | 8 | 0.875 | 0.646 | First 8 queries, expected URLs chosen before the first run, never used for tuning |
 | **Held-out, extended** (same file, +12 queries committed in `651034c` before running) | **20** | **0.85** | **0.667** | Glossary path, offline ([`retrieval-heldout-2026-12-14.json`](evals/results/)); new misses H09 (reconciliation) and H15 (anti-fraud): English global-site pages win. Not tuned on |
+| ↳ queries using a word from the page's address ("page term") | 13 | 0.92 | 0.731 | Easier: the query names the page |
+| ↳ **queries in the merchant's own words** | **7** | **0.71** | **0.548** | The harder, more realistic group; split by a fixed rule in [`evals/heldout_split.py`](evals/heldout_split.py) ([`…split-2026-12-14.txt`](evals/results/)) |
 | **Held-out, router's query** (full mode) | 8 | **1.00** | **1.00** | Same 8 queries with the real router's Portuguese rewrite instead of the glossary ([`retrieval-heldout-router-…json`](evals/results/), rewrites listed in the file; H06 becomes "conversão de moeda estrangeira turismo DCC") |
 
 Glossary-path held-out miss: H06 "Can tourists pay in their own currency?" retrieves English pages of the global site about tourism instead of the Brazilian currency-converter pages. With the router's Portuguese rewrite (full mode) the query would carry "conversor de moedas"; the held-out number above uses the glossary path on purpose, and nothing was tuned on these queries. Run with `uv run python -m evals.retrieval_eval --heldout`.
@@ -392,6 +394,8 @@ Every case that failed in an evaluation run, plus the judge's low scores and the
 | S10 WhatsApp + Payment Link | 1 | "citation" failed | Grader: the official discontinuation notice (WhatsApp sales moved to the Payment Link) answers the question but was not in the expected URLs | **Grader fixed** (the only dataset change after seeing results) |
 | N01 Bitcoin | 2 | "contains" failed | Grader: correct answer ("the sources do not mention Bitcoin") without the exact phrase checked | Grader limitation, passes in run 3; the judge covers this kind of case better |
 | H06 tourists' currency (held-out) | H | English global-site tourism pages ranked first | Glossary path has no term for "own currency"; `/en` pages match the English query better than Portuguese ones | Not tuned on purpose. In full mode the router's rewrite adds "conversor de moedas"; for the degraded path, a glossary term or a small penalty for `/en` pages on Brazilian merchant questions |
+| H09 reconciliation (held-out) | H | English global-site pages and generic sales-status pages ranked first | "reconcile my card sales" shares no term with "conciliador" in the glossary path | Not tuned (held-out). Candidate fix, to be measured on the tuning set first: map "reconcile/reconciliation" to "conciliação/conciliador" |
+| H15 anti-fraud (held-out) | H | `/en` online-payments pages ranked first | The English query matches the global site better than the Brazilian anti-fraud page | Not tuned. Candidate fix: a small penalty for `/en` pages on Brazilian merchant questions, measured on the tuning set |
 
 Patterns: the system **does not invent** (judge groundedness 5.0 everywhere); it fails by **under-answering** (refusing or dropping a part) and by **retrieval ranking** on two topics. Both are measurable with the existing evals, and pass^3 would show how much is variance.
 
@@ -518,6 +522,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 71 | 01:35 | 283 | fix | `6838ecc` fix(handoff): operator id required; deliver the ticket's own reply; concurrency and migration tests |
 | 72 | 01:36 | 284 | build | `d3b93c0` feat(observability): request latency histogram and seconds per graph node |
 | 73 | 01:36 | 285 | tests | `651034c` test(rag): 12 new held-out retrieval queries, committed before running them |
+| 74 | 01:37 | 285 | tests | `692c652` test(rag): extended held-out retrieval result: recall@5 0.85, MRR 0.667 on 20 queries |
 
 This README commit and later ones follow the table; run the script for the full list.
 
