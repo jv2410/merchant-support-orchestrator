@@ -54,7 +54,7 @@ def synthesize(state: GraphState, deps: Deps) -> dict:
     return {**aligned(resp.text.strip(), state), "usage": track(state, resp), "route": route}
 
 
-CODE = re.compile(r"\b(?:ADQ|IDL)\s?-?\s?\d{1,2}-\d{1,3}\b|\bS-\d{3,4}\b", re.I)
+CODE = re.compile(r"\b(?:ADQ|IDL|EXM)\s?-?\s?\d{1,2}-\d{1,3}\b|\bS-\d{3,4}\b", re.I)
 NO_PAGE = {
     "en": "I couldn't find the official page for code {code}; I can show the general steps "
     "or call a human agent.",
