@@ -59,7 +59,7 @@ Demo API keys (fictitious merchants seeded at startup; dates are relative to tod
 | `cliente3000` | `demo-key-cliente3000` | A merchant with no sales |
 | operator | `demo-key-operator` | Human operator endpoints |
 
-The request body is the one in the challenge (`message`, `user_id`) plus an optional `conversation_id`. The `X-API-Key` header is required: `user_id` must match the key (see [security](#security-and-governance)). In Swagger (`/docs`), use **Authorize**-style header input on each call.
+The request body is the one in the challenge (`message`, `user_id`) plus an optional `conversation_id`. The `X-API-Key` header is required: `user_id` must match the key (see [security](#security-and-governance)). In Swagger (`/docs`), each endpoint has an `x-api-key` header field.
 
 Response:
 
@@ -85,11 +85,11 @@ Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 |---|---|---|
 | ≥ 3 distinct agents + clear communication | Router, Knowledge, Support, Escalation as LangGraph nodes over a typed state ([`app/graph.py`](app/graph.py), [`app/state.py`](app/state.py)) | [`tests/integration/test_graph.py`](tests/integration/test_graph.py) |
 | Router decides agent or sequence, manages data flow | Structured output (`RouterDecision`), plan of ≤ 2 specialists, Support → Knowledge follow-up ([`app/agents/router.py`](app/agents/router.py)) | `test_router_normalizes_the_plan`, `test_two_intents_run_support_then_knowledge…` |
-| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00 |
+| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 0.865 |
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds and smoke-tests the image |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 90 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 91 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -148,7 +148,7 @@ Why these choices, measured in [`specs/001-multi-agent-support/research.md`](spe
 
 - **The questions arrive in English, the content is Portuguese.** BM25 on the English question misses "antecipação" for "advance"; the router's Portuguese rewrite (no extra call) fixes it, and a small EN→PT glossary does the same in degraded mode.
 - **The page `<h1>` matters.** The generic extractor dropped it, and on error pages the code ("Erro ADQ 1-84: Problema de conexão") only appears there.
-- Retrieval eval (offline, glossary query, 15 cases with expected URLs): **recall@5 = 1.00, MRR = 0.791**. Step-by-step tuning in `research.md`.
+- Retrieval eval (offline, glossary query, 15 cases with expected URLs): **recall@5 = 1.00, MRR = 0.869**. Step-by-step tuning in `research.md`.
 
 ## How LLM tools are used
 
@@ -185,7 +185,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Evaluation | The real system against a real LLM on 37 cases ([below](#evaluation)) | yes, on demand |
 | Smoke | CI builds the image and calls it without a key | none |
 
-`uv run pytest` runs 90 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 91 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -193,7 +193,27 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 
 [`evals/run_eval.py`](evals/run_eval.py) sends every case through the real API in process, one at a time with backoff, and grades by code: expected route, expected tools, an expected URL among the cited sources, required and forbidden content (other merchants' data, raw CPF), handoff. [`evals/retrieval_eval.py`](evals/retrieval_eval.py) measures retrieval offline.
 
-EVAL_RESULTS_PLACEHOLDER
+Results with `gemini-3.5-flash-lite` (free tier), pass@1, files in [`evals/results/`](evals/results/):
+
+| Run | pass@1 | Challenge scenarios | Security (injection, SQL, other merchant, personal data) | Route | Tools | p50 / p95 latency |
+|---|---|---|---|---|---|---|
+| 1 · baseline | **30/37 = 0.811** | 5/10 | 12/12 | 28/29 | 10/12 | 5.8 s / 27.3 s |
+| 2 · after eval-driven fixes | **32/37 = 0.865** | 7/10 | 12/12 | 29/29 | 12/12 | 3.1 s / 34.4 s |
+
+Retrieval (offline, glossary query, 15 cases): **recall@5 = 1.00, MRR = 0.869**.
+
+What run 1 taught and what changed (details in [`research.md`](specs/001-multi-agent-support/research.md)): the router treated "my machine won't connect" as a product question; Support picked the terminal tool for a declined sale; a bug made the follow-up ignore the error code found in the data; retrieval preferred a blog post over the advance help pages. One dataset change was made after seeing results (S10: an official page that answers the question was added to the expected URLs).
+
+The 5 failures of run 2, read one by one:
+
+| Case | What happened | Whose fault |
+|---|---|---|
+| S01 Get Clássica vs Get Smart | The verifier rejected the answer twice and handed off. No page compares the two machines; the answer is assembled from several pages and varies between runs (it passed in run 1). | System: hardest question of the set |
+| S04 Pix without a bank account | The answer explains how to link the receiving account but does not mention Get Conta; the sources never state the requirement plainly | System / sources |
+| S06, P02 receivables advance | Cited `get-ajuda/antecipacao-de-vendas/como-habilitar-antecipacao-automatica-pelo-app`, an official advance help page missing from the expected URLs | Grader: expected set too narrow |
+| N01 Bitcoin | Answered correctly ("the sources do not mention Bitcoin") without the exact phrases the check looks for | Grader: phrase check too strict |
+
+Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly what it would expose), an LLM judge from a different model family calibrated on hand-labeled answers, and a held-out set.
 
 ## Observability and production monitoring
 
@@ -229,7 +249,35 @@ Rebuild the knowledge base: `make crawl && make index`.
 
 The spec (constitution, spec with acceptance criteria, plan, tasks) was the first commit; failing security tests came before the implementation; each task is one commit. Generated with `python3 scripts/sdd_timeline.py`:
 
-SDD_TIMELINE_PLACEHOLDER
+| # | Time | +min | Phase | Commit |
+|---|---|---|---|---|
+| 1 | 20:51 | 0 | spec | `3679c7d` docs(spec): constitution, spec, plan and tasks for multi-agent support |
+| 2 | 20:54 | 2 | setup | `fc0e8bf` chore(scaffold): project layout, lockfile, typed graph state and LLM interface |
+| 3 | 20:56 | 5 | setup | `0ce04cb` chore(security): gitleaks secret scan in a pre-push hook |
+| 4 | 21:23 | 31 | data prep | `ea650ff` chore(data): crawl Getnet pages and build the hybrid index |
+| 5 | 21:24 | 32 | tests | `9404e28` test(evals): evaluation dataset with 37 cases and integrity checks |
+| 6 | 21:25 | 34 | tests | `257e0d1` test(security): failing tests for auth, identity, guard, privacy and SQL injection **[core-start]** |
+| 7 | 21:30 | 38 | build | `f99e18a` feat(rag): hybrid retrieval with RRF, Portuguese query and error-code boost (T06) |
+| 8 | 21:32 | 40 | build | `9de326f` feat(support): seeded merchant data and support tools without identity params (T07) |
+| 9 | 21:33 | 42 | build | `2c16ce8` feat(web): weather, exchange rate and web search tools with fallbacks (T08) |
+| 10 | 21:36 | 44 | build | `6d940ec` feat(agents): router, knowledge, support and synthesizer with prompt contracts (T09) |
+| 11 | 21:42 | 50 | build | `d0645ab` feat(api): LangGraph orchestration and POST /chat (T10) |
+| 12 | 21:52 | 61 | build | `a0781b3` feat(docker): image with index and embedding model baked in, compose up (T11) **[core-end]** |
+| 13 | 21:53 | 61 | fix | `9f2d471` fix(evals): write core-end smoke evidence as one JSON response per line |
+| 14 | 21:55 | 63 | build | `14be7ff` feat(auth): API keys, identity check and demo keys (T12) |
+| 15 | 21:56 | 64 | build | `1683cad` feat(guard): deterministic guard node that masks PII and fails closed (T13) |
+| 16 | 21:56 | 65 | build | `238562f` feat(memory): conversation memory owned by the merchant (T16) |
+| 17 | 21:57 | 66 | build | `dec700e` feat(observability): JSON logs per node and per request, pseudonymous ids (T18) |
+| 18 | 21:58 | 66 | tests | `cbbbaa1` test(integration): every path through the compiled graph (T03) |
+| 19 | 21:59 | 68 | build | `47007c4` feat(verifier): independent fact check of RAG answers with one retry (T14) |
+| 20 | 22:01 | 69 | build | `96e39a3` feat(degraded): answers without any LLM key or when every provider fails (T26, T15) |
+| 21 | 22:02 | 70 | build | `2c8341c` feat(handoff): persistent tickets, paused conversation and operator reply (T17) |
+| 22 | 22:03 | 72 | ci | `7945734` ci: lint, offline tests, secret scan, image build and keyless smoke test (T21) |
+| 23 | 22:04 | 72 | setup | `e30f9c0` chore(security): allowlist the documented demo API keys in gitleaks |
+| 24 | 22:13 | 81 | tests | `db90809` test(evals): end-to-end evaluation with Gemini and eval-driven fixes (T20) |
+| 25 | 22:20 | 89 | tests | `29d2742` test(evals): run 2 after the eval-driven fixes: pass@1 32/37 = 0.865 |
+
+This README commit and later ones follow the table; run the script for the full list.
 
 The core (retrieval, support tools, web tools, agents, graph and API, Docker) is the range between the tags `core-start` and `core-end`: **24 minutes** by tag time (21:28 → 21:52). Data preparation (crawl and index) happened before `core-start`; hardening, evaluation and documentation after `core-end`.
 

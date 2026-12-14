@@ -41,10 +41,10 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T18 Observability: JSON logs, merchant_ref, tokens/cost, prompt version (AC-O3)
 
 ## Phase 4: quality and delivery
-- [ ] T19 All tests green offline; every AC mapped to a test in the README
+- [x] T19 All tests green offline; every AC mapped to a test in the README
 - [x] T20 Run evals with the default provider; commit `evals/results/`
 - [x] T21 CI: ruff, pytest, gitleaks, docker build, offline smoke
-- [ ] T22 README: build/config/run/tests, demo keys, architecture, message flow, RAG (ingestion → storage → retrieval → generation), LLM tools (a: tool calling with injected identity and bounded loop; b: how Claude Code was used under SDD, what was rejected or fixed by hand), evals with failures, Security and governance (own section, each item linked to its test), observability, limitations, requirement → evidence, SDD timeline from `git log`
+- [x] T22 README: build/config/run/tests, demo keys, architecture, message flow, RAG (ingestion → storage → retrieval → generation), LLM tools (a: tool calling with injected identity and bounded loop; b: how Claude Code was used under SDD, what was rejected or fixed by hand), evals with failures, Security and governance (own section, each item linked to its test), observability, limitations, requirement → evidence, SDD timeline from `git log`
 - [ ] T23 Fresh clone in an empty folder: `docker compose up` (no key and with key) + `make demo`
 - [ ] T24 Independent review against `spec.md` and the evaluator checklist
 - [ ] T25 Video (≤15 min) + email
