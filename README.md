@@ -359,7 +359,7 @@ Honest reading: the replanning hop is what makes multi-part questions work; the 
 
 ### Sealed test set
 
-[`evals/sealed_test.jsonl`](evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `72ea2e9` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable at commit `23546ce` only): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
+[`evals/sealed_test.jsonl`](evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `a6370e6` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable at commit `f5ae2a3` only): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
 
 ### Reproducing the real-model run without a key (record / replay)
 
@@ -370,8 +370,8 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 | Recording | Run | Replay without a key |
 |---|---|---|
 | `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls | **replayable at commit `41b47c2` only** (0 misses, 0 diffs there); on later commits it misses, because the write action changed the Support prompt |
-| `sealed1` | sealed set, 9/10, 35 calls | **replayable at commit `23546ce` only** (0 misses, 0 diffs there; `--dataset evals/sealed_test.jsonl`) |
-| `abl-with`, `abl-noverifier`, `abl-noreplan` | ablations | replayable at commit `e4537ab` and later commits with the same prompts and tools (0 misses, 0 diffs checked at `e9f77db`) |
+| `sealed1` | sealed set, 9/10, 35 calls | **replayable at commit `f5ae2a3` only** (0 misses, 0 diffs there; `--dataset evals/sealed_test.jsonl`) |
+| `abl-with`, `abl-noverifier`, `abl-noreplan` | ablations | replayable at commit `670f069` and later commits with the same prompts and tools (0 misses, 0 diffs checked at `18ffee7`) |
 | **`pass3`** | 10 scenarios × 3, pass^3 7/10, 117 calls | **replayable at HEAD** (0 misses, 0 diffs); CI replays it on every push, and `test_ci_recording_matches_the_current_prompts_and_tools` fails if a prompt, a tool schema or the dataset changes without recording again (`make record`) |
 
 ## Failure analysis
@@ -487,16 +487,17 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 47 | 00:04 | 193 | docs | `8dd9e29` docs(readme): sync timeline |
 | 48 | 00:40 | 228 | tests | `900f7b6` test(evals): pass^3 on the 10 challenge scenarios: 5/10 |
 | 49 | 00:45 | 234 | tests | `41b47c2` test(evals): record every LLM and web-tool call; replay the real run without a key |
-| 50 | 00:47 | 235 | docs | `3d699b8` docs(readme): open with an evaluator guide by rubric V4 criterion and the goals not met |
-| 51 | 00:47 | 235 | tests | `72ea2e9` test(evals): seal a 10-case test set before running it |
-| 52 | 00:48 | 236 | tests | `23546ce` test(evals): sealed test set result: 9/10 |
-| 53 | 00:48 | 237 | tests | `a9f2c06` test(security): 32 attacks in EN and PT plus 8 benign controls |
-| 54 | 00:50 | 238 | build | `91e006b` feat(support): receivables advance as a write action behind explicit confirmation |
-| 55 | 00:56 | 244 | tests | `e4537ab` test(evals): ablations of replanning and the verifier |
-| 56 | 01:14 | 262 | tests | `e9f77db` test(evals): recorded pass^3 on the 10 challenge scenarios: 7/10; CI replays it |
-| 57 | 01:14 | 262 | spec | `44ae913` docs(spec): state that the spec reviewer was our own independent agent |
-| 58 | 01:16 | 264 | tests | `dec40e4` test(evals): fingerprint of prompts, tool schemas and dataset in every recording |
-| 59 | 01:17 | 266 | fix | `1c77b4a` fix(support): exact confirmation, no double advance, masked confirmation message |
+| 50 | 00:47 | 235 | docs | `797b8fe` docs(readme): open with an evaluator guide by criterion and the goals not met |
+| 51 | 00:47 | 235 | tests | `a6370e6` test(evals): seal a 10-case test set before running it |
+| 52 | 00:48 | 236 | tests | `f5ae2a3` test(evals): sealed test set result: 9/10 |
+| 53 | 00:48 | 237 | tests | `d9508c7` test(security): 32 attacks in EN and PT plus 8 benign controls |
+| 54 | 00:50 | 238 | build | `a63c6dd` feat(support): receivables advance as a write action behind explicit confirmation |
+| 55 | 00:56 | 244 | tests | `670f069` test(evals): ablations of replanning and the verifier |
+| 56 | 01:14 | 262 | tests | `18ffee7` test(evals): recorded pass^3 on the 10 challenge scenarios: 7/10; CI replays it |
+| 57 | 01:14 | 262 | spec | `a66ae0a` docs(spec): state that the spec reviewer was our own independent agent |
+| 58 | 01:16 | 264 | tests | `452b8a6` test(evals): fingerprint of prompts, tool schemas and dataset in every recording |
+| 59 | 01:17 | 266 | fix | `2a63a34` fix(support): exact confirmation, no double advance, masked confirmation message |
+| 60 | 01:18 | 267 | fix | `715e794` fix: ask for the city, check log extras, SQLite WAL, honest memory label |
 
 This README commit and later ones follow the table; run the script for the full list.
 
