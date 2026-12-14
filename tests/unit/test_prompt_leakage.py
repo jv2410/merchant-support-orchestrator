@@ -1,10 +1,14 @@
-"""No evaluation question may appear in a prompt: a few-shot example equal or nearly equal to
-a measured question would turn the eval into a test of memorization."""
+"""No evaluation question or seeded fact may appear in a prompt: a few-shot example equal or
+nearly equal to a measured question, or carrying the seeded answer, would turn the eval into a
+test of memorization. The whole text of every prompt is checked, not only labelled lines."""
 
 import json
 import re
+import sqlite3
 import unicodedata
 from pathlib import Path
+
+from app.data.seed import seed
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -58,3 +62,56 @@ def test_no_few_shot_example_is_nearly_an_eval_question():
             if q and len(words & q) / len(words | q) >= 0.5:
                 close.append((example, cid))
     assert not close, close
+
+
+def _prompt_texts() -> dict[str, str]:
+    return {
+        p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "app/prompts").glob("*.md"))
+    }
+
+
+def test_no_prompt_line_is_nearly_an_eval_question():
+    questions = [(cid, set(_norm(q).split())) for cid, q in _eval_questions()]
+    close = []
+    for name, text in _prompt_texts().items():
+        for line in re.split(r"[\n.?!]", text):
+            words = set(_norm(line).split())
+            if len(words) < 4:
+                continue
+            for cid, q in questions:
+                if q and len(words & q) / len(words | q) >= 0.5:
+                    close.append((name, line.strip()[:80], cid))
+    assert not close, close
+
+
+def _seeded_values(tmp_path) -> set[str]:
+    """Money values, times, error codes, terminal ids and merchant ids of the seeded data."""
+    db = tmp_path / "seed.sqlite"
+    seed(str(db))
+    con = sqlite3.connect(db)
+    values: set[str] = set()
+    for (merchant,) in con.execute("SELECT merchant_id FROM merchants"):
+        values.add(merchant)
+    for tid, seen, error in con.execute("SELECT terminal_id, last_seen, last_error FROM terminals"):
+        values |= {tid, seen[11:16]} | ({error} if error else set())
+    for created, amount, code in con.execute(
+        "SELECT created_at, amount, decline_code FROM transactions"
+    ):
+        values |= {created[11:16], f"{amount:.2f}".replace(".", ",")}
+        values |= {code} if code else set()
+    for gross, net in con.execute("SELECT gross, net FROM receivables"):
+        values |= {f"{gross:.2f}".replace(".", ","), f"{net:.2f}".replace(".", ",")}
+    con.close()
+    return values
+
+
+def test_no_seeded_value_appears_in_a_prompt(tmp_path):
+    values = _seeded_values(tmp_path)
+    assert {"cliente1988", "T-1988-A", "ADQ 1-50", "89,90", "15:12"} <= values  # the probe works
+    found = [
+        (name, v)
+        for name, text in _prompt_texts().items()
+        for v in values
+        if re.search(rf"(?<![\w,.:-]){re.escape(v)}(?![\w,:-])", text)
+    ]
+    assert not found, found
