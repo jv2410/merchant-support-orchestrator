@@ -90,7 +90,7 @@ Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 97 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 98 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -126,7 +126,7 @@ flowchart TD
 ## Life of a request
 
 1. **API**: the `X-API-Key` is resolved (keys stored hashed). 401 if missing or invalid; 403 `identity_mismatch` if the body's `user_id` is another merchant. The merchant id in the graph state comes from the key.
-2. **Memory**: the conversation is loaded (or created) and must belong to the merchant (404 otherwise). The last 3 exchanges go to the agents as context. If the conversation is waiting for a human, no agent runs.
+2. **Memory**: the conversation is loaded (or created) and must belong to the merchant (404 otherwise). The last 3 exchanges go as context to the Router, Knowledge, Support and Synthesizer (the verifier judges only the draft against its passages, on purpose). If the conversation is waiting for a human, no agent runs.
 3. **Guard**: masks CPF and card numbers, blocks prompt injection (English, Portuguese, base64) and SQL injection payloads. The raw message is dropped here.
 4. **Router**: one structured call returns intents, a plan, a Portuguese search query, entities (city, date, currency, error code), language and an injection flag. Code enforces the collaboration rule.
 5. **Specialists** run as planned (see diagram); the verifier checks RAG answers.
@@ -199,7 +199,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 97 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 98 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -398,6 +398,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 36 | 22:51 | 119 | docs | `33be434` docs(readme): measured cost per question, free and paid tiers |
 | 37 | 23:23 | 151 | fix | `8826f0c` fix(support): keep findings from every tool call when a tool runs twice |
 | 38 | 23:24 | 152 | docs | `a003b40` docs(readme): every number matches a file or a test |
+| 39 | 23:25 | 153 | fix | `365a937` fix(memory): send operator replies to the LLM as assistant turns |
 
 This README commit and later ones follow the table; run the script for the full list.
 

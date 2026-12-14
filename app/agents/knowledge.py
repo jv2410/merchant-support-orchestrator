@@ -3,7 +3,7 @@
 import json
 import re
 
-from app.agents.common import TEMPLATES, Deps, language_rule, track
+from app.agents.common import TEMPLATES, Deps, history_messages, language_rule, track
 from app.llm import degraded
 from app.prompts import load_prompt
 from app.state import GraphState, Passage, Source
@@ -54,6 +54,7 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
     resp = deps.llm.complete(
         [
             {"role": "system", "content": prompt},
+            *history_messages(state),
             {"role": "user", "content": f"{task}\n\nPassages:\n{context}"},
         ],
         agent="knowledge",
@@ -95,6 +96,7 @@ def _web(state: GraphState, deps: Deps) -> dict:
     resp = deps.llm.complete(
         [
             {"role": "system", "content": prompt},
+            *history_messages(state),
             {
                 "role": "user",
                 "content": f"{language_rule(state)}\nQuestion: {question}\n\n"

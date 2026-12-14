@@ -36,6 +36,8 @@ def test_follow_up_sees_previous_turns_and_other_merchant_gets_404(db_path):
         json={"message": "And can I advance it?", "user_id": "cliente1988", "conversation_id": cid},
     )
 
+    second_knowledge_call = [c for c in llm.calls if c["agent"] == "knowledge"][1]
+    assert "Up to 48x [1]." in [m["content"] for m in second_knowledge_call["messages"]]
     second_router_call = [c for c in llm.calls if c["agent"] == "router"][1]
     contents = [m["content"] for m in second_router_call["messages"]]
     assert "Up to 48x [1]." in contents  # previous assistant turn is in context

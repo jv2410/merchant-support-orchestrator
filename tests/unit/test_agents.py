@@ -194,6 +194,27 @@ def test_synthesizer_single_draft_needs_no_llm():
     assert out["answer"] == "Up to 48x [1]."
 
 
+def test_synthesizer_sees_the_conversation_history():
+    llm = FakeLLM({"synthesizer": ["Merged."]})
+    history = [
+        {"role": "user", "content": "earlier question"},
+        {"role": "assistant", "content": "earlier answer"},
+    ]
+    synthesizer.synthesize(
+        {
+            "decision": decision(intents=["account"]),
+            "drafts": ["a", "b"],
+            "message_masked": "q",
+            "history": history,
+        },
+        deps(llm),
+    )
+    assert [m["content"] for m in llm.calls[0]["messages"][1:3]] == [
+        "earlier question",
+        "earlier answer",
+    ]
+
+
 def test_synthesizer_merges_two_drafts_and_templates_out_of_scope():
     llm = FakeLLM({"synthesizer": ["Merged."]})
     out = synthesizer.synthesize(
