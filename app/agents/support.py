@@ -1,6 +1,7 @@
 """Customer Support agent: bounded tool loop over the authenticated merchant's data."""
 
 import json
+import re
 
 from app.agents.common import Deps, history_messages, language_rule, track
 from app.llm import degraded
@@ -120,6 +121,24 @@ def _assistant_message(resp) -> dict:
     }
 
 
+TERMINAL_ID = re.compile(r"\bT-\d{4}-[A-Z]\b", re.I)
+MODEL_WORDS = {
+    "smart": "get smart",
+    "classica": "get clássica",
+    "clássica": "get clássica",
+    "classic": "get clássica",
+}
+
+
+def asked_terminals(message: str, terminals: list[dict]) -> set[str]:
+    """Terminal ids the question names, by id or by model ("my Get Clássica"); empty when it
+    names none, and then every machine counts."""
+    text = message.lower()
+    ids = {m.upper() for m in TERMINAL_ID.findall(message)}
+    models = {model for word, model in MODEL_WORDS.items() if word in text}
+    return ids | {t["terminal_id"] for t in terminals if t.get("model", "").lower() in models}
+
+
 def followup_for(state: GraphState, tool_results: list[dict]) -> str | None:
     """What Knowledge should explain after Support, decided by code from the data.
 
@@ -134,10 +153,15 @@ def followup_for(state: GraphState, tool_results: list[dict]) -> str | None:
     def rows(tool: str, key: str) -> list[dict]:
         return [row for r in ok if r["tool"] == tool for row in r["result"].get(key, [])]
 
+    asked = asked_terminals(
+        state.get("message_masked", ""), rows("get_terminal_status", "terminals")
+    )
     for txn in rows("get_transactions", "transactions"):
-        if txn.get("decline_code"):
+        if txn.get("decline_code") and (not asked or txn.get("terminal_id") in asked):
             return f"Erro {txn['decline_code']} transação recusada"
     for terminal in rows("get_terminal_status", "terminals"):
+        if asked and terminal["terminal_id"] not in asked:
+            continue  # another machine's error does not explain the one asked about
         if terminal["status"] != "online":
             code = terminal.get("last_error") or ""
             return f"maquininha sem conexão internet wi-fi {code}".strip()

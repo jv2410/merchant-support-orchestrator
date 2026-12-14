@@ -364,3 +364,34 @@ def test_weather_without_a_city_asks_for_it_instead_of_assuming_one(monkeypatch)
         deps(FakeLLM()),
     )
     assert called == [] and "city" in out["drafts"][-1].lower()
+
+
+def test_followup_uses_only_the_machine_the_question_names():
+    from app.agents.support import followup_for
+
+    terminals = {
+        "tool": "get_terminal_status",
+        "result": {
+            "terminals": [
+                {
+                    "terminal_id": "T-7001-A",
+                    "model": "Get Smart",
+                    "status": "offline",
+                    "last_error": "ADQ 9-01",
+                },
+                {
+                    "terminal_id": "T-7001-B",
+                    "model": "Get Clássica",
+                    "status": "online",
+                    "last_error": None,
+                },
+            ]
+        },
+    }
+    state = {"decision": decision(intents=["account"], plan=["support"])}
+    asked_ok = {**state, "message_masked": "Is my Get Clássica online right now?"}
+    assert followup_for(asked_ok, [terminals]) is None  # the asked machine is fine
+    asked_broken = {**state, "message_masked": "Why is my Get Smart not connecting?"}
+    assert "ADQ 9-01" in followup_for(asked_broken, [terminals])
+    none_named = {**state, "message_masked": "Are my machines working?"}
+    assert "ADQ 9-01" in followup_for(none_named, [terminals])

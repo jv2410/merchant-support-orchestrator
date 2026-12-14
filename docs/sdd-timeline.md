@@ -138,6 +138,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 130 | 14:55 | 1083 | spec | `d36fdd7` docs(spec): deviation row for operator keys, audit log, ticket TTL and the pending step after a reply |
 | 131 | 15:05 | 1094 | fix | `51eedeb` fix(handoff): a thank-you after a human answered no longer opens a new ticket; refusals in the message's language |
 | 132 | 15:14 | 1103 | fix | `e4ed7fc` fix(citations): [n] in an answer is the n-th listed source |
+| 133 | 15:15 | 1104 | fix | `3380fa7` fix(answers): data from the merchant's account does not need an official page |
 
 This commit and later ones follow the table; run the script for the full list.
 
