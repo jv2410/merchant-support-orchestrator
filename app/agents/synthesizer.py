@@ -19,9 +19,9 @@ def synthesize(state: GraphState, deps: Deps) -> dict:
     if not drafts:
         return {"answer": TEMPLATES["unavailable"], "route": route}
     if len(drafts) == 1:
-        return {"answer": drafts[0], "route": route}
+        return {**aligned(drafts[0], state), "route": route}
     if deps.llm is None:
-        return {"answer": "\n\n".join(drafts), "route": route}
+        return {**aligned("\n\n".join(drafts), state), "route": route}
 
     _, prompt = load_prompt("synthesizer")
     # Drafts are in the order the specialists ran; Knowledge can run before Support.
@@ -40,4 +40,20 @@ def synthesize(state: GraphState, deps: Deps) -> dict:
         ],
         agent="synthesizer",
     )
-    return {"answer": resp.text.strip(), "usage": track(state, resp), "route": route}
+    return {**aligned(resp.text.strip(), state), "usage": track(state, resp), "route": route}
+
+
+def aligned(answer: str, state: GraphState) -> dict:
+    """[n] in the final answer is the n-th item of `sources`: citations renumbered in order of
+    appearance and sources reordered to match (uncited sources, e.g. a weather service, last)."""
+    from app.agents.knowledge import renumber
+    from app.state import Passage, Source
+
+    sources = state.get("sources", [])
+    if not sources:
+        return {"answer": answer, "sources": []}
+    as_passages = [
+        Passage(n=i, url=s.url, title=s.title, text="", score=0) for i, s in enumerate(sources, 1)
+    ]
+    answer, ordered, _ = renumber(answer, as_passages)
+    return {"answer": answer, "sources": [Source(title=p.title, url=p.url) for p in ordered]}

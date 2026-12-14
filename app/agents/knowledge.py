@@ -19,6 +19,29 @@ REFUSALS = (
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [1] and [2, 5]
 
 
+def renumber(text: str, passages: list[Passage]) -> tuple[str, list[Passage], int]:
+    """Citations numbered 1, 2, 3 in order of first appearance and passages renumbered to match
+    (cited first, in that order), so [n] in the answer is the n-th source the merchant sees.
+    A citation to a passage that does not exist is dropped. Returns the number cited."""
+    known = {p.n for p in passages}
+    order: list[int] = []
+    for group in CITATION.findall(text):
+        for raw in group.split(","):
+            n = int(raw)
+            if n in known and n not in order:
+                order.append(n)
+    new = {old: i for i, old in enumerate(order, start=1)}
+
+    def sub(match: re.Match) -> str:
+        nums = dict.fromkeys(new[int(x)] for x in match.group(2).split(",") if int(x) in new)
+        return f"{match.group(1)}[{', '.join(map(str, nums))}]" if nums else ""
+
+    text = re.sub(r"(\s?)\[(\d+(?:\s*,\s*\d+)*)\]", sub, text)
+    ordered = sorted((p for p in passages if p.n in new), key=lambda p: new[p.n])
+    ordered += [p for p in passages if p.n not in new]
+    return text, [p.model_copy(update={"n": i}) for i, p in enumerate(ordered, 1)], len(order)
+
+
 def answer(state: GraphState, deps: Deps) -> dict:
     decision = state["decision"]
     followup = state.get("followup_query")
@@ -77,12 +100,13 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
             "sources": state.get("sources", []),  # nothing from this answer is cited
             "usage": track(state, resp),
         }
-    cited = {int(n) for group in CITATION.findall(resp.text) for n in group.split(",")}
-    sources = [Source(title=p.title, url=p.url) for p in passages if p.n in cited]
+    text, passages, n_cited = renumber(resp.text.strip(), passages)
+    sources = [Source(title=p.title, url=p.url) for p in passages[:n_cited]]
+    earlier = [s for s in state.get("sources", []) if s.url not in {p.url for p in passages}]
     return {
         "passages": passages,
-        "drafts": [*state.get("drafts", []), resp.text.strip()],
-        "sources": _merge(state.get("sources", []), sources),
+        "drafts": [*state.get("drafts", []), text],
+        "sources": _merge(earlier, sources),
         "usage": track(state, resp),
     }
 
