@@ -63,7 +63,7 @@ class Retriever:
                 fused[idx] *= CODE_BOOST
 
         passages, per_url = [], {}
-        for idx in sorted(fused, key=fused.get, reverse=True):
+        for idx in sorted(fused, key=lambda i: (-round(fused[i], 9), i)):
             if idx not in bm25_hit and cosine[idx] < MIN_COSINE:
                 continue
             chunk = self.chunks[idx]
@@ -90,7 +90,12 @@ class Retriever:
         ids, scores = self.bm25.retrieve(
             [tokens], k=min(CANDIDATES, len(self.chunks)), show_progress=False
         )
-        ranking = [int(i) for i, s in zip(ids[0], scores[0], strict=True) if s > 0]
+        # Equal scores (chunks of one page) come out of the top-k selection in an order
+        # that depends on the CPU; sort by rounded score, then chunk index, to fix it.
+        pairs = [
+            (round(float(s), 4), int(i)) for i, s in zip(ids[0], scores[0], strict=True) if s > 0
+        ]
+        ranking = [i for _, i in sorted(pairs, key=lambda p: (-p[0], p[1]))]
         return ranking, set(ranking)
 
     def _embeddings(self, queries: list[str]) -> tuple[list[int], np.ndarray]:
