@@ -15,6 +15,7 @@ Demo video: _link added on submission_.
 - [Security and governance](#security-and-governance)
 - [Testing strategy](#testing-strategy)
 - [Evaluation](#evaluation)
+- [Failure analysis](#failure-analysis)
 - [Observability and production monitoring](#observability-and-production-monitoring)
 - [Configuration](#configuration)
 - [Spec-driven development timeline](#spec-driven-development-timeline)
@@ -270,6 +271,24 @@ The 10 challenge requests sent over HTTP to `docker compose up` (full mode, `gem
 All 10 answered in full mode, no handoff, no fallback (`getnet_llm_fallbacks_total 0`); median 7.9 s, max 36.1 s. S01 needed one verifier retry. S08 now carries the official ADQ 1-50 steps after the account facts. S04 still says the sources do not cover the general case.
 
 Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly what it would expose), an LLM judge from a different model family calibrated on hand-labeled answers, and a held-out set.
+
+## Failure analysis
+
+Every case that failed in an evaluation run, plus the judge's low scores and the held-out retrieval miss. Runs: 1 = baseline, 2 = after eval-driven fixes, 3 = verifier-v2; J = LLM judge on run 3 (correctness ≤ 3); H = held-out retrieval.
+
+| Case | Failed in | Symptom | Root cause | Status / what would fix it |
+|---|---|---|---|---|
+| S05 machine won't connect | 1 | Answered with generic steps; never looked at the merchant's machine | Router classified a problem with the merchant's own machine as a product question | **Fixed** (router-v4: own machine or sale problems are account + product); passes in runs 2–3 and in the container |
+| S08 decline error | 1, 3, J=3 | Run 1: wrong tool; run 3: account facts right but "could not confirm" for the code page; judge: official steps missing | Run 1: Support picked `get_terminal_status`. Run 3: Knowledge refused although the ADQ 1-50 page was retrieved (variance of the small model) | Run 1 **fixed** (support-v2). Remaining: when Support found an error code, Knowledge should be told to answer from the page titled with that code (the passage is already ranked first); measure with pass^3 |
+| M02 decline (PT) | 1 | Cited other error codes' pages | **Bug**: with account + product intents the follow-up used the generic product query instead of the error code found in the data | **Fixed** (follow-up prefers facts from the data; unit test) |
+| S01 Clássica vs Smart | 2, J=1 | Run 2: verifier rejected a correct answer twice → handoff. Run 3 judge: "claims the sources do not contain prices or features" | No page compares the two machines; facts are spread over a blog post, the PJ terms and a help page. Run 2 rejection was a cross-language false negative of the verifier | Verifier false negative **fixed** (verifier-v2). Remaining: retrieve the PJ terms chunk (prices) more reliably, e.g. a reranker or one retrieval per product name; the answer still varies between runs |
+| S04 Pix without a bank account | 1, 2, 3, J=1 | Partial or "could not confirm" | The sources never state the requirement plainly; Get Conta (free digital account that receives sales) is on a product page the retriever does not rank high for this question | Not fixed. Add Get Conta to the router's rewrite for "bank account" questions, or a curated FAQ entry; it is a content gap more than a model error |
+| S06 / P02 receivables advance | 1, 2, 3 (S06), J=3 | Cites a blog post and the fees page; judge: misses the core concept and the R$ 50 minimum | Blog post and fees page outrank the advance help pages; the title boost helped P02 (passes in run 3) but not S06 | Partly fixed. A reranker, or boosting `/get-ajuda/<topic>` when the query names the topic, would rank the help pages first |
+| S10 WhatsApp + Payment Link | 1 | "citation" failed | Grader: the official discontinuation notice (WhatsApp sales moved to the Payment Link) answers the question but was not in the expected URLs | **Grader fixed** (the only dataset change after seeing results) |
+| N01 Bitcoin | 2 | "contains" failed | Grader: correct answer ("the sources do not mention Bitcoin") without the exact phrase checked | Grader limitation, passes in run 3; the judge covers this kind of case better |
+| H06 tourists' currency (held-out) | H | English global-site tourism pages ranked first | Glossary path has no term for "own currency"; `/en` pages match the English query better than Portuguese ones | Not tuned on purpose. In full mode the router's rewrite adds "conversor de moedas"; for the degraded path, a glossary term or a small penalty for `/en` pages on Brazilian merchant questions |
+
+Patterns: the system **does not invent** (judge groundedness 5.0 everywhere); it fails by **under-answering** (refusing or dropping a part) and by **retrieval ranking** on two topics. Both are measurable with the existing evals, and pass^3 would show how much is variance.
 
 ## Observability and production monitoring
 
