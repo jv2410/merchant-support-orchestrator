@@ -69,3 +69,25 @@ def test_web_tools_are_recorded_and_replayed(tmp_path):
         "summary": "rain",
     }
     assert calls == ["Porto Alegre"]  # the live tool ran once, at recording time
+
+
+def test_ci_recording_matches_the_current_prompts_and_tools():
+    """Fails when a prompt or a tool schema changed after the recording CI replays.
+    Fix: record again (`make record`) and commit the new cassette."""
+    import json
+    import re
+    from pathlib import Path
+
+    from app.llm.recording import code_fingerprint
+
+    root = Path(__file__).resolve().parents[2]
+    target = re.search(r"--replay (\S+)", (root / ".github/workflows/ci.yml").read_text()).group(1)
+    meta = json.loads((root / f"evals/recordings/{target}.meta.json").read_text())
+    assert meta["fingerprint"] == code_fingerprint(), (
+        f"recording '{target}' was made with other prompts/tools: run `make record`"
+    )
+    from evals.run_eval import dataset_sha
+
+    assert meta["dataset_sha"] == dataset_sha(root / meta["dataset"]), (
+        f"recording '{target}' was made with another dataset: run `make record`"
+    )

@@ -136,11 +136,23 @@ def run(only: set[str] | None, pause: float, llm=None, model: str | None = None)
     }
 
 
+def dataset_sha(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
 def record_or_replay(args, only) -> None:
     import os
 
     from app.llm.openai_compat import OpenAICompatClient
-    from app.llm.recording import Cassette, RecordingLLM, ReplayLLM, wrap_web_tools
+    from app.llm.recording import (
+        Cassette,
+        RecordingLLM,
+        ReplayLLM,
+        code_fingerprint,
+        wrap_web_tools,
+    )
     from app.tools import web_tools
 
     name = args.record or args.replay
@@ -170,6 +182,9 @@ def record_or_replay(args, only) -> None:
                     "pass_at_1": result["pass_at_1"],
                     "dataset": str(DATASET.relative_to(ROOT)),
                     "repeat": len(runs),
+                    "env": {k: v for k, v in os.environ.items() if k.startswith("ABLATION_")},
+                    "fingerprint": code_fingerprint(),
+                    "dataset_sha": dataset_sha(DATASET),
                     "runs": [
                         {
                             c["id"]: {"passed": c["passed"], "answer": c["answer"]}

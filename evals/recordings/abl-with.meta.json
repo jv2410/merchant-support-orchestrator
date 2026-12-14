@@ -66,5 +66,6 @@
       "answer": "Ontem (13/12), às 15:12, sua venda de crédito no valor de R$ 89,90 na maquininha T-1988-A foi recusada com o código **ADQ 1-50**, que significa erro de leitura do cartão. O erro ADQ 1-50 significa erro de leitura [1, 3]. Para resolver, clique na tecla de Função, insira o número 38, aguarde a tela ficar verde confirmando a ação, selecione a opção Inicialização, espere a tela ficar verde novamente e faça uma venda teste [1]."
     }
   },
-  "env": {}
+  "env": {},
+  "fingerprint": "20d38ec010f94126"
 }

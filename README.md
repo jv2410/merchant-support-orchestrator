@@ -108,6 +108,8 @@ Response:
 
 Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 
+Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without any key: `uv run python -m evals.run_eval --replay pass3` — it must print `0 misses, 0 diffs`.
+
 ## Requirements → evidence
 
 | Challenge requirement | Where it is | Proof |
@@ -118,7 +120,7 @@ Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 164 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 165 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -234,7 +236,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 164 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 165 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -345,7 +347,7 @@ Assumptions: token counts are those reported by the provider's OpenAI-compatible
 
 ### Ablations: verifier and replanning, with and without
 
-Same code, same model (`gemini-3.5-flash-lite`), one recorded run per variant (`abl-with`, `abl-noverifier`, `abl-noreplan`, replayable offline); switches `ABLATION_NO_VERIFIER=1` / `ABLATION_NO_REPLAN=1` exist only for measurement (`test_ablation_switches_remove_the_verifier_and_the_second_specialist`).
+Same code, same model (`gemini-3.5-flash-lite`), one recorded run per variant (`abl-with`, `abl-noverifier`, `abl-noreplan`; see the recordings table for where they replay); switches `ABLATION_NO_VERIFIER=1` / `ABLATION_NO_REPLAN=1` exist only for measurement (`test_ablation_switches_remove_the_verifier_and_the_second_specialist`).
 
 | Piece | Cases | With | Without | Reading |
 |---|---|---|---|---|
@@ -357,7 +359,7 @@ Honest reading: the replanning hop is what makes multi-part questions work; the 
 
 ### Sealed test set
 
-[`evals/sealed_test.jsonl`](evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `72ea2e9` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable offline): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
+[`evals/sealed_test.jsonl`](evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `72ea2e9` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable at commit `23546ce` only): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
 
 ### Reproducing the real-model run without a key (record / replay)
 
@@ -367,10 +369,10 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 
 | Recording | Run | Replay without a key |
 |---|---|---|
-| `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls | 0 misses, 0 diffs at commit `41b47c2`; misses after the write action changed the Support prompt (expected) |
-| `sealed1` | sealed set, 9/10, 35 calls | 0 misses, 0 diffs at commit `23546ce` |
-| `abl-with`, `abl-noverifier`, `abl-noreplan` | ablations | 0 misses, 0 diffs on the final code |
-| **`pass3`** | 10 scenarios × 3, pass^3 7/10, 117 calls | **0 misses, 0 diffs on the final code; CI replays it on every push** |
+| `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls | **replayable at commit `41b47c2` only** (0 misses, 0 diffs there); on later commits it misses, because the write action changed the Support prompt |
+| `sealed1` | sealed set, 9/10, 35 calls | **replayable at commit `23546ce` only** (0 misses, 0 diffs there; `--dataset evals/sealed_test.jsonl`) |
+| `abl-with`, `abl-noverifier`, `abl-noreplan` | ablations | replayable at commit `e4537ab` and later commits with the same prompts and tools (0 misses, 0 diffs checked at `e9f77db`) |
+| **`pass3`** | 10 scenarios × 3, pass^3 7/10, 117 calls | **replayable at HEAD** (0 misses, 0 diffs); CI replays it on every push, and `test_ci_recording_matches_the_current_prompts_and_tools` fails if a prompt, a tool schema or the dataset changes without recording again (`make record`) |
 
 ## Failure analysis
 
@@ -491,6 +493,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 53 | 00:48 | 237 | tests | `a9f2c06` test(security): 32 attacks in EN and PT plus 8 benign controls |
 | 54 | 00:50 | 238 | build | `91e006b` feat(support): receivables advance as a write action behind explicit confirmation |
 | 55 | 00:56 | 244 | tests | `e4537ab` test(evals): ablations of replanning and the verifier |
+| 56 | 01:14 | 262 | tests | `e9f77db` test(evals): recorded pass^3 on the 10 challenge scenarios: 7/10; CI replays it |
+| 57 | 01:14 | 262 | spec | `44ae913` docs(spec): state that the spec reviewer was our own independent agent |
 
 This README commit and later ones follow the table; run the script for the full list.
 

@@ -1,4 +1,4 @@
-.PHONY: install test lint hooks scan crawl index demo
+.PHONY: install test lint hooks scan crawl index demo record
 
 install:
 	uv sync
@@ -23,3 +23,6 @@ index:
 
 demo:
 	python3 scripts/run_scenarios.py
+
+record:
+	uv run python -m evals.run_eval --only S01,S02,S03,S04,S05,S06,S07,S08,S09,S10 --repeat 3 --record pass3

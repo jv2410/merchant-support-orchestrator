@@ -143,5 +143,7 @@
         "answer": "Yes, you can sell through WhatsApp using Getnet's Payment Link [1, 4]. You can create the link and share it via WhatsApp, SMS, e-mail, or any other digital channel [1, 4]."
       }
     }
-  ]
+  ],
+  "fingerprint": "20d38ec010f94126",
+  "dataset_sha": "beb7eaaea6a9e3d4"
 }

@@ -17,6 +17,17 @@ from pydantic import BaseModel
 from app.llm.base import LLMError, LLMResponse, ToolCall
 
 
+def code_fingerprint() -> str:
+    """Hash of everything that shapes what is sent to the LLM: every prompt file and the
+    tool schemas. A recording made with another fingerprint will miss on replay."""
+    from app.prompts import PROMPTS_DIR
+    from app.tools.support_tools import SUPPORT_TOOLS
+
+    parts = [p.read_text(encoding="utf-8") for p in sorted(PROMPTS_DIR.glob("*.md"))]
+    parts.append(json.dumps(SUPPORT_TOOLS, sort_keys=True))
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
+
+
 def call_key(agent: str, messages, schema=None, tools=None) -> str:
     payload = {
         "agent": agent,
