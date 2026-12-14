@@ -92,6 +92,11 @@ def create_app(
         log.warning("security_event", extra={"event": "default_hmac_secret"})
     limiter = RateLimiter(int(os.getenv("RATE_LIMIT_PER_MIN", "120")))
 
+    def count_request(mode: str, started: float) -> None:
+        """Every answered /chat turn counts, including the ones that return before the graph."""
+        metrics.inc("getnet_requests_total", mode, key="mode")
+        metrics.observe_request(time.perf_counter() - started)
+
     def auth(api_key: str | None, role: str = "merchant"):
         """Authenticates the key, then applies its rate limit (429 with Retry-After)."""
         principal = authenticate(db_path, api_key, role=role)
@@ -176,6 +181,7 @@ def create_app(
                 # Same rule as every other turn: memory never keeps raw PII.
                 repository.add_message(db_path, conversation_id, "user", mask_pii(req.message), now)
                 repository.add_message(db_path, conversation_id, "assistant", answer, now)
+                count_request("full" if llm else "degraded", started)
                 return ChatResponse(
                     answer=answer,
                     conversation_id=conversation_id,
@@ -192,6 +198,7 @@ def create_app(
             from app.agents.guard import mask_pii
 
             repository.add_message(db_path, conversation_id, "user", mask_pii(req.message), now)
+            count_request("full" if llm else "degraded", started)
             return ChatResponse(
                 answer="An operator is handling this conversation and will reply here.",
                 conversation_id=conversation_id,
@@ -225,8 +232,7 @@ def create_app(
                 log.exception("degraded_failed", extra={"trace_id": trace_id})
                 result = {**state, "answer": TEMPLATES["unavailable"], "mode": "degraded"}
         answer, mode = result["answer"], result.get("mode", "full")
-        metrics.inc("getnet_requests_total", mode, key="mode")
-        metrics.observe_request(time.perf_counter() - started)
+        count_request(mode, started)
         if result.get("block_reason"):
             metrics.inc("getnet_blocked_total", result["block_reason"], key="reason")
         if result.get("handoff"):

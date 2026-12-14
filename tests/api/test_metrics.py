@@ -78,3 +78,25 @@ def test_request_histogram_and_node_seconds(db_path):
     assert "getnet_request_seconds_sum " in text
     assert 'getnet_node_seconds_total{node="router"}' in text
     assert 'getnet_node_seconds_total{node="guard"}' in text
+
+
+def test_early_return_turns_are_counted(db_path):
+    llm = FakeLLM(
+        {"router": [RouterDecision(intents=["human"], confidence=0.9, plan=["escalation"])]}
+    )
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    first = client.post(
+        "/chat", headers=MERCHANT, json={"message": "human please", "user_id": "cliente1988"}
+    ).json()
+    client.post(
+        "/chat",
+        headers=MERCHANT,
+        json={
+            "message": "still there?",
+            "user_id": "cliente1988",
+            "conversation_id": first["conversation_id"],
+        },
+    )
+    text = client.get("/metrics", headers={"X-API-Key": "demo-key-operator"}).text
+    assert 'getnet_requests_total{mode="full"} 2' in text  # the paused turn is counted too
+    assert "getnet_request_seconds_count 2" in text
