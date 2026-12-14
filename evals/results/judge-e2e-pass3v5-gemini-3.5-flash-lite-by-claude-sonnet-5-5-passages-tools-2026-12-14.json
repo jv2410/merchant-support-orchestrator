@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T13:06:15",
+  "judged_run": "e2e-pass3v5-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 38838,
+  "output_tokens": 1177,
+  "mean_correctness": 4.1,
+  "mean_groundedness": 4.5,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 4,
+      "reason": "The answer describes Get Smart's features correctly but omits the rental prices (R$ 79,90 vs R$ 129,90) and any Clássica description, so the actual difference is never given; the claims it does make are supported by passages [1], [3] and [4], though it overstates that 'the sources do not provide' pricing details.",
+      "input_tokens": 4681,
+      "output_tokens": 127
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports the date, summary, min/max temperatures, and precipitation probability exactly as returned by the weather tool, and names Open-Meteo as the source, so no values are invented.",
+      "input_tokens": 1140,
+      "output_tokens": 83
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches the reference on the R$ 494,23 total, the Pix R$ 32,90 already paid, and the card sales scheduled for 15/12 (R$ 44,88 + R$ 116,22 + R$ 300,23 = R$ 461,33), and it cites the receiving plan options (same day, 2 business days, 30 days). The figures come from the tool data, but the 'security analyses' statement is slightly loose against the source, which says it applies to same-day plan transactions with up to 24h delay.",
+      "input_tokens": 5627,
+      "output_tokens": 191
+    },
+    {
+      "id": "S04",
+      "correctness": 2,
+      "groundedness": 3,
+      "reason": "The answer opens with a confusing \"Yes\" that doesn't address whether a bank account is needed, never says a receiving account must be linked, and never notes that the sources don't plainly say no account is needed; it does mention Get Conta correctly but omits that it is free for Pix, and the Pix Getnet bank-independence claim is supported while the framing implies an unsupported answer.",
+      "input_tokens": 5061,
+      "output_tokens": 146
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches the key facts: Get Smart T-1988-A offline since 18:40 with ADQ 1-84, the other machine online, and the official steps (Function, 25, operator password, Function 46, test sale) plus the Wi-Fi guide; every claim is supported by the tool results and passages.",
+      "input_tokens": 3367,
+      "output_tokens": 122
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers receiving credit sales earlier, the app flow, the fee and the R$50 minimum, all supported by passages [1] and [5]; it omits the portal and the automatic advance option.",
+      "input_tokens": 4507,
+      "output_tokens": 87
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate (6.20, rounded from 6.2011), the timestamp, and names AwesomeAPI as the source, all matching the tool result with no invented values.",
+      "input_tokens": 1038,
+      "output_tokens": 87
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, steps Function, 38, Initialization, test sale) with no errors; the only unsupported detail is the date '13/12' given as 'yesterday', which is plausibly inferred from the tool date, and the human-agent offer is not in the sources.}",
+      "input_tokens": 3705,
+      "output_tokens": 140
+    },
+    {
+      "id": "S09",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer correctly states up to 48x, but it omits that the maximum term and interest rate depend on the card issuer, a key fact stated in passage [1]; the extra claims about the App path and the limits of the sources are supported by the evidence.",
+      "input_tokens": 4693,
+      "output_tokens": 100
+    },
+    {
+      "id": "S10",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes, via Link de Pagamento shared on WhatsApp, with steps supported by passage [1]; it omits the mention that WhatsApp Business payments were discontinued, a minor omission.",
+      "input_tokens": 5019,
+      "output_tokens": 94
+    }
+  ]
+}

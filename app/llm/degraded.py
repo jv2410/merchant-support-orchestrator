@@ -153,9 +153,14 @@ def web_answer(tool: str, result: dict) -> str:
         return (
             f"{result['city']} on {result['date']}: {result['summary']}, "
             f"{result['temp_min_c']}–{result['temp_max_c']} °C, "
-            f"{result['precipitation_probability_pct']}% chance of rain ({result['source']})."
+            f"{result['precipitation_probability_pct']}% chance of rain."
+            f"\n\nSource: {result['source']}."
         )
     if tool == "get_exchange_rate":
-        return f"{result['pair']}: {result['rate']} as of {result['as_of']} ({result['source']})."
+        base, quote = result["pair"].split("/")
+        return (
+            f"1 {base} = {result['rate']:.2f} {quote} ({base}→{quote}) as of {result['as_of']}."
+            f"\n\nSource: {result['source']}."
+        )
     hits = result.get("results", [])
     return "\n".join(f"- {h['title']}: {h['url']}" for h in hits) or "No results found."

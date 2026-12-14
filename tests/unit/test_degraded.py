@@ -118,3 +118,22 @@ def test_own_account_questions_go_to_support_in_degraded_mode(message):
 )
 def test_invoice_questions_are_in_scope(message):
     assert degraded.route(message).intents != ["out_of_scope"]
+
+
+def test_web_answers_share_one_layout_value_first_source_on_its_own_line():
+    from app.llm.degraded import web_answer
+
+    rate = {"pair": "EUR/BRL", "rate": 6.2067, "as_of": "2026-12-14 11:55", "source": "AwesomeAPI"}
+    weather = {
+        "city": "Porto Alegre",
+        "date": "2026-12-15",
+        "summary": "rain",
+        "temp_min_c": 20,
+        "temp_max_c": 27,
+        "precipitation_probability_pct": 80,
+        "source": "Open-Meteo",
+    }
+    assert web_answer("get_exchange_rate", rate).startswith("1 EUR = 6.21 BRL (EUR→BRL)")
+    for answer in (web_answer("get_exchange_rate", rate), web_answer("get_weather", weather)):
+        body, source = answer.split("\n\n")
+        assert source.startswith("Source: ") and "Source" not in body
