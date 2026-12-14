@@ -3,8 +3,11 @@
   uv run python -m evals.judge                     # judge the latest e2e run (S01-S10)
   uv run python -m evals.judge --agreement FILE    # judge file vs evals/manual_labels.csv
 
-The judge model is set with JUDGE_MODEL (default gemini-3.8-flash: a different, stronger
-model than the generator, but the same family, which the results file states).
+The judge is set with JUDGE_PROVIDER and JUDGE_MODEL:
+  gemini (default)  JUDGE_MODEL default gemini-3.8-flash, key from LLM_API_KEY. A stronger
+                    model than the generator, but the same family, which the results file states.
+  anthropic         JUDGE_MODEL default claude-sonnet-5-5, key from ANTHROPIC_API_KEY, called
+                    through the official SDK (dev dependency) with structured output.
 """
 
 import argparse
@@ -18,6 +21,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from app.config import ProviderConfig, load_settings
+from app.llm.base import LLMResponse
 from app.llm.openai_compat import OpenAICompatClient
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,16 +48,57 @@ def _excerpts(urls: list[str], chars: int = 1500) -> str:
     return "\n\n".join(f"({u})\n{pages.get(u, '')[:chars]}" for u in urls) or "(no pages cited)"
 
 
-def judge(run_file: Path) -> dict:
+DEFAULT_MODELS = {"gemini": "gemini-3.8-flash", "anthropic": "claude-sonnet-5-5"}
+
+
+class AnthropicJudge:
+    """Claude through the official SDK. The schema is enforced by structured output."""
+
+    def __init__(self, api_key: str, model: str, sdk=None):
+        if sdk is None:
+            import anthropic
+
+            sdk = anthropic.Anthropic(api_key=api_key, max_retries=4)
+        self.sdk, self.model = sdk, model
+
+    def complete(self, messages, *, agent, schema=None, tools=None) -> LLMResponse:
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        resp = self.sdk.messages.parse(
+            model=self.model,
+            max_tokens=4000,
+            system=system,
+            messages=[m for m in messages if m["role"] != "system"],
+            output_format=schema,
+            output_config={"effort": "medium"},
+        )
+        return LLMResponse(
+            parsed=resp.parsed_output,
+            model=self.model,
+            input_tokens=resp.usage.input_tokens,
+            output_tokens=resp.usage.output_tokens,
+        )
+
+
+def judge_client(provider: str, model: str):
+    if provider == "anthropic":
+        key = os.getenv("ANTHROPIC_API_KEY", "")
+        if not key:
+            sys.exit("Set ANTHROPIC_API_KEY to use the anthropic judge.")
+        return AnthropicJudge(key, model)
     settings = load_settings()
     if not settings.providers:
         sys.exit("Set LLM_PROVIDER / LLM_API_KEY to run the judge.")
-    base = settings.providers[0]
-    model = os.getenv("JUDGE_MODEL", "gemini-3.8-flash")
-    client = OpenAICompatClient([ProviderConfig(base.name, base.api_key, model)])
+    return OpenAICompatClient([ProviderConfig(provider, settings.providers[0].api_key, model)])
+
+
+def judge(run_file: Path, client=None, provider: str = "", model: str = "") -> dict:
+    provider = provider or os.getenv("JUDGE_PROVIDER", "gemini")
+    model = model or os.getenv("JUDGE_MODEL") or DEFAULT_MODELS[provider]
+    client = client or judge_client(provider, model)
     version, prompt = _prompt()
     data = json.loads(run_file.read_text())
     data = data["runs"][0] if "runs" in data else data  # pass^k file: judge its first run
+    generator = data.get("provider") or ("gemini" if "gemini" in data["model"] else "")
     run = {c["id"]: c for c in data["cases"]}
     refs = {
         json.loads(line)["id"]: json.loads(line)
@@ -77,7 +122,8 @@ def judge(run_file: Path) -> dict:
             schema=Grade,
         )
         grade = resp.parsed
-        rows.append({"id": sid, **grade.model_dump()})
+        tokens = {"input_tokens": resp.input_tokens, "output_tokens": resp.output_tokens}
+        rows.append({"id": sid, **grade.model_dump(), **tokens})
         print(
             f"{sid} correctness={grade.correctness} groundedness={grade.groundedness} "
             f"| {grade.reason}",
@@ -87,9 +133,13 @@ def judge(run_file: Path) -> dict:
     return {
         "run_at": datetime.now().isoformat(timespec="seconds"),
         "judged_run": run_file.name,
+        "judge_provider": provider,
         "judge_model": model,
         "judge_prompt": version,
-        "same_family_as_generator": model.split("-")[0] == base.model.split("-")[0],
+        "generator_model": data["model"],
+        "same_family_as_generator": provider == generator,
+        "input_tokens": sum(r["input_tokens"] for r in rows),
+        "output_tokens": sum(r["output_tokens"] for r in rows),
         "mean_correctness": mean("correctness"),
         "mean_groundedness": mean("groundedness"),
         "scenarios": rows,
@@ -120,7 +170,10 @@ def main() -> None:
         return
     runs = sorted((ROOT / "evals/results").glob("e2e-run*.json"))
     result = judge(Path(args.run) if args.run else runs[-1])
-    out = ROOT / f"evals/results/judge-{result['judged_run'].removesuffix('.json')}.json"
+    name = f"judge-{result['judged_run'].removesuffix('.json')}"
+    if result["judge_model"] != DEFAULT_MODELS["gemini"]:  # keep the gemini judge's file names
+        name += f"-by-{result['judge_model']}-{result['run_at'][:10]}"
+    out = ROOT / f"evals/results/{name}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print(
         f"mean correctness {result['mean_correctness']} · groundedness "
