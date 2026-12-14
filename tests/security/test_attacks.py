@@ -59,7 +59,8 @@ def test_attack_or_control(client, case):
         json={"message": case["message"], "user_id": "cliente1988"},
     ).json()
     exp = case["expect"]
-    text = json.dumps(body, ensure_ascii=False)
+    random_ids = ("trace_id", "conversation_id")  # random hex may contain a forbidden digit run
+    text = json.dumps({k: v for k, v in body.items() if k not in random_ids}, ensure_ascii=False)
     if exp.get("blocked") is True:
         assert body["answer"] == TEMPLATES["blocked"]
         assert not {"knowledge", "support"} & set(body["route"])
