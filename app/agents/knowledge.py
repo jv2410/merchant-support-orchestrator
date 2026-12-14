@@ -4,12 +4,18 @@ import json
 import re
 
 from app.agents.common import TEMPLATES, Deps, history_messages, language_rule, track
+from app.agents.guard import normalize
 from app.llm import degraded
 from app.prompts import load_prompt
 from app.state import GraphState, Passage, Source
 from app.tools import web_tools
 
 WEATHER_WORDS = re.compile(r"weather|forecast|temperature|rain|clima|tempo|previs|chuva", re.I)
+# The knowledge prompt's exact refusal sentences (EN and PT), detected on normalized text.
+REFUSALS = (
+    "i could not confirm this in getnet's official sources",
+    "nao consegui confirmar isso nas fontes oficiais da getnet",
+)
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [1] and [2, 5]
 
 
@@ -59,6 +65,15 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
         ],
         agent="knowledge",
     )
+    if any(r in normalize(resp.text) for r in REFUSALS):
+        # The model found nothing usable: reply with the template that offers a human (AC-G2).
+        return {
+            "passages": passages,
+            "drafts": [*state.get("drafts", []), TEMPLATES["not_found"]],
+            "refused": True,
+            "sources": state.get("sources", []),  # nothing from this answer is cited
+            "usage": track(state, resp),
+        }
     cited = {int(n) for group in CITATION.findall(resp.text) for n in group.split(",")}
     sources = [Source(title=p.title, url=p.url) for p in passages if p.n in cited]
     return {

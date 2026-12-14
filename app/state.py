@@ -84,6 +84,7 @@ class GraphState(TypedDict, total=False):
     drafts: list[str]
     sources: list[Source]
     verdict: Verdict | None
+    refused: bool
     retries: int
     escalate_reason: str | None
     handoff: Handoff | None

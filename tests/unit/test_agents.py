@@ -323,3 +323,25 @@ def test_escalation_after_rejection_keeps_the_support_answer(db):
     out = escalation.escalate(state, deps(FakeLLM(), db_path=db))
     assert out["drafts"][0] == "Your sale of R$ 89,90 was declined (ADQ 1-50)."
     assert out["drafts"][1] == escalation.UNVERIFIED and len(out["drafts"]) == 2
+
+
+@pytest.mark.parametrize(
+    "refusal",
+    [
+        "I could not confirm this in Getnet's official sources.",
+        "Não consegui confirmar isso nas fontes oficiais da Getnet.",
+    ],
+)
+def test_knowledge_refusal_is_detected_and_offers_a_human(refusal):
+    out = knowledge.answer(
+        {"decision": decision(), "message_masked": "pix without bank?"},
+        deps(FakeLLM({"knowledge": [refusal]})),
+    )
+    assert out["drafts"][-1] == TEMPLATES["not_found"]  # offers the handoff
+    assert out["sources"] == [] and out["refused"] is True
+
+
+def test_support_and_synthesizer_prompts_have_examples():
+    for name in ("support", "synthesizer"):
+        assert "## Example" in load_prompt(name)[1], name
+    assert "could not confirm" in load_prompt("synthesizer")[1].lower()
