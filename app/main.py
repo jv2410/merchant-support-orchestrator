@@ -21,7 +21,8 @@ from app.state import Handoff, Source, Usage
 log = logging.getLogger("app.api")
 MEMORY_TURNS = 3  # previous exchanges given to the agents as context
 PROMPT_VERSIONS = {
-    name: load_prompt(name)[0] for name in ("router", "knowledge", "support", "synthesizer")
+    name: load_prompt(name)[0]
+    for name in ("router", "knowledge", "support", "verifier", "synthesizer")
 }
 
 

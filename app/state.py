@@ -85,6 +85,7 @@ class GraphState(TypedDict, total=False):
     sources: list[Source]
     verdict: Verdict | None
     retries: int
+    escalate_reason: str | None
     handoff: Handoff | None
     # Result and bookkeeping.
     answer: str

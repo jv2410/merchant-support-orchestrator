@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app.llm.base import LLMResponse, ToolCall
 from app.llm.fake import FakeLLM
 from app.main import create_app
-from app.state import Passage, RouterDecision
+from app.state import Passage, RouterDecision, Verdict
 from tests.stubs import StubRetriever
 
 CREDIARIO = Passage(
@@ -50,13 +50,14 @@ def test_product_question_goes_router_knowledge_synthesizer(db_path):
                 )
             ],
             "knowledge": ["You can offer up to 48 installments [1]."],
+            "verifier": [Verdict(grounded=True)],
         }
     )
     body = post(
         make_client(db_path, llm, [CREDIARIO]),
         "How many installments can I split a sale into with the crediário?",
     )
-    assert body["route"] == ["guard", "router", "knowledge", "synthesizer"]
+    assert body["route"] == ["guard", "router", "knowledge", "verifier", "synthesizer"]
     assert body["answer"] == "You can offer up to 48 installments [1]."
     assert body["sources"] == [{"title": "Crediário", "url": CREDIARIO.url}]
     assert body["mode"] == "full" and body["trace_id"] and body["conversation_id"]
@@ -78,6 +79,7 @@ def test_account_question_goes_support_then_knowledge(db_path):
                 "R$ 445,15 will be deposited in 2 business days.",
             ],
             "knowledge": ["Card sales are paid in up to 2 business days [1]."],
+            "verifier": [Verdict(grounded=True)],
             "synthesizer": ["R$ 445,15 will be deposited in 2 business days [1]."],
         }
     )
@@ -85,7 +87,7 @@ def test_account_question_goes_support_then_knowledge(db_path):
         make_client(db_path, llm, [RECEBIMENTO]),
         "When will the money from yesterday's sales be deposited?",
     )
-    assert body["route"] == ["guard", "router", "support", "knowledge", "synthesizer"]
+    assert body["route"] == ["guard", "router", "support", "knowledge", "verifier", "synthesizer"]
     assert body["tools_used"] == ["get_receivables"]
     assert body["sources"][0]["url"] == RECEBIMENTO.url
 

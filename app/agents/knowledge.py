@@ -34,6 +34,13 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
     task = f"{language_rule(state)}\nQuestion: {question}"
     if followup:
         task += f"\nFocus on the official guidance for: {followup}"
+    verdict = state.get("verdict")
+    if verdict and not verdict.grounded:
+        task += (
+            "\nA fact checker rejected your previous answer for these unsupported claims: "
+            + "; ".join(verdict.unsupported_claims)
+            + ". Answer again using only what the passages state."
+        )
     resp = deps.llm.complete(
         [
             {"role": "system", "content": prompt},

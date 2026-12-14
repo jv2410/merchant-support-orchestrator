@@ -1,7 +1,7 @@
 """AC-M1: conversation memory with ownership."""
 
 from app.llm.fake import FakeLLM
-from app.state import RouterDecision
+from app.state import RouterDecision, Verdict
 from tests.api.test_chat_flow import CREDIARIO, make_client
 
 KEY_1988 = {"X-API-Key": "demo-key-cliente1988"}
@@ -14,7 +14,11 @@ def product(**kw):
 
 def test_follow_up_sees_previous_turns_and_other_merchant_gets_404(db_path):
     llm = FakeLLM(
-        {"router": [product(), product()], "knowledge": ["Up to 48x [1].", "Yes, via the app [1]."]}
+        {
+            "router": [product(), product()],
+            "knowledge": ["Up to 48x [1].", "Yes, via the app [1]."],
+            "verifier": [Verdict(grounded=True)] * 2,
+        }
     )
     client = make_client(db_path, llm, [CREDIARIO])
     first = client.post(
