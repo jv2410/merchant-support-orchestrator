@@ -6,12 +6,12 @@ import time
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Security
 from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from app.agents.common import TEMPLATES, Deps
-from app.auth import authenticate, check_identity
+from app.auth import api_key_header, authenticate, check_identity
 from app.config import Settings, load_settings
 from app.data import repository
 from app.data.seed import seed
@@ -150,7 +150,7 @@ def create_app(
         }
 
     @app.post("/chat", response_model=ChatResponse)
-    def chat(req: ChatRequest, x_api_key: str | None = Header(default=None)) -> ChatResponse:
+    def chat(req: ChatRequest, x_api_key: str | None = Security(api_key_header)) -> ChatResponse:
         principal = auth(x_api_key)
         check_identity(principal, req.user_id)
         started = time.perf_counter()
@@ -283,7 +283,7 @@ def create_app(
         )
 
     @app.get("/conversations/{conversation_id}")
-    def conversation(conversation_id: str, x_api_key: str | None = Header(default=None)):
+    def conversation(conversation_id: str, x_api_key: str | None = Security(api_key_header)):
         principal = auth(x_api_key)
         if repository.conversation_owner(db_path, conversation_id) != principal.id:
             raise HTTPException(status_code=404, detail="conversation_not_found")
@@ -294,18 +294,18 @@ def create_app(
         }
 
     @app.get("/metrics", response_class=PlainTextResponse)
-    def prometheus(x_api_key: str | None = Header(default=None)):
+    def prometheus(x_api_key: str | None = Security(api_key_header)):
         """Prometheus text format; operator key required (scrape with the X-API-Key header)."""
         auth(x_api_key, role="operator")
         return metrics.render()
 
     @app.get("/operator/tickets")
-    def list_tickets(x_api_key: str | None = Header(default=None)):
+    def list_tickets(x_api_key: str | None = Security(api_key_header)):
         auth(x_api_key, role="operator")
         return {"tickets": repository.tickets(db_path)}
 
     @app.get("/operator/tickets/{ticket_id}")
-    def ticket_detail(ticket_id: str, x_api_key: str | None = Header(default=None)):
+    def ticket_detail(ticket_id: str, x_api_key: str | None = Security(api_key_header)):
         """Everything an operator needs to answer: reason, status and the conversation
         so far (messages are stored masked)."""
         auth(x_api_key, role="operator")
@@ -315,7 +315,9 @@ def create_app(
         return {**found, "messages": repository.messages(db_path, found["conversation_id"])}
 
     @app.post("/operator/tickets/{ticket_id}/reply")
-    def reply(ticket_id: str, body: OperatorReply, x_api_key: str | None = Header(default=None)):
+    def reply(
+        ticket_id: str, body: OperatorReply, x_api_key: str | None = Security(api_key_header)
+    ):
         auth(x_api_key, role="operator")
         found = repository.ticket(db_path, ticket_id)
         if not found:
@@ -329,7 +331,9 @@ def create_app(
         return {"ticket_id": ticket_id, "status": "answered"}
 
     @app.post("/operator/tickets/{ticket_id}/claim")
-    def claim(ticket_id: str, body: OperatorClaim, x_api_key: str | None = Header(default=None)):
+    def claim(
+        ticket_id: str, body: OperatorClaim, x_api_key: str | None = Security(api_key_header)
+    ):
         auth(x_api_key, role="operator")
         if not repository.ticket(db_path, ticket_id):
             raise HTTPException(status_code=404, detail="ticket_not_found")

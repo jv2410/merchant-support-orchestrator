@@ -79,3 +79,22 @@ def test_tools_on_the_wire_have_no_identity_parameter(client, fake_llm, demo_key
     assert sent, "support must declare its tools to the model"
     for tool in sent:
         assert "user_id" not in json.dumps(tool["function"]["parameters"])
+
+
+def test_401_explains_which_header_to_send(client):
+    r = client.post(CHAT, json={"message": "hi", "user_id": "cliente1988"})
+    detail = r.json()["detail"]
+    assert r.status_code == 401
+    assert "X-API-Key" in detail and "demo-key-cliente1988" in detail
+
+
+def test_swagger_has_an_api_key_security_scheme(client):
+    spec = client.get("/openapi.json").json()
+    schemes = spec["components"]["securitySchemes"]
+    assert any(
+        s["type"] == "apiKey" and s["in"] == "header" and s["name"] == "X-API-Key"
+        for s in schemes.values()
+    )
+    assert spec["paths"]["/chat"]["post"].get("security"), (
+        "the Authorize button must apply to /chat"
+    )
