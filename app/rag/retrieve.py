@@ -102,9 +102,10 @@ class Retriever:
         from app.rag.index import embed
 
         q = embed(list(dict.fromkeys(queries)), self.model)
-        cosine = (self.vectors @ q.T).max(axis=1)
-        # Rounded, with the chunk index as tie-break: float noise between CPUs (arm64 vs x86)
+        cosine = (self.vectors.astype(np.float64) @ np.asarray(q, dtype=np.float64).T).max(axis=1)
+        # float64, rounded to 3 decimals, chunk index as tie-break: float noise between CPUs
+        # (arm64 vs x86, ~1e-7)
         # must not reorder near-equal neighbours, or a recorded run stops replaying.
-        cosine = np.round(cosine, 4)
+        cosine = np.round(cosine, 3)
         order = np.lexsort((np.arange(len(cosine)), -cosine))
         return [int(i) for i in order[:CANDIDATES]], cosine
