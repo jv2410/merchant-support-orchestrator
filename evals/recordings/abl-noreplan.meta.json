@@ -30,5 +30,8 @@
       "passed": false,
       "answer": "Ontem (13/12), às 15:12, uma venda de crédito de R$ 89,90 na maquininha T-1988-A foi recusada com o código **ADQ 1-50**, que significa *card read error* (erro de leitura do cartão)."
     }
+  },
+  "env": {
+    "ABLATION_NO_REPLAN": "1"
   }
 }

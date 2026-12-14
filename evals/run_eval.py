@@ -156,7 +156,11 @@ def record_or_replay(args, only) -> None:
         cassette = Cassette(tape)
         wrap_web_tools(web_tools, cassette, "record")
         llm = RecordingLLM(OpenAICompatClient(settings.providers), cassette)
-        result = run(only, args.pause, llm=llm, model=settings.providers[0].model)
+        runs = [
+            run(only, args.pause, llm=llm, model=settings.providers[0].model)
+            for _ in range(max(1, args.repeat))
+        ]
+        result = runs[0]
         meta_path.write_text(
             json.dumps(
                 {
@@ -164,37 +168,61 @@ def record_or_replay(args, only) -> None:
                     "model": result["model"],
                     "only": sorted(only) if only else None,
                     "pass_at_1": result["pass_at_1"],
-                    "cases": {
-                        c["id"]: {"passed": c["passed"], "answer": c["answer"]}
-                        for c in result["cases"]
-                    },
+                    "dataset": str(DATASET.relative_to(ROOT)),
+                    "repeat": len(runs),
+                    "runs": [
+                        {
+                            c["id"]: {"passed": c["passed"], "answer": c["answer"]}
+                            for c in r["cases"]
+                        }
+                        for r in runs
+                    ],
                 },
                 indent=2,
                 ensure_ascii=False,
             )
         )
         out = ROOT / f"evals/results/e2e-{name}-{result['model']}.json"
+        if len(runs) > 1:
+            ids = [c["id"] for c in runs[0]["cases"]]
+            per_case = {
+                i: [next(c["passed"] for c in r["cases"] if c["id"] == i) for r in runs]
+                for i in ids
+            }
+            k = len(runs)
+            result = {
+                "model": result["model"],
+                "k": k,
+                f"pass_hat_{k}": round(sum(all(v) for v in per_case.values()) / len(ids), 3),
+                "pass_at_1_per_run": [r["pass_at_1"] for r in runs],
+                "per_case": {i: f"{sum(v)}/{k}" for i, v in per_case.items()},
+                "runs": runs,
+            }
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
-        print(
-            f"recorded {Cassette(tape).size} calls · pass@1 {result['pass_at_1']} · {tape} · {out}"
-        )
+        print(f"recorded {Cassette(tape).size} calls · {len(runs)} run(s) · {tape} · {out}")
+        if len(runs) > 1:
+            print(f"pass^{k} = {result[f'pass_hat_{k}']} · per case {result['per_case']}")
         return
     meta = json.loads(meta_path.read_text())
     os.environ["FREEZE_DATE"] = meta["freeze_date"]
+    os.environ.update(meta.get("env", {}))  # ablation switches the run was recorded with
     cassette = Cassette(tape)
     wrap_web_tools(web_tools, cassette, "replay")
     only = set(meta["only"]) if meta["only"] else None
-    result = run(only, 0, llm=ReplayLLM(cassette), model=meta["model"])
-    diffs = [
-        c["id"]
-        for c in result["cases"]
-        if c["passed"] != meta["cases"][c["id"]]["passed"]
-        or c["answer"] != meta["cases"][c["id"]]["answer"]
-    ]
+    recorded_runs = meta.get("runs") or [meta["cases"]]  # older single-run recordings
+    diffs, rates = [], []
+    for i, recorded in enumerate(recorded_runs, start=1):
+        result = run(only, 0, llm=ReplayLLM(cassette), model=meta["model"])
+        rates.append(result["pass_at_1"])
+        diffs += [
+            f"run{i}:{c['id']}"
+            for c in result["cases"]
+            if c["passed"] != recorded[c["id"]]["passed"]
+            or c["answer"] != recorded[c["id"]]["answer"]
+        ]
     print(
-        f"replay of {name}: {len(result['cases'])} cases, {cassette.size} recorded calls, "
-        f"{cassette.misses} misses, {len(diffs)} diffs {diffs or ''}; "
-        f"pass@1 {result['pass_at_1']} (recorded {meta['pass_at_1']})"
+        f"replay of {name}: {len(recorded_runs)} run(s), {cassette.size} recorded calls, "
+        f"{cassette.misses} misses, {len(diffs)} diffs {diffs or ''}; pass@1 per run {rates}"
     )
     if cassette.misses or diffs:
         sys.exit("replay does not reproduce the recorded run")

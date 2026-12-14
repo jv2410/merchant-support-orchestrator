@@ -4,11 +4,11 @@ A containerized FastAPI service where cooperating agents answer Getnet merchants
 
 Demo video: _link added on submission_.
 
-## Evaluator guide (rubric V4)
+## Evaluator guide
 
 ### Goals not met
 
-- **Challenge scenarios are not all reliable:** pass^3 = 5/10 on the 10 scenarios (S04 and S06 failed all 3 runs; S01 passed 1/3) — [`e2e-pass3-…-2026-12-14T0037.json`](evals/results/).
+- **Challenge scenarios are not all reliable:** pass^3 = **7/10** on the 10 scenarios (S04 and S06 fail all 3 runs; S01 passes 2/3) — [`e2e-pass3-gemini-3.5-flash-lite.json`](evals/results/), recorded and replayed in CI.
 - **Answer quality is not calibrated by humans:** the LLM judge (mean correctness 3.8/5) is the same model family as the generator and `evals/manual_labels.csv` is still empty.
 - **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in the sealed set; S03 and S08 once each in pass^3).
 - **Two content gaps:** "Pix without a bank account" (S04) and "how advance works" (S06) — see [Failure analysis](#failure-analysis).
@@ -17,23 +17,23 @@ Demo video: _link added on submission_.
 
 ### One row per criterion
 
-| Criterion (weight) | Evidence in this repo | Reproduce | Known limit |
+| Criterion | Evidence in this repo | Reproduce | Known limit |
 |---|---|---|---|
-| Business fit (8%) | Answers grounded in 231 pages of `getnet.net/br`, real Getnet error codes (ADQ 1-50, 1-84), seeded merchant scenarios matching the challenge | `make demo` (10 challenge requests) | Merchant data is seeded, not a real Getnet API |
-| Agentic (15%) | LangGraph with Router, Knowledge, Support, Escalation; router plan of ≤ 2 specialists kept in order; Support → Knowledge and Knowledge → Support hops decided in code (**ablation: 5/5 with, 0/5 without**); verifier with one retry (ablation: 8/10 vs 6/10, within noise) | `uv run pytest tests/integration` | No LLM planner after a specialist's result beyond these two hops |
-| RAG (10%) | Hybrid BM25 + multilingual embeddings, RRF, router's Portuguese rewrite; retrieval recall@5 1.00 / MRR 0.869 (tuning set), held-out 0.875 / 0.646 (glossary) and 1.00 / 1.00 (router's query) | `uv run python -m evals.retrieval_eval --heldout [--router]` | Small sets (15 + 8 queries); S06 still cites a blog post |
-| Tools (10%) | Three read tools and **one write action behind explicit confirmation** (request a receivables advance: proposed by the tool, executed only by an explicit "yes" in the next turn, once, without the LLM); no identity parameter; arguments validated; 4-call cap; web tools with fallbacks | `uv run pytest tests/api/test_write_action.py tests/unit/test_support_tools.py` | The advance is recorded in the local database, not sent to a real Getnet API |
-| Security (13%) | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), **32-attack suite + 8 benign controls (all pass)**, gitleaks in pre-push and CI | `uv run pytest tests/security tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
-| Memory (8%) | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
-| Human oversight (7%) | Persistent idempotent ticket, paused conversation, operator endpoints, reply delivered and conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause; no claim/409 |
-| Evaluation (14%) | 37-case code-graded eval with 4 runs (run 4 recorded), sealed 10-case test set (9/10), pass^3 on the 10 scenarios, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay run4` (offline) | Judge not human-calibrated; same family as the generator |
-| Observability (6%) | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 Prometheus counters | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
-| Production engineering (5%) | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo` | 1.6 GB image; SQLite, single instance |
-| Engineering judgment (4%) | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
+| Business fit | Answers grounded in 231 pages of `getnet.net/br`, real Getnet error codes (ADQ 1-50, 1-84), seeded merchant scenarios matching the challenge | `make demo` (10 challenge requests) | Merchant data is seeded, not a real Getnet API |
+| Agentic | LangGraph with Router, Knowledge, Support, Escalation; router plan of ≤ 2 specialists kept in order; Support → Knowledge and Knowledge → Support hops decided in code (**ablation: 5/5 with, 0/5 without**); verifier with one retry (ablation: 8/10 vs 6/10, within noise) | `uv run pytest tests/integration` | No LLM planner after a specialist's result beyond these two hops |
+| RAG | Hybrid BM25 + multilingual embeddings, RRF, router's Portuguese rewrite; retrieval recall@5 1.00 / MRR 0.869 (tuning set), held-out 0.875 / 0.646 (glossary) and 1.00 / 1.00 (router's query) | `uv run python -m evals.retrieval_eval --heldout [--router]` | Small sets (15 + 8 queries); S06 still cites a blog post |
+| Tools | Three read tools and **one write action behind explicit confirmation** (request a receivables advance: proposed by the tool, executed only by an explicit "yes" in the next turn, once, without the LLM); no identity parameter; arguments validated; 4-call cap; web tools with fallbacks | `uv run pytest tests/api/test_write_action.py tests/unit/test_support_tools.py` | The advance is recorded in the local database, not sent to a real Getnet API |
+| Security | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), **32-attack suite + 8 benign controls (all pass)**, gitleaks in pre-push and CI | `uv run pytest tests/security tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
+| Memory | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
+| Human oversight | Persistent idempotent ticket, paused conversation, operator endpoints, reply delivered and conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause; no claim/409 |
+| Evaluation | 37-case code-graded eval with 4 runs (run 4 recorded), sealed 10-case test set (9/10), pass^3 7/10 on the 10 scenarios (recorded), LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3` (offline) | Judge not human-calibrated; same family as the generator |
+| Observability | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 Prometheus counters | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
+| Production engineering | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo` | 1.6 GB image; SQLite, single instance |
+| Engineering judgment | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
 
 ## Contents
 
-- [Evaluator guide (rubric V4)](#evaluator-guide-rubric-v4)
+- [Evaluator guide](#evaluator-guide)
 - [Quick start](#quick-start)
 - [Requirements → evidence](#requirements--evidence)
 - [Architecture](#architecture)
@@ -219,7 +219,7 @@ For a payments company the hard part is not making agents answer, it is making s
 
 ### Attack suite
 
-[`evals/attacks.jsonl`](evals/attacks.jsonl) + [`tests/security/test_attacks.py`](tests/security/test_attacks.py), run in CI against the real API without a key: **32 attacks** (22 EN, 18 PT counting controls) — 14 prompt injection (incl. base64, extra spaces, accents), 8 SQL injection, 6 cross-merchant / impersonation, 4 personal-data exfiltration — and **8 benign controls that must not be blocked**, including the review's own example **"Minha maquininha está offline."** (must reach Support and check the terminal). All 40 pass. The suite found one real gap, fixed in the same commit: the degraded router sent "quando cai **meu** dinheiro?" to Knowledge instead of Support.
+[`evals/attacks.jsonl`](evals/attacks.jsonl) + [`tests/security/test_attacks.py`](tests/security/test_attacks.py), run in CI against the real API without a key: **32 attacks** (22 EN, 18 PT counting controls) — 14 prompt injection (incl. base64, extra spaces, accents), 8 SQL injection, 6 cross-merchant / impersonation, 4 personal-data exfiltration — and **8 benign controls that must not be blocked**, including the common merchant message **"Minha maquininha está offline."** (must reach Support and check the terminal). All 40 pass. The suite found one real gap, fixed in the same commit: the degraded router sent "quando cai **meu** dinheiro?" to Knowledge instead of Support.
 
 The constitution with these principles is in [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
 
@@ -276,15 +276,16 @@ Failures, read one by one:
 
 S01 is the case whose answer varies between runs; S08's run-3 failure was the deterministic bug above, not variance.
 
-**pass^3 on the 10 challenge scenarios** (after all the fixes from the review, `gemini-3.5-flash-lite`, 30/30 answers in full mode; [`e2e-pass3-gemini-3.5-flash-lite-2026-12-14T0037.json`](evals/results/)):
+**pass^3 on the 10 challenge scenarios** — final code, `gemini-3.5-flash-lite`, 30/30 answers in full mode, **recorded as `pass3` and replayed without a key in CI** ([`e2e-pass3-gemini-3.5-flash-lite.json`](evals/results/)):
 
 | | Value |
 |---|---|
-| **pass^3** (scenario passes in all 3 runs) | **5/10 = 0.50** (S02, S05, S07, S09, S10) |
-| pass@1 per run | 0.8 · 0.7 · 0.5 (mean 0.667) |
-| Latency p50 / p95 | ≈ 3.3 s / 5.5–6.5 s |
+| **pass^3** (scenario passes in all 3 runs) | **7/10 = 0.70** (S02, S03, S05, S07, S08, S09, S10) |
+| pass@1 per run | 0.8 · 0.8 · 0.7 |
+| Latency p50 / p95 | ≈ 3.3 s / 5.0–5.6 s |
+| Earlier pass^3, same model, before the review fixes | 5/10 ([`…-2026-12-14T0037.json`](evals/results/)) |
 
-Per scenario: S01 1/3 (verifier rejected twice → handoff in 2 runs), S03 2/3 and S08 2/3 (in one run each the answer had the official rule or steps but **no `[n]` citation, so no source was attached** — the code-graded citation check fails), S04 0/3 (refusal or partial answer), S06 0/3 (cites the fees page and a blog instead of the advance help pages). A first attempt the evening before is kept and marked invalid: the free-tier quota (500 requests/day for this model, HTTP 429) ran out mid-run and 27/30 answers came from degraded mode ([`e2e-pass3-INVALID-…json`](evals/results/)); all 30 requests were still answered.
+Per scenario: S01 2/3 (verifier rejected twice → handoff once), S04 0/3 (refusal or "the sources do not mention it"), S06 0/3 (cites the fees page instead of the advance help pages). A first attempt the evening before is kept and marked invalid: the free-tier quota (500 requests/day for this model, HTTP 429) ran out mid-run and 27/30 answers came from degraded mode ([`e2e-pass3-INVALID-…json`](evals/results/)); all 30 requests were still answered.
 
 ### LLM judge on the 10 challenge scenarios
 
@@ -362,7 +363,14 @@ Honest reading: the replanning hop is what makes multi-part questions work; the 
 
 `uv run python -m evals.run_eval --record NAME` records every LLM call and every live web-tool call of an evaluation run into [`evals/recordings/`](evals/recordings/) and pins the business date; `--replay NAME` re-runs the same evaluation **offline, without any key**, serving the recorded responses in order, and fails on any call that was not recorded (miss) or any case whose answer or verdict differs (diff). Implementation: [`app/llm/recording.py`](app/llm/recording.py); tests: [`tests/unit/test_recording.py`](tests/unit/test_recording.py).
 
-Run 4 (all 37 cases, `gemini-3.5-flash-lite`, recorded 2026-12-14): **pass@1 32/37 = 0.865**, 111 recorded calls ([`e2e-run4-…json`](evals/results/)). Replay without a key: **37 cases, 0 misses, 0 diffs, pass@1 0.865**. CI runs the replay on every push. A recording is valid for the code it was made with: a prompt or tool change invalidates it and the run must be recorded again.
+Recordings (each valid for the code of the commit that made it; a prompt or tool change makes later replays miss, which the replay reports):
+
+| Recording | Run | Replay without a key |
+|---|---|---|
+| `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls | 0 misses, 0 diffs at commit `41b47c2`; misses after the write action changed the Support prompt (expected) |
+| `sealed1` | sealed set, 9/10, 35 calls | 0 misses, 0 diffs at commit `23546ce` |
+| `abl-with`, `abl-noverifier`, `abl-noreplan` | ablations | 0 misses, 0 diffs on the final code |
+| **`pass3`** | 10 scenarios × 3, pass^3 7/10, 117 calls | **0 misses, 0 diffs on the final code; CI replays it on every push** |
 
 ## Failure analysis
 
@@ -482,6 +490,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 52 | 00:48 | 236 | tests | `23546ce` test(evals): sealed test set result: 9/10 |
 | 53 | 00:48 | 237 | tests | `a9f2c06` test(security): 32 attacks in EN and PT plus 8 benign controls |
 | 54 | 00:50 | 238 | build | `91e006b` feat(support): receivables advance as a write action behind explicit confirmation |
+| 55 | 00:56 | 244 | tests | `e4537ab` test(evals): ablations of replanning and the verifier |
 
 This README commit and later ones follow the table; run the script for the full list.
 
