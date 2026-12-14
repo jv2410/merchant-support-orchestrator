@@ -17,12 +17,12 @@ Demo video: _link added on submission_.
 
 ### Goals not met
 
-- **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (10/10 on `gemini-3.8-flash`) with the support-agent tone (knowledge-v6); the previous prompt gave 7/10 and 9/10 in two identical recordings, so pass^3 moves by about ±2 and one recording is not proof. S01 failed 1 of 3 runs; S04 passed 6 of 6 with knowledge-v6 after 3 of 12 before — [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), recorded and replayed in CI.
+- **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (10/10 on `gemini-3.8-flash`) with the support-agent tone (knowledge-v6); the previous prompt gave 7/10 and 9/10 in two identical recordings, so pass^3 moves by about ±2 and one recording is not proof. S01 failed 1 of 3 runs; S04 passed the code checks in all 6 knowledge-v6 runs (3/3 per model) after 3 of 12 with knowledge-v5, though the Claude judge still gives it correctness 3/5 — [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), recorded and replayed in CI.
 - **Earlier results were measured with leaky prompts:** until `05a1c1a`, five router few-shot examples and the Support example were word for word challenge questions (S01, S02, S03, S05, S08; the Support example carried S08's seeded sale). Every result before `pass3v2` (runs 1–4, sealed1, ablations, the first pass3 7/10) was measured with those prompts and is kept as history; the 37-case eval and the sealed set were recorded again with the clean prompts (`run5` 35/37, `sealed2` 9/10). Since `3518cdf` the examples are paraphrases about other products and `tests/unit/test_prompt_leakage.py` fails if any evaluation question appears in a prompt.
 - **Answer quality has only a small, non-blind human check:** Human check: 10 answers labelled from an AI-drafted (Claude) pre-fill, reviewed and corrected by the author against the cited sources; single labeller; not a blind label. On those answers (`pass3v4` run 1, default model) the human labels agree with the Claude judge on correctness 7/10 exact and groundedness 8/10 exact, and with the Gemini judge 8/10 and 10/10; every score is within ±1. The main LLM judge is from another family (`claude-sonnet-5-5`, correctness 4.3 / groundedness 4.8 on `pass3v4` when it sees the passages and tool results the assistant had).
-- **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in `sealed1`; S03 and S08 once each in pass^3). In `sealed2` the same T02 question was handed to a human instead.
+- **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in `sealed1`; S03 and S08 once each in the leaky-prompt pass^3 of 2026-12-14 00:37). In `sealed2` the same T02 question was handed to a human instead.
 - **Retrieval has no effective relevance threshold:** 5/5 off-topic queries return passages. In full mode the router (`out_of_scope`) and Knowledge's refusal stop them. In degraded mode the rule router now answers out of scope when a message has no Getnet/merchant vocabulary (`test_off_topic_questions_are_out_of_scope_in_degraded_mode`, and no known legitimate question is affected); those 5 queries are now a test, so they no longer measure anything independently.
-- **One content gap left:** "Pix without a bank account" (S04): passes 3 of 12 runs; the answer names Get Conta but misses expected facts (judge 3/5) — see [Failure analysis](#failure-analysis).
+- **One content gap left:** "Pix without a bank account" (S04): with knowledge-v6 it passes the code checks in 6 of 6 runs (3 of 12 before), but the answer still omits that the merchant links a receiving account of their choice (Claude judge correctness 3/5) — see [Failure analysis](#failure-analysis).
 - **Human handoff is a status-based pause**, not LangGraph `interrupt()`.
 - **One shared operator key** (operators identify themselves by name when they claim or reply).
 
@@ -32,12 +32,12 @@ Demo video: _link added on submission_.
 |---|---|---|---|
 | Problem fit | Answers grounded in 231 pages of `getnet.net/br`, real Getnet error codes (ADQ 1-50, 1-84), seeded merchant scenarios matching the challenge | `make demo` (10 challenge requests) | Merchant data is seeded, not a real Getnet API |
 | Multi-agent orchestration | LangGraph with Router, Knowledge, Support, Escalation; router plan of ≤ 2 specialists kept in order; the graph executes the plan's second step (Support → Knowledge, also triggered by facts in Support's data; Knowledge → Support when the account part is pending) (**ablation: 5/5 with, 0/5 without**); verifier with one retry (ablation: 8/10 vs 6/10, within noise); no model-driven replanning | `uv run pytest tests/integration` | No LLM planner after a specialist's result beyond these two hops |
-| RAG pipeline | Hybrid BM25 + multilingual embeddings, RRF, router's Portuguese rewrite; retrieval recall@5 1.00 / MRR 0.869 (tuning set), held-out 0.85 / 0.667 on 20 queries (glossary) and 1.00 / 1.00 on the first 8 with the router's query | `uv run python -m evals.retrieval_eval --heldout [--router]` | Small sets (15 + 8 queries); S06 still cites a blog post |
+| RAG pipeline | Hybrid BM25 + multilingual embeddings, RRF, router's Portuguese rewrite; retrieval recall@5 1.00 / MRR 0.869 (tuning set), held-out 0.85 / 0.667 on 20 queries (glossary) and 1.00 / 1.00 on the first 8 with the router's query | `uv run python -m evals.retrieval_eval --heldout [--router]` | Small sets (15 tuning + 20 held-out queries, plus 5 off-topic); `--router` calls the real router, so it needs a key |
 | Tools | Three read tools and **one write action behind explicit confirmation** (request a receivables advance: proposed by the tool, executed only by an explicit "yes" in the next turn, once, without the LLM); no identity parameter; arguments validated; 4-call cap; web tools with fallbacks | `uv run pytest tests/api/test_write_action.py tests/unit/test_support_tools.py` | The advance is recorded in the local database, not sent to a real Getnet API |
 | Security and guardrails | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), **32-attack suite + 8 benign controls (all pass), compromised-model suite (8 cases)**, gitleaks in pre-push and CI | `uv run pytest tests/security tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
 | Conversation memory | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
 | Human handoff | Persistent idempotent ticket, paused conversation, operator endpoints (list, ticket detail with the masked conversation, **atomic claim and reply: a second claim or reply gets 409**), reply shown to the merchant once as `operator_reply` on their next message, conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause (no LangGraph interrupt) |
-| Evaluation | 37-case code-graded eval, 5 runs (run 5 on the clean prompts: 35/37, recorded), sealed 10-case test set (9/10 on the clean prompts), pass^3 9/10 on the 10 scenarios (10/10 paid model; 7–9/10 with the previous prompt), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3` (offline) | Judge not human-calibrated; main judge from another family (Claude), second judge Gemini |
+| Evaluation | 37-case code-graded eval, 5 runs (run 5 on the clean prompts: 35/37, recorded), sealed 10-case test set (9/10 on the clean prompts), pass^3 9/10 on the 10 scenarios (10/10 paid model; 7–9/10 with the previous prompt), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3v4` (offline) | Human check is small and not blind (10 answers, one labeller); main judge from another family (Claude), second judge Gemini |
 | Observability | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 counters, a request-latency histogram and seconds per graph node | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
 | Production readiness (Docker, CI) | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo` | 1.6 GB image; SQLite, single instance |
 | Engineering decisions | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
@@ -119,7 +119,7 @@ Response:
 
 Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 
-Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without any key: `uv run python -m evals.run_eval --replay pass3v3` — it must print `0 misses, 0 diffs`.
+Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without any key: `uv run python -m evals.run_eval --replay pass3v4` — it must print `0 misses, 0 diffs` (the recording CI replays).
 
 ## Requirements → evidence
 
@@ -127,11 +127,11 @@ Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without a
 |---|---|---|
 | ≥ 3 distinct agents + clear communication | Router, Knowledge, Support, Escalation as LangGraph nodes over a typed state ([`app/graph.py`](app/graph.py), [`app/state.py`](app/state.py)) | [`tests/integration/test_graph.py`](tests/integration/test_graph.py) |
 | Router decides agent or sequence, manages data flow | Structured output (`RouterDecision`) with a plan of ≤ 2 specialists **in the router's order**, enforced in code ([`app/agents/router.py`](app/agents/router.py), [`app/graph.py`](app/graph.py)); Support → Knowledge and Knowledge → Support as the plan's second step | `test_router_normalizes_the_plan`, `test_router_plan_knowledge_then_support_runs_both_in_that_order`, `test_router_plan_support_then_knowledge_runs_knowledge_without_a_data_followup`, `test_two_intents_run_support_then_knowledge…` |
-| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 0.919 (run 3) |
+| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 35/37 = 0.946 (run 5, clean prompts, knowledge-v5) and pass^3 9/10 (`pass3v4`, current code) |
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 213 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 227 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -192,7 +192,7 @@ Why these choices, measured in [`specs/001-multi-agent-support/research.md`](spe
 
 - **The questions arrive in English, the content is Portuguese.** BM25 on the English question misses "antecipação" for "advance"; the router's Portuguese rewrite (no extra call) fixes it, and a small EN→PT glossary does the same in degraded mode.
 - **The page `<h1>` matters.** The generic extractor dropped it, and on error pages the code ("Erro ADQ 1-84: Problema de conexão") only appears there.
-- Retrieval eval (offline, glossary query): recall@5 = 1.00, MRR = 0.869 on the 15 tuning cases; **recall@5 = 0.875, MRR = 0.646 on 8 held-out queries** never used for tuning. Step-by-step tuning in `research.md`.
+- Retrieval eval (offline, glossary query): recall@5 = 1.00, MRR = 0.869 on the 15 tuning cases; **recall@5 = 0.85, MRR = 0.667 on 20 held-out queries** never used for tuning (0.875 / 0.646 on the first 8). Step-by-step tuning in `research.md`.
 
 ## How LLM tools are used
 
@@ -268,7 +268,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 213 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 227 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -285,7 +285,7 @@ Results with `gemini-3.5-flash-lite` (free tier), pass@1, files in [`evals/resul
 | 3 · verifier-v2 (fewer false rejections) | **34/37 = 0.919** | 7/10 | 12/12 | 29/29 | 12/12 | 3.4 s / 24.7 s |
 | 5 · current code, clean prompts (recorded `run5`) | **35/37 = 0.946** | 9/10 | 12/12 | 29/29 | 12/12 | 2.3 s / 5.4 s |
 
-Runs 1–3 (and run 4, 32/37) used the leaky prompts and are history. Run 5 ([`e2e-run5-…json`](evals/results/)) is the current number; its failures are S04 ("regardless of which bank", no mention of Get Conta) and P03 (right steps, the expected error page not cited). One run: pass^3 on the challenge scenarios is the better measure of variance.
+Runs 1–3 (and run 4, 32/37) used the leaky prompts and are history. Run 5 ([`e2e-run5-…json`](evals/results/)) is the latest 37-case run (clean prompts, knowledge-v5; not re-run after knowledge-v6); its failures are S04 ("regardless of which bank", no mention of Get Conta) and P03 (right steps, the expected error page not cited). One run: pass^3 on the challenge scenarios is the better measure of variance.
 
 Retrieval (offline, glossary query):
 
@@ -328,17 +328,17 @@ S01 is the case whose answer varies between runs; S08's run-3 failure was the de
 
 **knowledge-v6, support-agent tone** (one attempt, kept): the Knowledge prompt now opens with the direct answer (yes, no, or "it depends on…"), then the practical next step with the Getnet product that solves it, and leaves what the sources do not cover to one closing sentence; citations stay mandatory and no example was added. Rule set in advance: revert if pass^3 or the judges' correctness got worse. pass^3 rose on both models (7→9, 8→10); Claude-judge correctness moved 4.4→4.3 on flash-lite (only S07, 5→4: the rate answer omits the currency pair name) and 4.3→4.4 on 3.8 Flash; Gemini-judge correctness rose (4.5→4.6, 4.4→4.8). Kept, with the caveat that pass^3 swings by about ±2 between identical recordings. **knowledge-v7, one layout for tool answers** (attempted, reverted): value with what it measures first ("1 Euro = R$ 6,20 (EUR→BRL) on 14/12/2026 at 12:30:45."), then the source on its own line. The layout worked (S07 got 5 from the Claude judge), but Claude-judge correctness fell from 4.3 to 4.1 (S04, S09 and S10 lower) with pass^3 unchanged at 9/10, so by the same rule the prompt went back to knowledge-v6 (`pass3v5`, replayable at commit `3066c67`). The paid recording of that attempt is marked INVALID: every call got HTTP 402 (billing) and all 30 answers came from degraded mode. The degraded-mode web answers kept the new layout (code template, `test_web_answers_share_one_layout_value_first_source_on_its_own_line`). Example S04 answer (3.8 Flash): "No, you do not need an external bank account, as you can receive your Pix sales directly into Get Conta… [1, 4]".
 
-Files: [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), [`e2e-pass3v4-flash38-gemini-3.8-flash.json`](evals/results/), previous [`e2e-pass3v3-…json`](evals/results/), judges `judge-e2e-pass3v*-*.json`; tokens, latency and cost: `uv run python -m evals.cost_report pass3v3 pass3v3-flash38` (all measured costs, judges included: [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)) ([`evals/cost_report.py`](evals/cost_report.py); prices: official Standard-tier USD per 1M tokens, 0.30 / 2.50 and 0.75 / 3.75, read on 2026-12-14; 3.8 Flash doubles on 2027-01-01). Judges: `claude-sonnet-5-5` (another family, the main one; see [LLM judge](#llm-judge-on-the-10-challenge-scenarios)) and `gemini-3.8-flash`, which on the paid column grades its own answers; under the first judge protocol the Gemini judge gave S07 groundedness 1, a judge error (the rate comes from the exchange-rate tool, which that protocol did not show); with tool results shown, S07 gets 5 from both judges.
+Files: [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), [`e2e-pass3v4-flash38-gemini-3.8-flash.json`](evals/results/), previous [`e2e-pass3v3-…json`](evals/results/), judges `judge-e2e-pass3v*-*.json`; tokens, latency and cost: `uv run python -m evals.cost_report pass3v4 pass3v4-flash38` (all measured costs, judges included, both prompt versions: [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)) ([`evals/cost_report.py`](evals/cost_report.py); prices: official Standard-tier USD per 1M tokens, 0.30 / 2.50 and 0.75 / 3.75, read on 2026-12-14; 3.8 Flash doubles on 2027-01-01). Judges: `claude-sonnet-5-5` (another family, the main one; see [LLM judge](#llm-judge-on-the-10-challenge-scenarios)) and `gemini-3.8-flash`, which on the paid column grades its own answers; under the first judge protocol the Gemini judge gave S07 groundedness 1, a judge error (the rate comes from the exchange-rate tool, which that protocol did not show); with tool results shown, S07 gets 5 from both judges.
 
-**The same prompts recorded twice give different pass^3.** An earlier pair of recordings with identical prompts (`pass3v2`, before retrieval was made deterministic) gave **9/10** on both models ([`e2e-pass3v2-…json`](evals/results/)); for S01 the passages were the same in both recordings (checked), so the 9 → 7 swing is model variance. With 10 scenarios × 3 runs, pass^3 moves by about ±2 between identical recordings; read it as a range, not a point. Across the 4 recordings with the current prompts (12 runs per scenario):
+**The same prompts recorded twice give different pass^3.** An earlier pair of recordings with identical prompts (`pass3v2`, before retrieval was made deterministic) gave **9/10** on both models ([`e2e-pass3v2-…json`](evals/results/)); for S01 the passages were the same in both recordings (checked), so the 9 → 7 swing is model variance. With 10 scenarios × 3 runs, pass^3 moves by about ±2 between identical recordings; read it as a range, not a point. Per scenario across the recordings since the leak fix (v2 and v3: knowledge-v5; v4: knowledge-v6, current):
 
-| Scenario | v2 lite | v2 3.8 | v3 lite | v3 3.8 | Total |
-|---|---|---|---|---|---|
-| S06 receivables advance (fixed by router-v6) | 3/3 | 3/3 | 2/3 | 3/3 | **11/12** (was 0/3 before) |
-| S04 Pix without a bank account | 1/3 | 2/3 | 0/3 | 0/3 | **3/12** — not fixed |
-| S01 Get Clássica vs Get Smart | 3/3 | 3/3 | 1/3 | 3/3 | 10/12 |
-| S09 crediário installments | 3/3 | 3/3 | 3/3 | 2/3 | 11/12 |
-| S02, S03, S05, S07, S08, S10 | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 12/12 each |
+| Scenario | v2 lite | v2 3.8 | v3 lite | v3 3.8 | v4 lite | v4 3.8 | Total |
+|---|---|---|---|---|---|---|---|
+| S06 receivables advance (fixed by router-v6) | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | **17/18** (was 0/3 before) |
+| S04 Pix without a bank account | 1/3 | 2/3 | 0/3 | 0/3 | 3/3 | 3/3 | **9/18**: 3/12 with knowledge-v5, 6/6 with knowledge-v6 |
+| S01 Get Clássica vs Get Smart | 3/3 | 3/3 | 1/3 | 3/3 | 2/3 | 3/3 | 15/18 |
+| S09 crediário installments | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 17/18 |
+| S02, S03, S05, S07, S08, S10 | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 18/18 each |
 
 ### Model choice
 
@@ -356,7 +356,7 @@ Rule written before measuring a new model: it becomes the default only if it is 
 
 Reading: the stronger model passes one more scenario (10/10 vs 9/10, inside the ±2 noise), its Claude-judge scores are mixed (correctness 4.4 vs 4.3, groundedness 4.5 vs 4.8), and it costs 2.3× more with about 5× the p50 latency. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
 
-What changed from the leaky-prompt pass^3 (7/10 with S06 0/3): S06 now passes 11 of 12 runs because the router writes the help pages' wording ("antecipação de **vendas**", not "de recebíveis"; the right page went from 6th to 1st in an offline retrieval check). The Knowledge prompt now answers a yes/no question from what the passages show; S04 still fails most runs (the answer names Get Conta but misses expected facts). Both fixes were diagnosed on the 10 challenge scenarios, so these scenarios are a tuning set for them; the sealed set and the held-out retrieval set were not used and were not re-run.
+What changed from the leaky-prompt pass^3 (7/10 with S06 0/3): S06 now passes 11 of 12 runs because the router writes the help pages' wording ("antecipação de **vendas**", not "de recebíveis"; the right page went from 6th to 1st in an offline retrieval check). The Knowledge prompt now answers a yes/no question from what the passages show; S04 still failed most knowledge-v5 runs; with knowledge-v6 (direct answer first) it passes the code checks in 6 of 6. Both fixes were diagnosed on the 10 challenge scenarios, so these scenarios are a tuning set for them; the sealed set and the held-out retrieval set were not used and were not re-run.
 
 History — previous pass^3 with the leaky prompts (`pass3`, replayable at commits up to `05a1c1a`):
 
@@ -373,7 +373,7 @@ Per scenario: S01 2/3 (verifier rejected twice → handoff once), S04 0/3 (refus
 
 ### LLM judge on the 10 challenge scenarios
 
-**Main judge: `claude-sonnet-5-5`, another model family than the generator** (`JUDGE_PROVIDER=anthropic uv run python -m evals.judge --run FILE`; same prompt [`evals/judge.md`](evals/judge.md) for both judges, structured output through the official SDK). Measured cost: about **US$ 0.005 per judged answer** (US$ 2 / US$ 10 per 1M tokens; [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)).
+**Main judge: `claude-sonnet-5-5`, another model family than the generator** (`JUDGE_PROVIDER=anthropic uv run python -m evals.judge --run FILE`; same prompt [`evals/judge.md`](evals/judge.md) for both judges, structured output through the official SDK). Measured cost: about **US$ 0.009 per judged answer** with passages + tool results (US$ 0.005 with cited excerpts only; US$ 2 / US$ 10 per 1M tokens; [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)).
 
 **What the judge sees matters.** The first protocol showed the judge excerpts of the pages an answer cited. Claims that came from tools (the merchant's seeded sales and machines, weather, exchange rate) then looked unsupported, and the two judges disagreed on groundedness (10–30% exact). [`evals/judge_evidence.py`](evals/judge_evidence.py) replays run 1 of a recording offline and rebuilds, per answer, what the assistant was given: the retrieved passages and the tool results. Both judges graded run 1 of both `pass3v3` recordings under two protocols, judge prompt `judge-v2`:
 
@@ -383,8 +383,10 @@ Per scenario: S01 2/3 (verifier rejected twice → handoff once), S04 0/3 (refus
 | `pass3v3` lite | **judge sees passages + tool results** | **4.4 / 4.8** | 4.5 / 5.0 | **90% · 100%** | **80% · 100%** |
 | `pass3v3` 3.8 Flash | judge sees passages only | 4.2 / 3.9 | 4.4 / 4.2 | 80% · 100% | 30% · 60% |
 | `pass3v3` 3.8 Flash | **judge sees passages + tool results** | **4.3 / 4.6** | 4.4 / 5.0 | **90% · 100%** | **60% · 100%** |
+| **`pass3v4` lite (current)** | passages + tool results | **4.3 / 4.8** | 4.6 / 5.0 | 70% · 100% | 80% · 100% |
+| **`pass3v4` 3.8 Flash (current)** | passages + tool results | **4.4 / 4.5** | 4.8 / 5.0 | 70% · 90% | 60% · 90% |
 
-In one sentence: with only passages, the judges marked true claims from tool data as unsupported (S02, S03, S05, S07, S08) and disagreed; given the tool results too, the judges give the same correctness on 9 of 10 scenarios and the same groundedness on 6–8, never more than 1 point apart, and what is left are real gaps in the answers. With the full evidence, the scenarios with correctness below 5 are the same for both judges: S01 (Claude 2–3: rental prices missing), S04 (3–4: Get Conta or the account link missing), S06 (4: one channel not mentioned), and S09 on 3.8 Flash (2–3: "the sources give no maximum" although the page says 48x). Files: `judge-e2e-pass3v3*-by-*-passages*-2026-12-14.json`, `judge-agreement-*-passages*-2026-12-14.json`, evidence `evidence-pass3v3*-run1.json` in [`evals/results/`](evals/results/).
+In one sentence: with only passages, the judges marked true claims from tool data as unsupported (S02, S03, S05, S07, S08) and disagreed; given the tool results too, on `pass3v3` the judges give the same correctness on 9 of 10 scenarios and the same groundedness on 6–8, never more than 1 point apart, and what is left are real gaps in the answers. On the current `pass3v4` they agree less (correctness 7 of 10; on 3.8 Flash one scenario differs by 2). With the full evidence, the scenarios with correctness below 5 are the same for both judges: S01 (Claude 2–3: rental prices missing), S04 (3–4: Get Conta or the account link missing), S06 (4: one channel not mentioned), and S09 on 3.8 Flash (2–3: "the sources give no maximum" although the page says 48x). Files: `judge-e2e-pass3v3*-by-*-passages*-2026-12-14.json`, `judge-agreement-*-passages*-2026-12-14.json`, evidence `evidence-pass3v3*-run1.json` in [`evals/results/`](evals/results/).
 
 History, first protocol (judge sees cited page excerpts, `judge-v1`): Claude 4.3 / 4.3 (lite) and 4.0 / 3.9 (3.8 Flash), Gemini 4.5 / 4.6 and 4.4 / 4.6; Claude also graded run 3, the run the human labels are for (3.8 / 4.2; Gemini 3.8 / 5.0). Run 3 has no recording, so its evidence cannot be rebuilt and it stays on the first protocol. Files `judge-e2e-*-by-claude-sonnet-5-5-2026-12-14.json` and `judge-agreement-*-gemini-vs-claude-2026-12-14.json`.
 
@@ -412,7 +414,7 @@ Result ([`evals/results/judge-…json`](evals/results/)): **mean correctness 3.8
 | S09 | 5 | 5 | The answer accurately states the maximum installment limit of up to 48x and correctly notes that it depends on the card issuer, fully grounded in the provided excerpts. |
 | S10 | 5 | 5 | The answer directly and accurately confirms that the Payment Link can be used to sell via WhatsApp, fully supported by the provided text. |
 
-Reading: the system does not invent (groundedness 5.0 everywhere, the verifier's job); where it loses is **completeness**: refusing when facts exist (S01, S04) and dropping the official steps after Support's account answer (S08).
+Reading (run 3, Gemini judge): the system does not invent (groundedness 5.0 everywhere, the verifier's job); where it loses is **completeness**: refusing when facts exist (S01, S04) and dropping the official steps after Support's account answer (S08).
 
 **Calibration with human labels.** Human check: 10 answers labelled from an AI-drafted (Claude) pre-fill, reviewed and corrected by the author against the cited sources; single labeller; not a blind label. The labels are for **`pass3v4` run 1** (`gemini-3.5-flash-lite`, knowledge-v6): [`evals/manual_labels_pass3v4.csv`](evals/manual_labels_pass3v4.csv). `make agreement` compares them with both judges of the same answers (judge prompt `judge-v2`, protocol passages + tool results) and writes [`agreement-human-vs-judges-pass3v4-run1.json`](evals/results/agreement-human-vs-judges-pass3v4-run1.json):
 
@@ -440,12 +442,12 @@ The 10 challenge requests sent over HTTP to `docker compose up` (full mode, `gem
 | 9 | guard > router > knowledge > verifier > synthesizer | — | 1 | 4.1 s |
 | 10 | guard > router > knowledge > verifier > synthesizer | — | 1 | 7.9 s |
 
-All 10 answered in full mode, no handoff, no fallback (`getnet_llm_fallbacks_total 0`); median 7.9 s, max 36.1 s. S01 needed one verifier retry. S08 now carries the official ADQ 1-50 steps after the account facts. S04 still says the sources do not cover the general case.
+All 10 answered in full mode, no handoff, no fallback (`getnet_llm_fallbacks_total 0`); median 7.9 s, max 36.1 s. S01 needed one verifier retry. S08 now carries the official ADQ 1-50 steps after the account facts. S04 still says the sources do not cover the general case (run of 2026-12-13 22:49, leaky prompts and knowledge-v4; S04 passes with knowledge-v6).
 
 
 ### Cost per question
 
-Measured from the `request_done` logs of the 10 challenge scenarios against the container ([`evals/results/container-request-logs.jsonl`](evals/results/container-request-logs.jsonl)): **3.9 LLM calls, 7,220 input and 320 output tokens per question on average** (max: S01 with 14,444 / 605, router + knowledge + verifier twice + synthesizer). Prices from the official [Gemini API pricing page](https://ai.google.dev/gemini-api/docs/pricing), read on 2026-12-13; computation in [`evals/results/cost-per-question.json`](evals/results/cost-per-question.json).
+Measured from the `request_done` logs of the 10 challenge scenarios against the container ([`evals/results/container-request-logs.jsonl`](evals/results/container-request-logs.jsonl)): **3.9 LLM calls, 7,220 input and 320 output tokens per question on average** (max: S01 with 14,444 / 605, router + knowledge + verifier twice + synthesizer). Prices from the official [Gemini API pricing page](https://aistudio.google.com/docs/pricing), read on 2026-12-13; computation in [`evals/results/cost-per-question.json`](evals/results/cost-per-question.json).
 
 | Model / tier | Price per 1M tokens (in / out) | Mean per question | Max per question | Per 1,000 questions |
 |---|---|---|---|---|
@@ -505,15 +507,15 @@ Every case that failed in an evaluation run, plus the judge's low scores and the
 | S08 decline error | 1, 3, J=3 | Run 1: wrong tool. Run 3: account facts right, then "could not confirm" for the code. Judge: official steps missing | Run 1: Support picked `get_terminal_status`. Run 3: **bug in `followup_for`**: results were indexed by tool name, so the second `get_transactions` call (today, empty) overwrote the first (yesterday, ADQ 1-50); the follow-up lost the code and Knowledge never searched for the error page | Run 1 **fixed** (support-v2). Run 3 **fixed**: results are read in order across every call; two regression tests reproduce the two-call case |
 | M02 decline (PT) | 1 | Cited other error codes' pages | **Bug**: with account + product intents the follow-up used the generic product query instead of the error code found in the data | **Fixed** (follow-up prefers facts from the data; unit test) |
 | S01 Clássica vs Smart | 2, J=1 | Run 2: verifier rejected a correct answer twice → handoff. Run 3 judge: "claims the sources do not contain prices or features" | No page compares the two machines; facts are spread over a blog post, the PJ terms and a help page. Run 2 rejection was a cross-language false negative of the verifier | Verifier false negative **fixed** (verifier-v2). Remaining: retrieve the PJ terms chunk (prices) more reliably, e.g. a reranker or one retrieval per product name; the answer still varies between runs |
-| S04 Pix without a bank account | 1, 2, 3, J=1; pass3 0/3; pass3v2 1/3 (3.8-flash 2/3); **pass3v3 0/3** (3.8-flash 0/3): 3/12 overall | Partial or "could not confirm"; now names Get Conta but omits that an account of the merchant's choice can also be linked | No sentence states the requirement plainly; the model refused when no sentence repeated the question | Partly fixed: knowledge-v5 answers yes/no questions from what the passages show, and the router adds Getnet's account product to the query. Not fixed: 3 of 12 runs |
-| S06 / P02 receivables advance | 1, 2, 3 (S06), J=3 (run 3); pass3 0/3; pass3v2 3/3; pass3v3 2/3 (3.8-flash 3/3 and 3/3): **11/12** | Cited a blog post or the fees page | The router wrote "antecipação de recebíveis" while the help pages say "antecipação de vendas"; the right page ranked 6th | **Fixed** in router-v6 (help-page wording; the page ranks 1st). S06's expected URL set was not widened |
+| S04 Pix without a bank account | 1, 2, 3, J=1; pass3 0/3; pass3v2 1/3 (3.8-flash 2/3); **pass3v3 0/3** (3.8-flash 0/3): 3/12 with knowledge-v5; **pass3v4 3/3 (3.8-flash 3/3)** with knowledge-v6 | Partial or "could not confirm"; now names Get Conta but omits that an account of the merchant's choice can also be linked | No sentence states the requirement plainly; the model refused when no sentence repeated the question | Partly fixed: knowledge-v5 answers yes/no questions from what the passages show, and the router adds Getnet's account product to the query. With knowledge-v6 (direct answer first) the code checks pass 6 of 6; the Claude judge still gives correctness 3/5 (the answer does not say that an account of the merchant's choice can be linked) |
+| S06 / P02 receivables advance | 1, 2, 3 (S06), J=3 (run 3); pass3 0/3; pass3v2 3/3; pass3v3 2/3 (3.8-flash 3/3); pass3v4 3/3 (3.8-flash 3/3): **17/18** since router-v6 | Cited a blog post or the fees page | The router wrote "antecipação de recebíveis" while the help pages say "antecipação de vendas"; the right page ranked 6th | **Fixed** in router-v6 (help-page wording; the page ranks 1st). S06's expected URL set was not widened |
 | S10 WhatsApp + Payment Link | 1 | "citation" failed | Grader: the official discontinuation notice (WhatsApp sales moved to the Payment Link) answers the question but was not in the expected URLs | **Grader fixed** (the only dataset change after seeing results) |
 | N01 Bitcoin | 2 | "contains" failed | Grader: correct answer ("the sources do not mention Bitcoin") without the exact phrase checked | Grader limitation, passes in run 3; the judge covers this kind of case better |
 | H06 tourists' currency (held-out) | H | English global-site tourism pages ranked first | Glossary path has no term for "own currency"; `/en` pages match the English query better than Portuguese ones | Not tuned on purpose. In full mode the router's rewrite adds "conversor de moedas"; for the degraded path, a glossary term or a small penalty for `/en` pages on Brazilian merchant questions |
 | H09 reconciliation (held-out) | H | English global-site pages and generic sales-status pages ranked first | "reconcile my card sales" shares no term with "conciliador" in the glossary path | Not tuned (held-out). Candidate fix, to be measured on the tuning set first: map "reconcile/reconciliation" to "conciliação/conciliador" |
 | H15 anti-fraud (held-out) | H | `/en` online-payments pages ranked first | The English query matches the global site better than the Brazilian anti-fraud page | Not tuned. Candidate fix: a small penalty for `/en` pages on Brazilian merchant questions, measured on the tuning set |
 
-Patterns: the system **does not invent** (judge groundedness 5.0 everywhere); it fails by **under-answering** (refusing or dropping a part) and by **retrieval ranking** on two topics. Both are measurable with the existing evals, and pass^3 would show how much is variance.
+Patterns: the system **does not invent** (Gemini-judge groundedness 5.0 everywhere; Claude judge 4.8 on the default model, 4.5 on 3.8 Flash in `pass3v4`); it fails by **under-answering** (refusing or dropping a part) and by **retrieval ranking** on two topics. Both are measurable with the existing evals, and pass^3 would show how much is variance.
 
 ## Observability and production monitoring
 
@@ -549,7 +551,7 @@ Plus OpenTelemetry export of the node spans to the company's tracing stack, a we
 |---|---|---|
 | `LLM_PROVIDER` | empty (`gemini` in `.env.example`) | `gemini` (tested), `openai`, `groq`, `openrouter` (OpenAI-compatible endpoints, not run); `anthropic` is listed but rejected by current Claude models (see the pass^3 table) |
 | `LLM_API_KEY` | empty | If any of the three LLM variables is empty the service runs in degraded mode (`/ready` and every response say so) |
-| `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash`: similar answers, ~4 s vs ~43 s on scenario 1 |
+| `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash`: pass^3 9/10 vs 10/10, p50 3.6 s vs 18.8 s, US$ 0.0029 vs 0.0067 per question (`pass3v4`; see [Model choice](#model-choice)) |
 | `LLM_FALLBACK_PROVIDER` / `_API_KEY` / `_MODEL` | empty | Second provider tried before degraded mode |
 | `RATE_LIMIT_PER_MIN` | `120` | Requests per minute per API key on `/chat`, operator endpoints and `/metrics` (token bucket, in memory; 429 with `Retry-After`); `0` disables. Operators share one key and therefore one bucket |
 | `AUTH_FAIL_PER_MIN` | `20` | Failed authentications (401) per minute per client IP before 429; `0` disables. Known limits: behind a proxy all clients share its IP and would be blocked together (production would read a trusted `X-Forwarded-For`); a blocked IP gets 429 even with a valid key |
@@ -661,10 +663,28 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 94 | 03:10 | 378 | fix | `c63128e` fix(rag): break BM25 and RRF ties by chunk index; snapshot test of the ranking |
 | 95 | 03:12 | 381 | fix | `ca8cf2e` fix(rag): cosine in float64 rounded to 3 decimals |
 | 96 | 03:17 | 386 | fix | `6d91c5b` fix(evals): recordings store query embeddings; snapshot ranks with stored vectors |
+| 97 | 03:41 | 409 | tests | `9051ea8` test(evals): re-record with deterministic retrieval: pass^3 7/10 free, 8/10 paid; README shows the variance |
+| 98 | 11:02 | 850 | other | `f04ecbb` style: ruff format readme_sync |
+| 99 | 11:02 | 850 | build | `d6e0fbc` feat(evals): judge provider and model are configurable (JUDGE_PROVIDER, JUDGE_MODEL) |
+| 100 | 11:08 | 856 | tests | `80e9977` test(evals): Claude judge (another family) on pass3v3 free and paid and run 3, beside the Gemini judge |
+| 101 | 11:08 | 857 | build | `165578c` feat(evals): make agreement compares every run-3 judge with the human labels once they are filled |
+| 102 | 11:09 | 858 | docs | `bf2277e` docs(evals): measured cost per question and per judged answer; no Claude answer column |
+| 103 | 11:15 | 863 | tests | `31de8d6` test(evals): re-record the 37-case eval (run5, 35/37) and the sealed set (sealed2, 9/10) with the clean prompts |
+| 104 | 11:25 | 873 | tests | `7ebc77f` test(evals): judge sees the passages and tool results the assistant had; both judges under both protocols |
+| 105 | 11:29 | 877 | tests | `aa0dc8d` test(evals): run-3 judges on judge-v2 (cited excerpts); make agreement uses them |
+| 106 | 12:25 | 933 | build | `8a2398e` feat(knowledge): support-agent tone (knowledge-v6): direct answer first, then the next step |
+| 107 | 12:35 | 943 | docs | `e44aadd` docs(security): map every security test to the OWASP LLM Top 10 (2025) with pytest markers |
+| 108 | 13:09 | 977 | tests | `3066c67` test(knowledge): attempt knowledge-v7, one layout for tool answers (value first, source on its own line) |
+| 109 | 13:10 | 979 | other | `a17a5f4` revert(knowledge): back to knowledge-v6; CI replays pass3v4 again |
+| 110 | 13:12 | 980 | tests | `d015109` test(evals): human check on pass3v4 run 1 vs both judges (make agreement) |
+| 111 | 13:15 | 984 | fix | `ad86b5b` fix(api): load the embedder at startup; /ready is 503 until warm; CI measures a cold start without network |
+| 112 | 13:19 | 987 | fix | `4807eaf` fix(degraded): answer in the message's language, plain degraded-mode notice, say when another merchant's data was asked |
+| 113 | 13:20 | 988 | docs | `3533ff1` docs(readme): model choice table; Gemini 4 Hydrogen not measured (HTTP 402 billing on every Gemini call) |
+| 114 | 13:20 | 989 | docs | `b169fcb` docs(readme): evaluator guide rows named after the challenge's areas |
 
 This README commit and later ones follow the table; run the script for the full list.
 
-The core (retrieval, support tools, web tools, agents, graph and API, Docker) is the range between the tags `core-start` and `core-end`: **24 minutes** between the tags' creation times (21:28 → 21:52); 27 minutes between the tagged commits (21:25 → 21:52), since `core-start` points at the last failing-test commit. The core took 24 minutes (tags `core-start` → `core-end`), within the 60-minute limit. Data preparation (crawl and index) happened before `core-start`. Everything after `core-end` (hardening, evaluation, documentation) was done afterwards under the same spec-driven process, largely by Claude Code agents that the author directed and reviewed; every step is a separate commit in the timeline above.
+The core (retrieval, support tools, web tools, agents, graph and API, Docker) is the range between the tags `core-start` and `core-end`: **24 minutes** between the tags' creation times (21:28 → 21:52); 27 minutes between the tagged commits (21:25 → 21:52), since `core-start` points at the last failing-test commit. That is within the 60-minute limit. Data preparation (crawl and index) happened before `core-start`. Everything after `core-end` (hardening, evaluation, documentation) was done afterwards under the same spec-driven process, largely by Claude Code agents that the author directed and reviewed; every step is a separate commit in the timeline above.
 
 ## Design decisions
 
@@ -711,6 +731,6 @@ data/index/          chunks, BM25 and embeddings (committed, copied into the ima
 evals/               dataset, end-to-end and retrieval evaluation, results
 specs/001-…/         spec, plan, tasks, research notes
 .specify/memory/     constitution
-scripts/             run_scenarios.py (make demo), sdd_timeline.py
-tests/               unit, integration, api
+scripts/             run_scenarios.py (make demo), sdd_timeline.py, readme_sync.py, retrieval_snapshot.py
+tests/               unit, integration, api, security, fixtures
 ```

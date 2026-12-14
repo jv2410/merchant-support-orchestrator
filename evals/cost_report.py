@@ -4,7 +4,7 @@ Tokens come from the cassette (what the provider reported); prices are the offic
 Standard-tier USD per 1M tokens (Gemini: https://aistudio.google.com/docs/pricing; Claude:
 Anthropic API pricing; both read 2026-12-14). Judge files carry the tokens each judge used.
 
-Usage: uv run python -m evals.cost_report pass3v2 [pass3v2-flash38 ...]
+Usage: uv run python -m evals.cost_report pass3v4 [pass3v4-flash38 ...]
        uv run python -m evals.cost_report --judge evals/results/judge-....json [...]
 """
 

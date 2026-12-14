@@ -74,3 +74,16 @@ Run 2 (`e2e-run2-…`): **32/37 = 0.865**, challenge 7/10. Run 3 (`e2e-run3-…-
 - Held-out retrieval with the router's rewrite: recall@5 1.00, MRR 1.00 (glossary path: 0.875 / 0.646).
 - pass^3 attempt invalid: free-tier quota of 500 requests/day for gemini-3.5-flash-lite exhausted (HTTP 429); 27/30 answers degraded. To rerun after the quota resets: `uv run python -m evals.run_eval --only S01,S02,S03,S04,S05,S06,S07,S08,S09,S10 --repeat 3`.
 - pass^3 measured with a new key (2026-12-14 00:37, 30/30 full mode): **pass^3 5/10**, pass@1 0.8 / 0.7 / 0.5. New finding: S03 and S08 each failed once because the Knowledge answer had no `[n]` citation, so `sources` was empty although the content was right.
+
+## 2026-12-14 · After the API runs (leak fix, determinism, judges, tone)
+
+- **Leaky prompts** (`05a1c1a` → fixed in `3518cdf`): five router few-shot examples and the Support example were word for word challenge questions (the Support example carried S08's seeded sale). Every earlier result is history; `tests/unit/test_prompt_leakage.py` now fails if an evaluation question appears in a prompt.
+- **router-v6**: the router writes the help pages' wording ("antecipação de vendas", not "de recebíveis"); S06 went from 0/3 to 17 of 18 runs. **knowledge-v5**: yes/no questions answered from what the passages show.
+- **Replay was not portable across CPUs**: BM25/RRF ties and the embedding model's output differed between macOS arm64 and Linux x86. Fixed by index tie-breaks, cosine in float64 rounded to 3 decimals and query embeddings stored in the cassettes (`81fc785` … `6d91c5b`); `tests/integration/test_retrieval_determinism.py`.
+- **pass^3 variance**: two recordings with identical prompts gave 9/10 and 7/10; read pass^3 as a range of about ±2.
+- **Judge from another family**: `claude-sonnet-5-5` through the official SDK. Showing the judge only the cited page excerpts made true claims from tool data look unsupported (groundedness agreement 10–30%); showing the passages and tool results the assistant had brought agreement to 60–80% (`evals/judge_evidence.py`).
+- **knowledge-v6** (direct answer first, then the next step): pass^3 9/10 free and 10/10 paid; S04 passes the code checks 6/6. **knowledge-v7** (one layout for tool answers) lowered Claude-judge correctness 4.3 → 4.1 and was reverted.
+- **Held-out retrieval extended** to 20 queries (committed before running): recall@5 0.85, MRR 0.667; 5 of 5 off-topic queries return passages (no effective threshold).
+- **Cold start**: a clean-clone run saw the first `/chat` take 120 s in the knowledge node; the embedder is now warmed at startup and `/ready` waits for it. CI starts the image with `--network none`: ready in 3.1 s, first product answer 0.04 s. The 120 s cause was not reproduced locally (offline load: 1.3 s).
+- **Gemini billing**: from about 13:00 every Gemini call returned HTTP 402; the paid `pass3v5` run is marked INVALID and Gemini 4 Hydrogen was not measured.
+

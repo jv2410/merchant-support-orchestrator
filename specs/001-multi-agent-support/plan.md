@@ -8,7 +8,7 @@
 | API | FastAPI + Uvicorn | 0.168.0 / 0.56.0 |
 | Contracts | Pydantic | 2.14.4 |
 | Orchestration | LangGraph (StateGraph, conditional edges); handoff pause by conversation status (see spec "Deviations") | 1.3.3 |
-| LLM client | `openai` SDK against OpenAI-compatible endpoints (Gemini default; OpenAI, Anthropic, Groq, OpenRouter by config) | 3.68.0 |
+| LLM client | `openai` SDK against OpenAI-compatible endpoints (Gemini default and tested; OpenAI, Groq, OpenRouter by config, not run; Anthropic needs an adapter — see spec "Deviations") | 3.68.0 |
 | Embeddings | fastembed, `paraphrase-multilingual-MiniLM-L12-v2` (`cache_dir` inside the image) | 0.9.1 |
 | Lexical | bm25s | 0.3.17 |
 | Vectors | numpy matrix in memory + RRF fusion | — |
@@ -97,7 +97,7 @@ Regression: `test_router_prompt_examples_match_the_output_contract` (tests/unit/
 1. **Ingest** (`make crawl`, before the core, committed): `https://www.getnet.net/br/sitemap.xml` (primary) plus `https://www.getnet.net/en/sitemap.xml` tagged `locale=en` (the source suggested by the challenge; no boost). Follow redirects, dedupe by final URL. Exclude `-old`, `-copy`, `teste`, `hml`, `/obrigado`, `/error`, `/sucesso`, forms, careers, policies, partner landings. Extract `<main>` text with trafilatura. Store `url, title, section, locale, fetched_at, text` in `data/raw/pages.jsonl`.
 2. **Chunk**: ~400 tokens, 60 overlap, split on headings; each chunk prefixed with `title > section`.
 3. **Index** (`make index`): normalized embeddings matrix + bm25s index in `data/index/` (committed). The Docker build copies the index and pre-downloads the embedding model into the image.
-4. **Retrieve**: BM25 uses `search_query_pt`; embeddings use both the original query and `search_query_pt` (max score). Top 20 each, RRF, boost `/get-ajuda`, top 5 above a threshold. In degraded mode the EN→PT glossary (advance→antecipação, installments→parcelas, card machine→maquininha, decline→recusada, deposit→recebimento…) builds the BM25 query.
+4. **Retrieve**: BM25 uses `search_query_pt`; embeddings use both the original query and `search_query_pt` (max score). Top 20 each, RRF, boost `/get-ajuda`, top 5 above a threshold (as built: blog ×0.8, k=6, no effective threshold — see spec "Deviations"). In degraded mode the EN→PT glossary (advance→antecipação, installments→parcelas, card machine→maquininha, decline→recusada, deposit→recebimento…) builds the BM25 query.
 5. **Generate**: numbered passages, `[n]` citations, answer only from passages.
 6. **Verify**: second LLM call returns `{grounded, unsupported_claims[]}`; one reformulated retry; else handoff.
 
@@ -135,7 +135,7 @@ Metrics, code-graded first, RAG metrics named as in RAGAS and computed in-house:
 - pass@1 on all cases; pass^3 on the 10 scenarios if time allows;
 - latency p50/p95 and estimated cost per request.
 
-Judge: a different model family from the generator when a second key is present; otherwise the same family, flagged in the results. Calibration: 10 answers labeled by hand, agreement reported. Results committed with date, model and failures listed.
+Judge: a different model family from the generator when a second key is present; otherwise the same family, flagged in the results. Calibration: 10 answers labeled by hand, agreement reported (as built: AI-drafted pre-fill reviewed by the author, not blind — see spec "Deviations"). Results committed with date, model and failures listed.
 
 ## Security and governance
 

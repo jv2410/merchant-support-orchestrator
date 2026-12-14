@@ -2,7 +2,8 @@
 
 Offline and deterministic. The Portuguese query comes from the glossary here
 (the degraded-mode path); the full system uses the router's `search_query_pt`.
-Usage: uv run python evals/retrieval_eval.py [--save]
+Usage: uv run python -m evals.retrieval_eval [--heldout] [--router] [--save]
+(--router calls the real router, so it needs an LLM key)
 """
 
 import json
@@ -43,7 +44,7 @@ def evaluate(retriever: Retriever, cases: list[dict], k: int = 5, rewrite=None) 
 
 def main() -> None:
     heldout = "--heldout" in sys.argv
-    if heldout:  # 8 queries never used for tuning, expected URLs chosen before the first run
+    if heldout:  # 20 queries never used for tuning, expected URLs chosen before each run
         source = ROOT / "evals/retrieval_heldout.jsonl"
         cases = [json.loads(line) for line in source.open(encoding="utf-8")]
     else:
