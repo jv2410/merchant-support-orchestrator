@@ -1,0 +1,9 @@
+getnet_requests_total{mode="full"} 10
+getnet_blocked_total 0
+getnet_handoffs_total 0
+getnet_llm_fallbacks_total 0
+getnet_tool_calls_total{tool="get_exchange_rate"} 1
+getnet_tool_calls_total{tool="get_receivables"} 1
+getnet_tool_calls_total{tool="get_terminal_status"} 1
+getnet_tool_calls_total{tool="get_transactions"} 1
+getnet_tool_calls_total{tool="get_weather"} 1

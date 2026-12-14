@@ -2,6 +2,7 @@
 
 Standard library only, so it runs with any Python 3: `python3 scripts/run_scenarios.py`.
 Options: --url http://localhost:8000  --key demo-key-cliente1988  --user cliente1988
+         --out FILE  (also write each response as one JSON line)
 """
 
 import argparse
@@ -27,7 +28,9 @@ def main() -> None:
     ap.add_argument("--url", default="http://localhost:8000")
     ap.add_argument("--key", default="demo-key-cliente1988")
     ap.add_argument("--user", default="cliente1988")
+    ap.add_argument("--out", default="")
     args = ap.parse_args()
+    out = open(args.out, "w", encoding="utf-8") if args.out else None
     for i, message in enumerate(SCENARIOS, start=1):
         body = json.dumps({"message": message, "user_id": args.user}).encode()
         req = urllib.request.Request(
@@ -36,14 +39,19 @@ def main() -> None:
             headers={"Content-Type": "application/json", "X-API-Key": args.key},
         )
         with urllib.request.urlopen(req, timeout=120) as resp:
-            out = json.load(resp)
+            body = json.load(resp)
+        if out:
+            out.write(
+                json.dumps({"scenario": i, "message": message, **body}, ensure_ascii=False) + "\n"
+            )
+            out.flush()
         print(f"\n[{i}] {message}")
         print(
-            f"    route: {' > '.join(out['route'])} | tools: {out['tools_used']} | "
-            f"mode: {out['mode']} | {out['latency_ms']} ms"
+            f"    route: {' > '.join(body['route'])} | tools: {body['tools_used']} | "
+            f"mode: {body['mode']} | {body['latency_ms']} ms"
         )
-        print("    " + out["answer"].replace("\n", "\n    "))
-        for s in out["sources"]:
+        print("    " + body["answer"].replace("\n", "\n    "))
+        for s in body["sources"]:
             print(f"    source: {s['url']}")
 
 

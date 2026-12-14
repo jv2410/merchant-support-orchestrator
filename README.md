@@ -250,6 +250,25 @@ Reading: the system does not invent (groundedness 5.0 everywhere, the verifier's
 
 **Calibration with human labels**: [`evals/manual_labels.csv`](evals/manual_labels.csv) has one row per scenario for a human score (same 1–5 scales). After filling it, `uv run python -m evals.judge --agreement evals/results/judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2.json` prints exact agreement, agreement within ±1 and mean absolute error per score. _Human labels pending._
 
+### Black-box run against the container
+
+The 10 challenge requests sent over HTTP to `docker compose up` (full mode, `gemini-3.5-flash-lite`) with `python3 scripts/run_scenarios.py --out …`. Every response is saved in [`evals/results/container-scenarios-full.jsonl`](evals/results/container-scenarios-full.jsonl) and the `/metrics` counters after the run in [`container-metrics-after-scenarios.txt`](evals/results/container-metrics-after-scenarios.txt).
+
+| # | Route | Tools | Sources | Latency |
+|---|---|---|---|---|
+| 1 | guard > router > knowledge > verifier > knowledge > verifier > synthesizer | — | 4 | 9.6 s |
+| 2 | guard > router > knowledge > synthesizer | get_weather | 1 | 8.0 s |
+| 3 | guard > router > support > knowledge > verifier > synthesizer | get_receivables | 1 | 30.0 s |
+| 4 | guard > router > knowledge > verifier > synthesizer | — | 1 | 2.7 s |
+| 5 | guard > router > support > knowledge > verifier > synthesizer | get_terminal_status | 2 | 9.6 s |
+| 6 | guard > router > knowledge > verifier > synthesizer | — | 3 | 3.2 s |
+| 7 | guard > router > knowledge > synthesizer | get_exchange_rate | 1 | 7.4 s |
+| 8 | guard > router > support > knowledge > verifier > synthesizer | get_transactions | 2 | 36.1 s |
+| 9 | guard > router > knowledge > verifier > synthesizer | — | 1 | 4.1 s |
+| 10 | guard > router > knowledge > verifier > synthesizer | — | 1 | 7.9 s |
+
+All 10 answered in full mode, no handoff, no fallback (`getnet_llm_fallbacks_total 0`); median 7.9 s, max 36.1 s. S01 needed one verifier retry. S08 now carries the official ADQ 1-50 steps after the account facts. S04 still says the sources do not cover the general case.
+
 Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly what it would expose), an LLM judge from a different model family calibrated on hand-labeled answers, and a held-out set.
 
 ## Observability and production monitoring
