@@ -124,6 +124,8 @@ def init_db(db_path: str) -> None:
         _add_column(conn, "tickets", "reply_delivered_at", "TEXT")
         _add_column(conn, "tickets", "answered_by", "TEXT")
         _add_column(conn, "tickets", "reply_message_id", "INTEGER")
+        _add_column(conn, "tickets", "pending_plan", "TEXT")  # JSON: steps the handoff interrupted
+        _add_column(conn, "tickets", "followup_message_id", "INTEGER")
 
 
 def _add_column(conn, table: str, column: str, decl: str) -> None:

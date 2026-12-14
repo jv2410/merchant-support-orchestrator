@@ -132,6 +132,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 124 | 14:42 | 1070 | tests | `29e91dd` test(evals): 15 more off-topic retrieval queries (20 in total), committed before measuring a threshold |
 | 125 | 14:43 | 1071 | tests | `7bc8376` test(evals): relevance threshold measured on 20 held-out and 20 off-topic queries, not enabled |
 | 126 | 14:46 | 1074 | build | `2996d43` feat(operator): one key per operator and an append-only audit log of claims, replies and executed writes |
+| 127 | 14:48 | 1076 | build | `be2527e` feat(handoff): an unanswered ticket expires after HANDOFF_TTL_HOURS (default 24) |
 
 This commit and later ones follow the table; run the script for the full list.
 

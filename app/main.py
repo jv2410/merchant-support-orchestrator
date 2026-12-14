@@ -369,7 +369,48 @@ def create_app(
         repository.audit(
             db_path, principal.id, "reply", now, ticket_id, found["conversation_id"], name
         )
-        return {"ticket_id": ticket_id, "status": "answered"}
+        step = run_pending_step(found, now)
+        return {"ticket_id": ticket_id, "status": "answered", "pending_step": step}
+
+    def run_pending_step(ticket: dict, now: str) -> dict | None:
+        """After the operator's reply, runs the account step the handoff interrupted (once),
+        for the ticket's merchant; its answer is delivered together with the reply."""
+        import json
+
+        from app.agents import support
+        from app.state import RouterDecision
+
+        plan = json.loads(ticket.get("pending_plan") or "null")
+        if not plan or "support" not in plan["steps"]:
+            return None
+        state = {
+            "merchant_id": ticket["merchant_id"],
+            "conversation_id": ticket["conversation_id"],
+            "message_masked": plan["message"],
+            "decision": RouterDecision(
+                intents=["account"], confidence=1.0, plan=["support"], language=plan["language"]
+            ),
+            "route": [],
+            "usage": Usage(),
+        }
+        try:
+            result = support.resolve(state, deps)
+        except Exception:  # provider down: the rule-based Support answers instead
+            result = support.resolve(state, Deps(llm=None, retriever=retriever, db_path=db_path))
+        answer = result["drafts"][-1]
+        repository.add_followup(
+            db_path, ticket["ticket_id"], ticket["conversation_id"], answer, now
+        )
+        repository.audit(
+            db_path,
+            "system",
+            "pending_step_executed",
+            now,
+            ticket["ticket_id"],
+            ticket["conversation_id"],
+            "support " + ",".join(result["tools_used"]),
+        )
+        return {"agent": "support", "answer": answer, "tools_used": result["tools_used"]}
 
     @app.post("/operator/tickets/{ticket_id}/claim")
     def claim(

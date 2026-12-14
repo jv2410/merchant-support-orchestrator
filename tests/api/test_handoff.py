@@ -386,3 +386,73 @@ def test_unanswered_ticket_expires_after_the_ttl_and_the_assistant_answers_again
         f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "x", "operator": "ana"}
     )
     assert late.status_code == 409  # an expired ticket cannot be answered
+
+
+def test_after_the_operator_reply_the_interrupted_account_step_runs_and_is_delivered(db_path):
+    from app.data import repository
+    from app.llm.base import LLMResponse, ToolCall
+    from app.state import Passage, Verdict
+
+    passage = Passage(
+        n=1, url="https://www.getnet.net/br/get-ajuda/x", title="Ajuda", text="t", score=1
+    )
+    llm = FakeLLM(
+        {
+            "router": [
+                RouterDecision(
+                    intents=["product", "account"],
+                    confidence=0.9,
+                    plan=["knowledge", "support"],
+                    language="pt",
+                )
+            ],
+            "knowledge": ["Invented A [1].", "Invented B [1]."],
+            "verifier": [
+                Verdict(grounded=False, unsupported_claims=["A"]),
+                Verdict(grounded=False, unsupported_claims=["B"]),
+            ],
+            "support": [
+                LLMResponse(tool_calls=[ToolCall("1", "get_receivables", {})]),
+                "R$ 461,33 cai no dia 15.",
+            ],
+        }
+    )
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([passage])))
+    first = client.post(
+        "/chat",
+        headers=MERCHANT,
+        json={"message": "Como antecipar e quanto tenho a receber?", "user_id": "cliente1988"},
+    ).json()
+    tid, cid = first["handoff"]["ticket_id"], first["conversation_id"]
+    assert "support" not in first["route"]  # the handoff interrupted the plan
+    assert not [c for c in llm.calls if c["agent"] == "support"]
+
+    reply = client.post(
+        f"/operator/tickets/{tid}/reply",
+        headers=ANA,
+        json={"message": "A antecipação é feita no app.", "operator": "ana"},
+    ).json()
+    assert reply["pending_step"]["agent"] == "support"
+    assert reply["pending_step"]["tools_used"] == ["get_receivables"]
+    assert reply["pending_step"]["answer"] == "R$ 461,33 cai no dia 15."
+
+    llm.add("router", RouterDecision(intents=["out_of_scope"], confidence=0.9, plan=["knowledge"]))
+    nxt = client.post(
+        "/chat",
+        headers=MERCHANT,
+        json={"message": "Obrigado", "user_id": "cliente1988", "conversation_id": cid},
+    ).json()
+    assert nxt["operator_reply"]["text"] == "A antecipação é feita no app."
+    assert nxt["operator_reply"]["followup"] == "R$ 461,33 cai no dia 15."
+    actions = [r["action"] for r in repository.audit_entries(db_path, tid)]
+    assert actions == ["reply", "pending_step_executed"]
+
+
+def test_no_pending_step_when_the_plan_had_no_account_part(db_path):
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, _ = _ticket(client, llm)
+    reply = client.post(
+        f"/operator/tickets/{tid}/reply", headers=ANA, json={"message": "ok", "operator": "ana"}
+    ).json()
+    assert reply["pending_step"] is None

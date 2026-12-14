@@ -6,6 +6,7 @@ operator's reply (POST /operator/tickets/{id}/reply) is delivered into the
 conversation and reopens it.
 """
 
+import json
 import re
 import uuid
 from datetime import UTC, datetime
@@ -32,6 +33,22 @@ def reason_for(state: GraphState) -> str:
     return "requested_by_merchant"
 
 
+def pending_plan(state: GraphState) -> str | None:
+    """The account step the handoff interrupted (Support planned, not run yet). It runs after
+    the operator replies. Knowledge is not re-run: the operator's answer replaces it."""
+    decision = state.get("decision")
+    if not decision or "support" not in decision.plan or "support" in state.get("route", []):
+        return None
+    return json.dumps(
+        {
+            "steps": ["support"],
+            "message": state.get("message_masked", ""),
+            "language": decision.language,
+        },
+        ensure_ascii=False,
+    )
+
+
 def escalate(state: GraphState, deps) -> dict:
     reason = reason_for(state)
     now = datetime.now(UTC).isoformat(timespec="seconds")
@@ -44,6 +61,7 @@ def escalate(state: GraphState, deps) -> dict:
         reason=reason,
         summary=state.get("message_masked", "")[:500],
         now=now,
+        pending_plan=pending_plan(state),
     )
     repository.set_conversation_status(deps.db_path, state["conversation_id"], "awaiting_operator")
     if reason == "unverified_answer":

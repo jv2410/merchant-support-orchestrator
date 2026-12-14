@@ -113,13 +113,14 @@ def create_ticket(
     reason: str,
     summary: str,
     now: str,
+    pending_plan: str | None = None,
 ) -> str:
     """Idempotent per turn: a retried turn returns the ticket it already created."""
     with connect(db_path) as conn:
         conn.execute(
             "INSERT OR IGNORE INTO tickets (ticket_id, conversation_id, merchant_id, turn_key,"
-            " reason, summary, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (ticket_id, conversation_id, merchant_id, turn_key, reason, summary, now),
+            " reason, summary, created_at, pending_plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (ticket_id, conversation_id, merchant_id, turn_key, reason, summary, now, pending_plan),
         )
         row = conn.execute(
             "SELECT ticket_id FROM tickets WHERE turn_key = ?", (turn_key,)
@@ -150,7 +151,8 @@ def tickets(db_path: str, status: str = "awaiting_operator") -> list[dict]:
 def ticket(db_path: str, ticket_id: str) -> dict | None:
     with connect(db_path) as conn:
         row = conn.execute(
-            "SELECT ticket_id, conversation_id, status FROM tickets WHERE ticket_id = ?",
+            "SELECT ticket_id, conversation_id, merchant_id, status, pending_plan FROM tickets"
+            " WHERE ticket_id = ?",
             (ticket_id,),
         ).fetchone()
     return dict(row) if row else None
@@ -283,7 +285,8 @@ def take_undelivered_reply(db_path: str, conversation_id: str, now: str) -> dict
     """The operator's latest reply not yet shown to the merchant; marks it delivered (once)."""
     with connect(db_path) as conn:
         ticket = conn.execute(
-            "SELECT ticket_id, reply_message_id FROM tickets WHERE conversation_id = ?"
+            "SELECT ticket_id, reply_message_id, followup_message_id FROM tickets"
+            " WHERE conversation_id = ?"
             " AND status = 'answered'"
             " AND reply_delivered_at IS NULL ORDER BY created_at DESC LIMIT 1",
             (conversation_id,),
@@ -301,7 +304,13 @@ def take_undelivered_reply(db_path: str, conversation_id: str, now: str) -> dict
             "SELECT content, created_at FROM messages WHERE id = ?",
             (ticket["reply_message_id"],),
         ).fetchone()
-    return {"text": msg["content"], "at": msg["created_at"]} if msg else None
+        followup = conn.execute(
+            "SELECT content FROM messages WHERE id = ?", (ticket["followup_message_id"],)
+        ).fetchone()
+    if not msg:
+        return None
+    reply = {"text": msg["content"], "at": msg["created_at"]}
+    return {**reply, "followup": followup["content"]} if followup else reply
 
 
 def audit(
@@ -347,3 +356,17 @@ def expire_ticket(db_path: str, ticket_id: str, conversation_id: str) -> bool:
             (conversation_id,),
         )
         return True
+
+
+def add_followup(db_path: str, ticket_id: str, conversation_id: str, text: str, now: str) -> None:
+    """The answer of a plan step run after the operator's reply, delivered with that reply."""
+    with connect(db_path) as conn:
+        message_id = conn.execute(
+            "INSERT INTO messages (conversation_id, role, content, created_at)"
+            " VALUES (?, 'assistant', ?, ?)",
+            (conversation_id, text, now),
+        ).lastrowid
+        conn.execute(
+            "UPDATE tickets SET followup_message_id = ? WHERE ticket_id = ?",
+            (message_id, ticket_id),
+        )
