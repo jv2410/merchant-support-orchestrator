@@ -60,7 +60,7 @@ def resolve(state: GraphState, deps: Deps) -> dict:
                 }
             )
     return {
-        "drafts": [*state.get("drafts", []), resp.text.strip()],
+        "drafts": [*state.get("drafts", []), _own_data_note(state) + resp.text.strip()],
         "tool_results": tool_results,
         "tools_used": tools_used,
         "followup_query": followup_for(state, tool_results),
@@ -81,12 +81,27 @@ def _resolve_degraded(state: GraphState, deps: Deps) -> dict:
         for name, args in degraded.support_tools_for(state["message_masked"])
     ]
     return {
-        "drafts": [*state.get("drafts", []), degraded.account_answer(results)],
+        "drafts": [
+            *state.get("drafts", []),
+            _own_data_note(state) + degraded.account_answer(results, lang=_lang(state)),
+        ],
         "tool_results": [*state.get("tool_results", []), *results],
         "tools_used": [*state.get("tools_used", []), *[r["tool"] for r in results]],
         "followup_query": followup_for(state, results),
         "route": [*state.get("route", []), "support"],
     }
+
+
+def _lang(state: GraphState) -> str:
+    decision = state.get("decision")
+    return decision.language if decision else "en"
+
+
+def _own_data_note(state: GraphState) -> str:
+    """Said up front when the message asks for another merchant's data (never shown anyway)."""
+    if degraded.mentions_other_merchant(state["message_masked"], state["merchant_id"]):
+        return degraded.TEXT[_lang(state)]["own_data_only"] + "\n\n"
+    return ""
 
 
 def _assistant_message(resp) -> dict:

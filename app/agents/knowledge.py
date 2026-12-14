@@ -38,7 +38,10 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
     if deps.llm is None:
         return {
             "passages": passages,
-            "drafts": [*state.get("drafts", []), degraded.extractive_answer(passages)],
+            "drafts": [
+                *state.get("drafts", []),
+                degraded.extractive_answer(passages, lang=decision.language),
+            ],
             "sources": _merge(
                 state.get("sources", []),
                 [Source(title=p.title, url=p.url) for p in passages[:2]],
@@ -109,7 +112,13 @@ def _web(state: GraphState, deps: Deps) -> dict:
         "sources": _merge(state.get("sources", []), sources),
     }
     if deps.llm is None:
-        return {**base, "drafts": [*state.get("drafts", []), degraded.web_answer(name, result)]}
+        return {
+            **base,
+            "drafts": [
+                *state.get("drafts", []),
+                degraded.web_answer(name, result, lang=state["decision"].language),
+            ],
+        }
 
     _, prompt = load_prompt("knowledge")
     resp = deps.llm.complete(

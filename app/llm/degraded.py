@@ -96,71 +96,143 @@ def support_tools_for(message: str) -> list[tuple[str, dict]]:
     return [("get_receivables", {})]
 
 
-def account_answer(results: list[dict]) -> str:
+TEXT = {  # fixed wording of the degraded answers, in the language of the message
+    "en": {
+        "unreadable": "I could not read your account data right now.",
+        "no_sales": "No sales on {date}, so nothing is scheduled.",
+        "expected": "expected on",
+        "total": "Total net: {total}.",
+        "no_decline": "No declined sale found. Please tell me the code shown on the machine.",
+        "code": "code",
+        "last_seen": "last seen",
+        "last_error": "last error",
+        "account": "Your account data:",
+        "pages": "Degraded mode, no language model available. "
+        "Excerpts from Getnet's official pages:",
+        "unavailable": "That information is unavailable right now.",
+        "on": "on",
+        "rain": "chance of rain",
+        "as_of": "as of",
+        "source": "Source",
+        "own_data_only": "I can only show your own account data.",
+    },
+    "pt": {
+        "unreadable": "Não consegui ler os dados da sua conta agora.",
+        "no_sales": "Nenhuma venda em {date}, então não há depósito agendado.",
+        "expected": "previsto para",
+        "total": "Total líquido: {total}.",
+        "no_decline": "Nenhuma venda recusada encontrada. "
+        "Me diga o código que aparece na maquininha.",
+        "code": "código",
+        "last_seen": "visto por último em",
+        "last_error": "último erro",
+        "account": "Dados da sua conta:",
+        "pages": "Modo degradado, sem modelo de linguagem. Trechos das páginas oficiais da Getnet:",
+        "unavailable": "Essa informação não está disponível agora.",
+        "on": "em",
+        "rain": "de chance de chuva",
+        "as_of": "em",
+        "source": "Fonte",
+        "own_data_only": "Só posso mostrar os dados da sua própria conta.",
+    },
+}
+WORDS_PT = {
+    "debit": "débito",
+    "credit": "crédito",
+    "pix": "Pix",
+    "voucher": "voucher",
+    "scheduled": "agendado",
+    "paid": "pago",
+    "declined": "recusada",
+    "approved": "aprovada",
+}
+
+
+def _w(word: str, lang: str) -> str:
+    return WORDS_PT.get(word, word) if lang == "pt" else word
+
+
+OTHER_MERCHANT = re.compile(
+    r"\bclient[e]?\s?(\d{3,})\b|\b(?:other|another) merchant\b|\boutr[oa] lojista\b", re.I
+)
+
+
+def mentions_other_merchant(message: str, merchant_id: str) -> bool:
+    """The message names a merchant id that is not the caller's, or asks for another merchant."""
+    for match in OTHER_MERCHANT.finditer(message):
+        if match.group(1) is None or match.group(1) not in merchant_id:
+            return True
+    return False
+
+
+def account_answer(results: list[dict], lang: str = "en") -> str:
+    t = TEXT[lang]
     lines = []
     for item in results:
         tool, data = item["tool"], item["result"]
         if "error" in data:
-            lines.append("I could not read your account data right now.")
+            lines.append(t["unreadable"])
         elif tool == "get_receivables":
             rows = data["receivables"]
             if not rows:
-                lines.append(f"No sales on {data['sale_date']}, so nothing is scheduled.")
+                lines.append(t["no_sales"].format(date=data["sale_date"]))
             for r in rows:
                 lines.append(
-                    f"- {r['method']}: {r['net_brl']} expected on {r['expected_date']}"
-                    f" ({r['status']})"
+                    f"- {_w(r['method'], lang)}: {r['net_brl']} "
+                    f"{t['expected']} {r['expected_date']}"
+                    f" ({_w(r['status'], lang)})"
                 )
             if rows:
-                lines.append(f"Total net: {data['total_net_brl']}.")
+                lines.append(t["total"].format(total=data["total_net_brl"]))
         elif tool == "get_transactions":
             rows = data["transactions"]
             if not rows:
+                lines.append(t["no_decline"])
+            for tr in rows:
                 lines.append(
-                    "No declined sale found. Please tell me the code shown on the machine."
-                )
-            for t in rows:
-                lines.append(
-                    f"- {t['created_at']}: {t['amount_brl']} {t['status']}"
+                    f"- {tr['created_at']}: {tr['amount_brl']} {_w(tr['status'], lang)}"
                     + (
-                        f", code {t['decline_code']} ({t['decline_reason']})"
-                        if t.get("decline_code")
+                        f", {t['code']} {tr['decline_code']} ({tr['decline_reason']})"
+                        if tr.get("decline_code")
                         else ""
                     )
                 )
         elif tool == "get_terminal_status":
-            for t in data["terminals"]:
+            for m in data["terminals"]:
                 lines.append(
-                    f"- {t['model']} ({t['terminal_id']}): {t['status']} via "
-                    f"{t['connection']}, last seen {t['last_seen']}"
-                    + (f", last error {t['last_error']}" if t.get("last_error") else "")
+                    f"- {m['model']} ({m['terminal_id']}): {m['status']} via "
+                    f"{m['connection']}, {t['last_seen']} {m['last_seen']}"
+                    + (f", {t['last_error']} {m['last_error']}" if m.get("last_error") else "")
                 )
-    return "Your account data:\n" + "\n".join(lines)
+    return t["account"] + "\n" + "\n".join(lines)
 
 
-def extractive_answer(passages: list[Passage], limit: int = 2, chars: int = 350) -> str:
+def extractive_answer(
+    passages: list[Passage], limit: int = 2, chars: int = 350, lang: str = "en"
+) -> str:
     parts = []
     for p in passages[:limit]:
         text = " ".join(p.text.split())[:chars].rsplit(" ", 1)[0]
         parts.append(f"[{p.n}] {p.title}: {text}…")
-    return "From Getnet's official pages (summary unavailable right now):\n" + "\n".join(parts)
+    return TEXT[lang]["pages"] + "\n" + "\n".join(parts)
 
 
-def web_answer(tool: str, result: dict) -> str:
+def web_answer(tool: str, result: dict, lang: str = "en") -> str:
+    t = TEXT[lang]
     if "error" in result:
-        return "That information is unavailable right now."
+        return t["unavailable"]
     if tool == "get_weather":
         return (
-            f"{result['city']} on {result['date']}: {result['summary']}, "
+            f"{result['city']} {t['on']} {result['date']}: {result['summary']}, "
             f"{result['temp_min_c']}–{result['temp_max_c']} °C, "
-            f"{result['precipitation_probability_pct']}% chance of rain."
-            f"\n\nSource: {result['source']}."
+            f"{result['precipitation_probability_pct']}% {t['rain']}."
+            f"\n\n{t['source']}: {result['source']}."
         )
     if tool == "get_exchange_rate":
         base, quote = result["pair"].split("/")
         return (
-            f"1 {base} = {result['rate']:.2f} {quote} ({base}→{quote}) as of {result['as_of']}."
-            f"\n\nSource: {result['source']}."
+            f"1 {base} = {result['rate']:.2f} {quote} ({base}→{quote}) {t['as_of']} "
+            f"{result['as_of']}.\n\n{t['source']}: {result['source']}."
         )
     hits = result.get("results", [])
     return "\n".join(f"- {h['title']}: {h['url']}" for h in hits) or "No results found."

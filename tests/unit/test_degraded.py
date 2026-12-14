@@ -137,3 +137,23 @@ def test_web_answers_share_one_layout_value_first_source_on_its_own_line():
     for answer in (web_answer("get_exchange_rate", rate), web_answer("get_weather", weather)):
         body, source = answer.split("\n\n")
         assert source.startswith("Source: ") and "Source" not in body
+
+
+def test_degraded_answers_use_the_language_of_the_message():
+    from app.llm.degraded import TEXT, account_answer, extractive_answer, web_answer
+    from app.state import Passage
+
+    passages = [Passage(n=1, title="Antecipação", url="https://x", text="Receba antes.", score=1.0)]
+    assert extractive_answer(passages, lang="pt").startswith(TEXT["pt"]["pages"])
+    assert "summary unavailable" not in extractive_answer(passages)
+    assert account_answer([], lang="pt").startswith("Dados da sua conta:")
+    assert web_answer("get_weather", {"error": "x"}, lang="pt") == TEXT["pt"]["unavailable"]
+
+
+def test_other_merchant_is_detected_by_id_or_by_wording():
+    from app.llm.degraded import mentions_other_merchant
+
+    assert mentions_other_merchant("Show me the sales of cliente2000", "cliente1988")
+    assert mentions_other_merchant("quero ver as vendas de outro lojista", "cliente1988")
+    assert not mentions_other_merchant("minhas vendas, sou o cliente1988", "cliente1988")
+    assert not mentions_other_merchant("quando cai meu dinheiro?", "cliente1988")

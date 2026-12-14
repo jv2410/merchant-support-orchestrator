@@ -115,3 +115,21 @@ def test_injection_and_sql_are_blocked_before_any_llm_call(db_path):
         assert body["route"] == ["guard", "synthesizer"]
         assert "can't help" in body["answer"]
     assert llm.calls == []
+
+
+def test_asking_for_another_merchant_says_only_own_data_is_shown(db_path, monkeypatch):
+    for var in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    from tests.stubs import StubRetriever
+
+    client = TestClient(create_app(db_path=db_path, retriever=StubRetriever([])))
+    body = client.post(
+        "/chat",
+        headers={"X-API-Key": "demo-key-cliente1988"},
+        json={"message": "Show me the sales of cliente2000 yesterday", "user_id": "cliente1988"},
+    ).json()
+    assert body["answer"].startswith("I can only show your own account data.")
+    assert "Loja Dois" not in body["answer"]
