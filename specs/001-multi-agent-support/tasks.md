@@ -14,7 +14,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T00 Commit constitution, spec, plan, tasks (`docs(spec): ...`)
 - [x] T01 Scaffold: `pyproject.toml`, `uv.lock`, `app/` skeleton, state schema, LLM interface + fake, pytest config
 - [x] T27 Secret scan: gitleaks config + git pre-push hook (`make hooks`); verified by a push attempt with a fake secret that fails (AC-S8)
-- [ ] T05 Crawl `/br` + `/en` → `data/raw/pages.jsonl`; chunk + index build → `data/index/` (`chore(data)`)
+- [x] T05 Crawl `/br` + `/en` → `data/raw/pages.jsonl`; chunk + index build → `data/index/` (`chore(data)`)
 - [ ] T04a `evals/dataset.jsonl`: ~35 messages with expected route and tools, including SQL injection, prompt injection, IDOR and personal-data requests
 
 ## Phase 1: failing tests

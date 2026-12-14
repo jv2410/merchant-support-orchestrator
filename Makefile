@@ -1,4 +1,4 @@
-.PHONY: install test lint hooks scan
+.PHONY: install test lint hooks scan crawl index
 
 install:
 	uv sync
@@ -14,3 +14,9 @@ hooks:
 
 scan:
 	gitleaks git --no-banner --redact .
+
+crawl:
+	uv run python -m app.rag.crawl
+
+index:
+	uv run python -m app.rag.index
