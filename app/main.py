@@ -247,6 +247,16 @@ def create_app(
         authenticate(db_path, x_api_key, role="operator")
         return {"tickets": repository.tickets(db_path)}
 
+    @app.get("/operator/tickets/{ticket_id}")
+    def ticket_detail(ticket_id: str, x_api_key: str | None = Header(default=None)):
+        """Everything an operator needs to answer: reason, status and the conversation
+        so far (messages are stored masked)."""
+        authenticate(db_path, x_api_key, role="operator")
+        found = repository.ticket_detail(db_path, ticket_id)
+        if not found:
+            raise HTTPException(status_code=404, detail="ticket_not_found")
+        return {**found, "messages": repository.messages(db_path, found["conversation_id"])}
+
     @app.post("/operator/tickets/{ticket_id}/reply")
     def reply(ticket_id: str, body: OperatorReply, x_api_key: str | None = Header(default=None)):
         authenticate(db_path, x_api_key, role="operator")

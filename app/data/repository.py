@@ -223,3 +223,13 @@ def advance_exists(db_path: str, merchant_id: str, sale_date: str) -> bool:
             (merchant_id, sale_date),
         ).fetchone()
     return row is not None
+
+
+def ticket_detail(db_path: str, ticket_id: str) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT ticket_id, conversation_id, reason, summary, status, created_at"
+            " FROM tickets WHERE ticket_id = ?",
+            (ticket_id,),
+        ).fetchone()
+    return dict(row) if row else None

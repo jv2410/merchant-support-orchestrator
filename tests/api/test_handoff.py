@@ -80,3 +80,24 @@ def test_handoff_pauses_and_operator_reply_resumes_the_conversation(db_path):
         {"role": "assistant", "content": "Operator: Abrimos a contestação, protocolo 123."}
     ]
     assert client.get("/operator/tickets", headers=OPERATOR).json()["tickets"] == []
+
+
+def test_operator_sees_ticket_detail_with_masked_history(db_path):
+    llm = FakeLLM(
+        {"router": [RouterDecision(intents=["human"], confidence=0.9, plan=["escalation"])]}
+    )
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    first = client.post(
+        "/chat",
+        headers=MERCHANT,
+        json={"message": "Falar com atendente, meu CPF é 529.982.247-25", "user_id": "cliente1988"},
+    ).json()
+    tid = first["handoff"]["ticket_id"]
+
+    assert client.get(f"/operator/tickets/{tid}", headers=MERCHANT).status_code == 401
+    assert client.get("/operator/tickets/TCK-NOPE", headers=OPERATOR).status_code == 404
+    detail = client.get(f"/operator/tickets/{tid}", headers=OPERATOR).json()
+    assert detail["ticket_id"] == tid and detail["reason"] == "requested_by_merchant"
+    assert detail["status"] == "awaiting_operator"
+    contents = " ".join(m["content"] for m in detail["messages"])
+    assert "[CPF]" in contents and "529.982.247-25" not in contents
