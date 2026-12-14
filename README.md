@@ -85,12 +85,12 @@ Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 | Challenge requirement | Where it is | Proof |
 |---|---|---|
 | ≥ 3 distinct agents + clear communication | Router, Knowledge, Support, Escalation as LangGraph nodes over a typed state ([`app/graph.py`](app/graph.py), [`app/state.py`](app/state.py)) | [`tests/integration/test_graph.py`](tests/integration/test_graph.py) |
-| Router decides agent or sequence, manages data flow | Structured output (`RouterDecision`), plan of ≤ 2 specialists, Support → Knowledge follow-up ([`app/agents/router.py`](app/agents/router.py)) | `test_router_normalizes_the_plan`, `test_two_intents_run_support_then_knowledge…` |
+| Router decides agent or sequence, manages data flow | Structured output (`RouterDecision`) with a plan of ≤ 2 specialists **in the router's order**, enforced in code ([`app/agents/router.py`](app/agents/router.py), [`app/graph.py`](app/graph.py)); Support → Knowledge and Knowledge → Support hops | `test_router_normalizes_the_plan`, `test_router_plan_knowledge_then_support_runs_both_in_that_order`, `test_router_plan_support_then_knowledge_runs_knowledge_without_a_data_followup`, `test_two_intents_run_support_then_knowledge…` |
 | Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 0.919 (run 3) |
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 112 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 115 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -109,11 +109,13 @@ flowchart TD
     R -->|account| SU[support<br/>tool loop ≤ 4 calls]
     R -->|human · fraud · low confidence| E[escalation<br/>ticket · pause]
     R -->|out of scope / injection| S
-    SU -->|follow-up from data:<br/>error code · offline machine · deposits| K
+    SU -->|follow-up from data, or Knowledge planned second| K
     SU --> S
     K -->|RAG answer| V[verifier<br/>grounded?]
     K -->|web answer / not found| S
+    K -.->|account data still needed, Support not run| SU
     V -->|grounded| S
+    V -.->|grounded, Support planned and not run| SU
     V -->|rejected once| K
     V -->|rejected twice| E
     E --> S
@@ -121,7 +123,7 @@ flowchart TD
 
 - **Agents** (LLM-driven): Router, Knowledge, Support, Escalation. **Nodes** without an agent role: guard (deterministic), verifier (an independent LLM check), synthesizer (merges two specialist answers; calls the LLM only when two ran).
 - **Communication**: a typed shared state passed along explicit conditional edges in a LangGraph `StateGraph`. No agent calls another directly; the graph decides, so every path is testable and visible in `route`.
-- **Collaboration**: at most two specialist runs per request. Support never calls Knowledge; when its tool results need an official explanation (an error code, an offline machine, a deposit rule) it sets `followup_query` and the graph runs Knowledge once with it. That is how "my machine shows a decline error" becomes *your sale of R$ 89,90 at 15:12 was declined with ADQ 1-50* plus *what ADQ 1-50 means and how to fix it*, with the official page cited.
+- **Collaboration**: at most two specialists per request, each at most once, in the order the router planned (`normalize` only drops duplicates and adds Support for account intents or Knowledge for product/web intents). Agents never call each other; the graph decides from state. **Support → Knowledge**: when Support's tool results need an official explanation (an error code, an offline machine, a deposit rule) code sets `followup_query`, or Knowledge runs because the router planned it second. **Knowledge → Support** (one hop, decided in code): after a product answer, Support runs if the question also needs the merchant's data and Support has not run. That is how "my machine shows a decline error" becomes *your sale of R$ 89,90 at 15:12 was declined with ADQ 1-50* plus *what ADQ 1-50 means and how to fix it*, with the official page cited.
 
 ## Life of a request
 
@@ -200,7 +202,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 112 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 115 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -403,6 +405,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 40 | 23:25 | 154 | build | `c6c7f64` feat(memory): conversation history reaches Knowledge and the Synthesizer |
 | 41 | 23:26 | 155 | build | `0d32d1f` feat(guard): normalized matching, wider injection patterns, CNPJ/e-mail/phone masking |
 | 42 | 23:27 | 155 | fix | `84eb75c` fix(support,escalation): enforce the 4-call cap per batch; keep Support's answer on handoff |
+| 43 | 23:28 | 156 | build | `42d9539` feat(prompts): examples for Support and Synthesizer; Knowledge refusal detected by code |
 
 This README commit and later ones follow the table; run the script for the full list.
 

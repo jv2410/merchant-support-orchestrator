@@ -35,10 +35,3 @@ def verify(state: GraphState, deps: Deps) -> dict:
         "sources": [],
         "escalate_reason": "unverified_answer",
     }
-
-
-def after_verifier(state: GraphState) -> str:
-    verdict = state.get("verdict")
-    if verdict is None or verdict.grounded:
-        return "synthesizer"
-    return "escalation" if state.get("escalate_reason") else "knowledge"

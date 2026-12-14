@@ -179,3 +179,65 @@ def test_verifier_rejecting_twice_says_not_confirmed_and_hands_off(db):
     assert "escalation" in state["route"]
     assert "Invented" not in state["answer"]
     assert state["sources"] == []
+
+
+def test_router_plan_knowledge_then_support_runs_both_in_that_order(db):
+    llm = FakeLLM(
+        {
+            "router": [
+                decision(
+                    intents=["product", "account"],
+                    plan=["knowledge", "support"],
+                    search_query_pt="antecipação de vendas",
+                )
+            ],
+            "knowledge": ["You can advance credit sales in the app [1]."],
+            "verifier": [Verdict(grounded=True)],
+            "support": [
+                LLMResponse(tool_calls=[ToolCall("1", "get_receivables", {})]),
+                "R$ 461,33 is scheduled for Friday.",
+            ],
+            "synthesizer": [
+                "R$ 461,33 is scheduled for Friday; you can advance it in the app [1]."
+            ],
+        }
+    )
+    state, _ = run(db, llm, "How does advance work and how much can I advance?")
+    assert state["route"] == ["guard", "router", "knowledge", "verifier", "support", "synthesizer"]
+    merge = [c for c in llm.calls if c["agent"] == "synthesizer"][0]["messages"][-1]["content"]
+    assert merge.index("Account answer:\nR$ 461,33") < merge.index("Product answer:\nYou can")
+
+
+def test_router_plan_support_then_knowledge_runs_knowledge_without_a_data_followup(db, monkeypatch):
+    """cliente3000 has no sales: Support's data yields no follow-up, but the router planned
+    Knowledge second, so it still runs (once)."""
+    llm = FakeLLM(
+        {
+            "router": [
+                decision(
+                    intents=["account", "general_web"],
+                    plan=["support", "knowledge"],
+                    entities=Entities(currency="EUR"),
+                )
+            ],
+            "support": [
+                LLMResponse(tool_calls=[ToolCall("1", "get_receivables", {})]),
+                "You had no sales yesterday.",
+            ],
+            "knowledge": ["1 EUR = R$ 6,19 (AwesomeAPI)."],
+            "synthesizer": ["No sales yesterday. 1 EUR = R$ 6,19 (AwesomeAPI)."],
+        }
+    )
+    from app.agents import knowledge as knowledge_agent
+
+    knowledge_agent.web_tools.get_exchange_rate = lambda c: {
+        "pair": "EUR/BRL",
+        "rate": 6.19,
+        "as_of": "x",
+        "source": "AwesomeAPI",
+    }
+    state, _ = run(
+        db, llm, "Did I sell yesterday, and what is the euro rate?", merchant="cliente3000"
+    )
+    assert state["followup_query"] is None
+    assert state["route"] == ["guard", "router", "support", "knowledge", "synthesizer"]

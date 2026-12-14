@@ -34,18 +34,53 @@ def after_router(state: GraphState) -> str:
     return decision.plan[0]
 
 
+def _ran(state: GraphState, node: str) -> bool:
+    return node in state.get("route", [])
+
+
+def _pending(state: GraphState, node: str) -> bool:
+    """A specialist in the router's plan that has not run yet (each runs at most once)."""
+    return node in state["decision"].plan and not _ran(state, node)
+
+
 def after_support(state: GraphState) -> str:
-    return "knowledge" if state.get("followup_query") else "synthesizer"
+    """Support → Knowledge: when the data asks for an official explanation (follow-up decided
+    in code) or the router planned Knowledge second."""
+    if not _ran(state, "knowledge") and (
+        state.get("followup_query") or _pending(state, "knowledge")
+    ):
+        return "knowledge"
+    return "synthesizer"
+
+
+def after_answer(state: GraphState) -> str:
+    """Knowledge → Support (one hop, decided in code): the question also needs the merchant's
+    own data and Support has not run yet."""
+    decision = state["decision"]
+    needs_account = "account" in decision.intents or "support" in decision.plan
+    if needs_account and not _ran(state, "support") and not state.get("escalate_reason"):
+        return "support"
+    return "synthesizer"
 
 
 def after_knowledge(state: GraphState) -> str:
     """RAG answers go through the verifier; web, 'not found' and degraded extracts do not."""
     drafts = state.get("drafts", [])
-    if state.get("mode") == "degraded":
-        return "synthesizer"
-    if state.get("passages") and drafts and drafts[-1] != TEMPLATES["not_found"]:
+    if (
+        state.get("mode") != "degraded"
+        and state.get("passages")
+        and drafts
+        and (drafts[-1] != TEMPLATES["not_found"])
+    ):
         return "verifier"
-    return "synthesizer"
+    return after_answer(state)
+
+
+def after_verifier(state: GraphState) -> str:
+    verdict = state.get("verdict")
+    if verdict is None or verdict.grounded:
+        return after_answer(state)
+    return "escalation" if state.get("escalate_reason") else "knowledge"
 
 
 def build_graph(deps: Deps, checkpointer=None):
@@ -66,9 +101,9 @@ def build_graph(deps: Deps, checkpointer=None):
         ["knowledge", "support", "escalation", "synthesizer"],
     )
     g.add_conditional_edges("support", after_support, ["knowledge", "synthesizer"])
-    g.add_conditional_edges("knowledge", after_knowledge, ["verifier", "synthesizer"])
+    g.add_conditional_edges("knowledge", after_knowledge, ["verifier", "support", "synthesizer"])
     g.add_conditional_edges(
-        "verifier", verifier.after_verifier, ["synthesizer", "knowledge", "escalation"]
+        "verifier", after_verifier, ["synthesizer", "knowledge", "support", "escalation"]
     )
     g.add_edge("escalation", "synthesizer")
     g.add_edge("synthesizer", END)

@@ -57,8 +57,12 @@ def test_router_prompt_examples_match_the_output_contract():
 @pytest.mark.parametrize(
     ("raw", "plan"),
     [
-        (decision(intents=["account", "product"], plan=["support", "knowledge"]), ["support"]),
-        (decision(intents=["account"], plan=["knowledge"]), ["support"]),
+        (
+            decision(intents=["account", "product"], plan=["support", "knowledge"]),
+            ["support", "knowledge"],
+        ),
+        (decision(intents=["account"], plan=["knowledge"]), ["knowledge", "support"]),
+        (decision(intents=["account"], plan=["support", "support", "escalation"][:2]), ["support"]),
         (decision(intents=["human", "account"], plan=["support"]), ["escalation"]),
         (decision(intents=["product"], plan=["knowledge"]), ["knowledge"]),
     ],

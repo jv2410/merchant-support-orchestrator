@@ -7,18 +7,19 @@ from app.state import GraphState, RouterDecision
 
 
 def normalize(decision: RouterDecision) -> RouterDecision:
-    """Enforces the collaboration rule: Support first for account questions, and Knowledge
-    never planned after Support (it runs through Support's follow-up instead)."""
-    plan = list(dict.fromkeys(decision.plan))
+    """Keeps the router's plan (order included) within the collaboration rules: at most two
+    specialists, each once; escalation alone; Support present for account questions and
+    Knowledge present for product or web questions."""
     if decision.is_injection:
         return decision.model_copy(update={"intents": ["out_of_scope"], "plan": ["knowledge"]})
     if "human" in decision.intents:
-        plan = ["escalation"]
-    elif "account" in decision.intents:
-        plan = ["support"]
-    elif "support" in plan:
-        plan = ["support"]
-    return decision.model_copy(update={"plan": plan or ["knowledge"]})
+        return decision.model_copy(update={"plan": ["escalation"]})
+    plan = [p for p in dict.fromkeys(decision.plan) if p in ("knowledge", "support")]
+    if "account" in decision.intents and "support" not in plan:
+        plan.append("support")
+    if {"product", "general_web"} & set(decision.intents) and "knowledge" not in plan:
+        plan.append("knowledge")
+    return decision.model_copy(update={"plan": plan[:2] or ["knowledge"]})
 
 
 def route(state: GraphState, deps: Deps) -> dict:

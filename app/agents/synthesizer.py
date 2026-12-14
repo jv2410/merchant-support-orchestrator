@@ -22,7 +22,10 @@ def synthesize(state: GraphState, deps: Deps) -> dict:
         return {"answer": "\n\n".join(drafts), "route": route}
 
     _, prompt = load_prompt("synthesizer")
-    account, product = drafts[0], drafts[1]
+    # Drafts are in the order the specialists ran; Knowledge can run before Support.
+    route_ = state.get("route", [])
+    knowledge_first = "knowledge" in route_ and route_.index("knowledge") < route_.index("support")
+    product, account = (drafts[0], drafts[1]) if knowledge_first else (drafts[1], drafts[0])
     resp = deps.llm.complete(
         [
             {"role": "system", "content": prompt},
