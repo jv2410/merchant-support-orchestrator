@@ -1,6 +1,17 @@
 """Synthesizer: one reply from up to two specialist drafts (LLM only when there are two)."""
 
-from app.agents.common import TEMPLATES, Deps, history_messages, language_rule, template, track
+import json
+import re
+
+from app.agents.common import (
+    TEMPLATES,
+    Deps,
+    history_messages,
+    language_rule,
+    message_language,
+    template,
+    track,
+)
 from app.prompts import load_prompt
 from app.state import GraphState
 
@@ -43,12 +54,51 @@ def synthesize(state: GraphState, deps: Deps) -> dict:
     return {**aligned(resp.text.strip(), state), "usage": track(state, resp), "route": route}
 
 
+CODE = re.compile(r"\b(?:ADQ|IDL)\s?-?\s?\d{1,2}-\d{1,3}\b|\bS-\d{3,4}\b", re.I)
+NO_PAGE = {
+    "en": "I couldn't find the official page for code {code}; I can show the general steps "
+    "or call a human agent.",
+    "pt": "Não encontrei a página oficial do código {code}; posso mostrar os passos gerais ou "
+    "chamar um atendente.",
+}
+
+
+def _key(code: str) -> str:
+    return re.sub(r"[\s-]", "", code.upper())
+
+
+def unsupported_codes(answer: str, state: GraphState) -> str:
+    """An error code explained in the answer must come from its official page (a retrieved
+    passage) or from the merchant's own data (a tool result). Otherwise the sentences about
+    it are replaced by a fixed notice: the meaning of an error code is never guessed."""
+    seen = " ".join(f"{p.title} {p.url}" for p in state.get("passages", []))
+    seen += " ".join(json.dumps(r, ensure_ascii=False) for r in state.get("tool_results", []))
+    known = {_key(c) for c in CODE.findall(seen)} | {
+        _key(m) for m in re.findall(r"adq-\d-\d+|idl-\d-\d+|s-\d{3,4}", seen, re.I)
+    }
+    missing = list(dict.fromkeys(c for c in CODE.findall(answer) if _key(c) not in known))
+    if not missing:
+        return answer
+    sentences = re.split(r"(?<=[.!?])\s+", answer)
+    notice = NO_PAGE[message_language(state)].format(code=missing[0])
+    out, placed = [], False
+    for sentence in sentences:
+        if any(_key(c) in {_key(x) for x in CODE.findall(sentence)} for c in missing):
+            if not placed:
+                out.append(notice)
+                placed = True
+            continue
+        out.append(sentence)
+    return " ".join(out)
+
+
 def aligned(answer: str, state: GraphState) -> dict:
     """[n] in the final answer is the n-th item of `sources`: citations renumbered in order of
     appearance and sources reordered to match (uncited sources, e.g. a weather service, last)."""
     from app.agents.knowledge import renumber
     from app.state import Passage, Source
 
+    answer = unsupported_codes(answer, state)
     sources = state.get("sources", [])
     if not sources:
         return {"answer": answer, "sources": []}

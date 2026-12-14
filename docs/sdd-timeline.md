@@ -156,6 +156,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 148 | 16:39 | 1188 | docs | `8378a9d` docs(readme): blind human check on 20 answers and agreement with both judges |
 | 149 | 17:22 | 1231 | build | `0a72989` feat(memory): follow-ups rewritten as standalone questions; older exchanges summarized |
 | 150 | 17:23 | 1231 | tests | `25caf2a` test(evals): multi-turn set of 10 conversations (2 to 4 turns), committed before any run |
+| 151 | 17:27 | 1236 | tests | `8deae6a` test(evals): multi-turn set 9/10 (multiturn1, one run), Claude judge 4.6 / 4.5; memory row in the README |
+| 152 | 17:28 | 1236 | fix | `acb3514` fix(evals): lint in judge.py and no second replay command in the README (gate) |
 
 This commit and later ones follow the table; run the script for the full list.
 

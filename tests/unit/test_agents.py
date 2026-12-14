@@ -430,3 +430,48 @@ def test_support_that_still_reads_no_data_says_so_and_offers_a_human(db):
     out = support.resolve(_account_state(), deps(llm, db_path=db))
     assert out["tools_used"] == [] and len(llm.calls) == 2
     assert out["drafts"][-1] == TEXT["en"]["no_account_data"]  # never an account answer sans data
+
+
+def _passage(title, url):
+    return Passage(n=1, url=url, title=title, text="t", score=1)
+
+
+def test_an_error_code_without_its_page_or_data_is_not_explained():
+    from app.agents.synthesizer import unsupported_codes
+
+    state = {  # F04 shape: the merchant asks about a code; no page for it was retrieved
+        "decision": decision(intents=["account"], plan=["support"]),
+        "passages": [_passage("Wi-Fi", "https://www.getnet.net/br/get-ajuda/configuracoes/wifi")],
+        "tool_results": [{"tool": "get_terminal_status", "result": {"terminals": []}}],
+    }
+    answer = (
+        "Your card machine is online. Error code ADQ 4-91 indicates a communication timeout. "
+        "Please restart your machine."
+    )
+    out = unsupported_codes(answer, state)
+    assert "timeout" not in out and "Your card machine is online." in out
+    assert "I couldn't find the official page for code ADQ 4-91" in out
+
+
+def test_codes_backed_by_a_page_or_by_the_merchant_data_are_kept():
+    from app.agents.synthesizer import unsupported_codes
+
+    page = _passage(
+        "Erro ADQ 1-50: Erro de leitura",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50",
+    )
+    data = {"tool": "get_terminal_status", "result": {"terminals": [{"last_error": "ADQ 1-84"}]}}
+    state = {"decision": decision(), "passages": [page], "tool_results": [data]}
+    answer = "ADQ 1-50 is a card read error [1]. Your machine reported ADQ 1-84 yesterday."
+    assert unsupported_codes(answer, state) == answer
+
+
+def test_the_notice_follows_the_message_language():
+    from app.agents.synthesizer import unsupported_codes
+
+    state = {"decision": decision(language="pt"), "passages": [], "tool_results": []}
+    out = unsupported_codes("O erro ADQ 9-99 é falta de papel.", state)
+    assert out == (
+        "Não encontrei a página oficial do código ADQ 9-99; posso mostrar os passos gerais ou "
+        "chamar um atendente."
+    )
