@@ -7,3 +7,9 @@ id = "google-api-key-aq"
 description = "Google API key (AQ. format)"
 regex = '''AQ\.[A-Za-z0-9_\-]{40,}'''
 keywords = ["AQ."]
+
+# Public demo keys for the seeded fictitious merchants, printed in the README on purpose.
+# They only work against the local demo database. Any other key format is still flagged.
+[allowlist]
+description = "documented demo API keys"
+regexes = ['''demo-key-(cliente\d{4}|operator)''']
