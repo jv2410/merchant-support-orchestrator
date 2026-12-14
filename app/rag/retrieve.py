@@ -98,4 +98,8 @@ class Retriever:
 
         q = embed(list(dict.fromkeys(queries)), self.model)
         cosine = (self.vectors @ q.T).max(axis=1)
-        return [int(i) for i in np.argsort(-cosine)[:CANDIDATES]], cosine
+        # Rounded, with the chunk index as tie-break: float noise between CPUs (arm64 vs x86)
+        # must not reorder near-equal neighbours, or a recorded run stops replaying.
+        cosine = np.round(cosine, 4)
+        order = np.lexsort((np.arange(len(cosine)), -cosine))
+        return [int(i) for i in order[:CANDIDATES]], cosine
