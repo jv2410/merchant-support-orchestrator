@@ -206,3 +206,22 @@ def test_synthesizer_merges_two_drafts_and_templates_out_of_scope():
         deps(llm),
     )
     assert out["answer"] == TEMPLATES["out_of_scope"]
+
+
+def test_followup_prefers_the_error_code_from_data_over_the_product_query():
+    state = {
+        "decision": decision(
+            intents=["account", "product"],
+            plan=["support"],
+            search_query_pt="código de erro venda recusada",
+        )
+    }
+    results = [
+        {"tool": "get_transactions", "result": {"transactions": [{"decline_code": "ADQ 1-50"}]}}
+    ]
+    assert support.followup_for(state, results) == "Erro ADQ 1-50 transação recusada"
+    receivables = [{"tool": "get_receivables", "result": {"receivables": [{"net": 1}]}}]
+    state["decision"] = decision(
+        intents=["account", "product"], plan=["support"], search_query_pt="antecipação de vendas"
+    )
+    assert support.followup_for(state, receivables) == "antecipação de vendas"

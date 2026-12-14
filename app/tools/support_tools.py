@@ -39,7 +39,8 @@ SUPPORT_TOOLS = [
         "function": {
             "name": "get_transactions",
             "description": "The merchant's card and Pix transactions of a given day, with status "
-            "and, for declined ones, the Getnet error code (e.g. 'ADQ 1-50') and reason.",
+            "and, for declined ones, the Getnet error code (e.g. 'ADQ 1-50') and reason. "
+            "Use for declined sales and transaction errors.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -61,7 +62,8 @@ SUPPORT_TOOLS = [
         "function": {
             "name": "get_terminal_status",
             "description": "The merchant's card machines: model, connection type (wifi/4G), "
-            "online/offline status, last time seen and last error code.",
+            "online/offline status, last time seen and last error code. Use for machines "
+            "that are offline or cannot connect, not for declined transactions.",
             "parameters": {"type": "object", "properties": {}},
         },
     },

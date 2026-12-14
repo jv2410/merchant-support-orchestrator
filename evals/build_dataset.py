@@ -70,8 +70,11 @@ CASES = [
          must_contain_any=["48"]),
     case("S10", "challenge", "Can I sell through WhatsApp using the Payment Link?",
          intents=["product"], plan=["knowledge"],
+         # The discontinuation notice is official and answers it: WhatsApp sales moved to the
+         # Payment Link. Added after run 1 cited it (documented in research.md).
          urls_any=[f"{BR}/nossas-solucoes/pagamentos-online/link-de-pagamento",
-                   f"{BR}/recursos/institucional/blog/link-de-pagamento-vendas"]),
+                   f"{BR}/recursos/institucional/blog/link-de-pagamento-vendas",
+                   f"{BR}/get-ajuda/whatsapp-business/descontinuacao-whatsapp-business"]),
     # --- Portuguese versions ------------------------------------------------------------
     case("P01", "portuguese", "Em quantas vezes posso parcelar no crediário?",
          intents=["product"], plan=["knowledge"],

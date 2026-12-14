@@ -101,11 +101,12 @@ def _assistant_message(resp) -> dict:
 
 
 def followup_for(state: GraphState, tool_results: list[dict]) -> str | None:
-    """What Knowledge should explain after Support, decided by code from the data:
-    a product question in the same message, an error code, an offline machine, or deposits."""
+    """What Knowledge should explain after Support, decided by code from the data.
+
+    Specific facts found in the data come first (an error code, an offline machine), then a
+    product question asked in the same message, then the deposit rules.
+    """
     decision = state["decision"]
-    if "product" in decision.intents and decision.search_query_pt:
-        return decision.search_query_pt
     by_tool = {r["tool"]: r["result"] for r in tool_results if "error" not in r["result"]}
     for txn in by_tool.get("get_transactions", {}).get("transactions", []):
         if txn.get("decline_code"):
@@ -114,6 +115,8 @@ def followup_for(state: GraphState, tool_results: list[dict]) -> str | None:
         if terminal["status"] != "online":
             code = terminal.get("last_error") or ""
             return f"maquininha sem conexão internet wi-fi {code}".strip()
+    if "product" in decision.intents and decision.search_query_pt:
+        return decision.search_query_pt
     if by_tool.get("get_receivables", {}).get("receivables"):
         return "prazo de recebimento das vendas plano de recebimento"
     return None

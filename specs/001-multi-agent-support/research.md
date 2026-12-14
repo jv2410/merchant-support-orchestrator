@@ -48,3 +48,16 @@ Measured with `python -m evals.retrieval_eval` on the 15 eval cases with expecte
 ## 2026-12-13 · Human handoff design (T17)
 
 The plan proposed LangGraph `interrupt()` with a SQLite checkpointer. The reviewer flagged the risks (node re-run on resume, a new merchant message in an interrupted thread is not a resume, async checkpointer). Implemented instead: the graph run ends at the escalation node; the pause is the conversation status (`awaiting_operator`) plus a persistent, idempotent ticket. While paused, `/chat` runs no agent and appends the masked message to the conversation; `POST /operator/tickets/{id}/reply` delivers the reply and reopens the conversation. Same behavior for AC-H1/AC-H2, fewer moving parts, state visible in plain tables. Escalation triggers: router intent `human`, fraud/chargeback words, router confidence < 0.4, verifier rejecting twice.
+
+## 2026-12-13 · End-to-end evaluation with Gemini (T20)
+
+Run 1 (baseline, `evals/results/e2e-baseline-gemini-3.5-flash-lite-2026-12-13.json`): **pass@1 30/37 = 0.811**. All security, memory, handoff and out-of-scope cases passed; 5/10 challenge scenarios passed. Failures and what was done:
+
+| Case | Cause | Change |
+|---|---|---|
+| S05 machine won't connect | Router classified it as a product question, so the merchant's terminal was never checked | router-v4: a problem with the merchant's own machine or sale is account + product |
+| S08 decline error | Support called `get_terminal_status` instead of `get_transactions` | support-v2: explicit tool-per-problem guide; tool descriptions say when to use each |
+| M02 decline (PT) | Bug: with account + product intents, the follow-up used the generic product query instead of the error code found in the data | `followup_for` now prefers facts from the data (error code, offline machine) over the product query; test added |
+| S06, P02 advance | Cited a blog post and the fees page instead of the advance help pages | Title-match boost ×1.3 in retrieval (retrieval MRR 0.791 → 0.869, recall@5 stays 1.00) |
+| S10 WhatsApp + Payment Link | Cited the official notice that WhatsApp Business sales moved to the Payment Link, which answers the question but was not in the expected URLs | Expected URLs widened with that page (the only dataset change after seeing results) |
+| S04 Pix without a bank account | The sources do not state it plainly; the answer says so but does not mention Get Conta | Kept as a known limitation |

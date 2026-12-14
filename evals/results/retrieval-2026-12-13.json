@@ -1,6 +1,6 @@
 {
   "recall_at_5": 1.0,
-  "mrr": 0.791,
+  "mrr": 0.869,
   "n": 15,
   "cases": [
     {
@@ -17,8 +17,8 @@
       "rank": 1,
       "top": [
         "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido",
-        "https://www.getnet.net/br/get-ajuda/receba-ja",
-        "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido"
+        "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido",
+        "https://www.getnet.net/br/get-ajuda/receba-ja"
       ]
     },
     {
@@ -27,7 +27,7 @@
       "top": [
         "https://www.getnet.net/br/recursos/institucional/blog/pagamentos-por-biometria-via-pix",
         "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta",
-        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/get-tap"
+        "https://www.getnet.net/br/get-ajuda/pix/como-desabilitar-o-recebimento-de-vendas-via-pix-no-aplicativo-getnet-brasil"
       ]
     },
     {
@@ -53,8 +53,8 @@
       "rank": 1,
       "top": [
         "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50",
-        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha",
-        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23"
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha"
       ]
     },
     {
@@ -68,10 +68,10 @@
     },
     {
       "id": "S10",
-      "rank": 3,
+      "rank": 1,
       "top": [
         "https://www.getnet.net/br/get-ajuda/whatsapp-business/descontinuacao-whatsapp-business",
-        "https://www.getnet.net/en/our-solutions/online-payments",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/link-de-pagamento",
         "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/link-de-pagamento"
       ]
     },
@@ -81,7 +81,7 @@
       "top": [
         "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario",
         "https://www.getnet.net/br/get-ajuda/chargeback/sobre-o-chargeback",
-        "https://www.getnet.net/br/get-ajuda/chargeback/sobre-o-chargeback"
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario"
       ]
     },
     {
@@ -95,10 +95,10 @@
     },
     {
       "id": "P03",
-      "rank": 2,
+      "rank": 1,
       "top": [
-        "https://www.getnet.net/br/get-ajuda/configuracoes",
         "https://www.getnet.net/br/get-ajuda/configuracoes/como-configurar-o-wi-fi-na-sua-maquininha-getnet",
+        "https://www.getnet.net/br/get-ajuda/configuracoes",
         "https://www.getnet.net/br/get-ajuda/recarga-de-celular-desligamento"
       ]
     },
@@ -125,8 +125,8 @@
       "rank": 1,
       "top": [
         "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50",
-        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha",
-        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23"
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha"
       ]
     },
     {

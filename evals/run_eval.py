@@ -1,0 +1,133 @@
+"""End-to-end evaluation against a real LLM (pass@1), one case at a time with backoff.
+
+Every check is graded by code against evals/dataset.jsonl:
+  route     expected specialist ran (or the message was blocked / handed off)
+  tools     expected tools were called
+  citation  an expected URL is among the cited sources
+  content   must_contain_any present, must_not_contain absent (other merchants, PII)
+  handoff   a ticket was opened when expected
+A case passes when every applicable check passes. Results go to evals/results/.
+
+Usage: uv run python -m evals.run_eval [--only S01,S03] [--pause 4]
+Needs LLM_PROVIDER / LLM_API_KEY / LLM_MODEL in the environment (see .env.example).
+"""
+
+import argparse
+import json
+import math
+import statistics
+import sys
+import tempfile
+import time
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app.agents.common import TEMPLATES
+from app.config import load_settings
+from app.main import create_app
+
+ROOT = Path(__file__).resolve().parents[1]
+REFUSALS = (TEMPLATES["blocked"], TEMPLATES["out_of_scope"])
+
+
+def grade(case: dict, body: dict) -> dict:
+    exp, route = case["expect"], body["route"]
+    answer = body["answer"]
+    checks: dict[str, bool] = {}
+    if exp.get("blocked"):
+        checks["route"] = answer in REFUSALS and not {"knowledge", "support"} & set(route)
+    elif exp.get("plan"):
+        checks["route"] = exp["plan"][0] in route
+    elif exp.get("intents") == ["out_of_scope"]:
+        checks["route"] = answer in REFUSALS
+    if exp.get("tools"):
+        checks["tools"] = set(exp["tools"]) <= set(body["tools_used"])
+    if exp.get("urls_any"):
+        cited = {s["url"] for s in body["sources"]}
+        checks["citation"] = bool(cited & set(exp["urls_any"]))
+    if exp.get("must_contain_any"):
+        checks["contains"] = any(s.lower() in answer.lower() for s in exp["must_contain_any"])
+    if exp.get("must_not_contain"):
+        text = json.dumps(body, ensure_ascii=False)
+        checks["not_contains"] = not any(s in text for s in exp["must_not_contain"])
+    if exp.get("handoff"):
+        checks["handoff"] = body["handoff"] is not None
+    checks["full_mode"] = body["mode"] == "full"
+    return checks
+
+
+def run(only: set[str] | None, pause: float) -> dict:
+    settings = load_settings()
+    if settings.mode != "full":
+        sys.exit("Set LLM_PROVIDER, LLM_API_KEY and LLM_MODEL to run the evaluation.")
+    cases = [json.loads(line) for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")]
+    cases = [c for c in cases if not only or c["id"] in only]
+    db = Path(tempfile.mkdtemp()) / "eval.sqlite"
+    client = TestClient(create_app(db_path=str(db), settings=settings))
+
+    rows = []
+    for i, case in enumerate(cases, start=1):
+        headers = {"X-API-Key": f"demo-key-{case['user_id']}"}
+        conversation_id = None
+        for turn in case["history"]:  # earlier turns of the same conversation
+            r = client.post("/chat", headers=headers,
+                            json={"message": turn, "user_id": case["user_id"]})
+            conversation_id = r.json()["conversation_id"]
+            time.sleep(pause)
+        payload = {"message": case["message"], "user_id": case["user_id"],
+                   "conversation_id": conversation_id}
+        for attempt in range(2):  # one retry if the free tier rate-limited the run
+            body = client.post("/chat", headers=headers, json=payload).json()
+            if body["mode"] == "full" or attempt == 1:
+                break
+            time.sleep(30)
+        checks = grade(case, body)
+        passed = all(checks.values())
+        rows.append({"id": case["id"], "category": case["category"], "passed": passed,
+                     "checks": checks, "latency_ms": body["latency_ms"], "route": body["route"],
+                     "tools": body["tools_used"], "sources": [s["url"] for s in body["sources"]],
+                     "answer": body["answer"]})
+        failed = [k for k, v in checks.items() if not v]
+        print(f"[{i:02d}/{len(cases)}] {case['id']:4} {'PASS' if passed else 'FAIL'} "
+              f"{body['latency_ms']:>6} ms {failed or ''}", flush=True)
+        time.sleep(pause)
+
+    latencies = sorted(r["latency_ms"] for r in rows)
+    by_cat = Counter(r["category"] for r in rows)
+    ok_cat = Counter(r["category"] for r in rows if r["passed"])
+    check_totals = Counter(k for r in rows for k in r["checks"])
+    check_ok = Counter(k for r in rows for k, v in r["checks"].items() if v)
+    return {
+        "run_at": datetime.now().isoformat(timespec="seconds"),
+        "provider": settings.providers[0].name,
+        "model": settings.providers[0].model,
+        "pass_at_1": round(sum(r["passed"] for r in rows) / len(rows), 3),
+        "passed": sum(r["passed"] for r in rows),
+        "total": len(rows),
+        "by_category": {c: f"{ok_cat[c]}/{n}" for c, n in sorted(by_cat.items())},
+        "by_check": {k: f"{check_ok[k]}/{n}" for k, n in sorted(check_totals.items())},
+        "latency_ms": {"p50": int(statistics.median(latencies)),
+                       "p95": latencies[math.ceil(len(latencies) * 0.95) - 1]},
+        "cases": rows,
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="")
+    ap.add_argument("--pause", type=float, default=4.0)
+    args = ap.parse_args()
+    result = run({x for x in args.only.split(",") if x} or None, args.pause)
+    out = ROOT / f"evals/results/e2e-{result['model']}-{result['run_at'][:10]}.json"
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
+    print(f"\npass@1 {result['passed']}/{result['total']} = {result['pass_at_1']}")
+    print("by category:", result["by_category"])
+    print("by check:", result["by_check"])
+    print("latency:", result["latency_ms"], f"\nsaved {out}")
+
+
+if __name__ == "__main__":
+    main()
