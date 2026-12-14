@@ -87,6 +87,8 @@ class GraphState(TypedDict, total=False):
     refused: bool
     retries: int
     escalate_reason: str | None
+    handoff_answered: bool  # a human already answered a ticket in this conversation
+    courtesy: bool
     handoff: Handoff | None
     # Result and bookkeeping.
     answer: str

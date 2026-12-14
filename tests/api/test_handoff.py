@@ -463,3 +463,49 @@ def test_no_pending_step_when_the_plan_had_no_account_part(db_path):
         f"/operator/tickets/{tid}/reply", headers=ANA, json={"message": "ok", "operator": "ana"}
     ).json()
     assert reply["pending_step"] is None
+
+
+def test_after_a_human_answered_thanks_does_not_open_a_new_ticket_but_a_new_request_does(db_path):
+    """The video script: human requested → Ana claims (Bruno 409) → Ana replies → thanks."""
+    human = RouterDecision(intents=["human"], confidence=0.9, plan=["escalation"])
+    llm = FakeLLM({"router": [human, human, human, human]})  # history keeps saying "human"
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+
+    def say(message, cid=None):
+        return client.post(
+            "/chat",
+            headers=MERCHANT,
+            json={"message": message, "user_id": "cliente1988", "conversation_id": cid},
+        ).json()
+
+    first = say("I want to talk to a human agent.")
+    tid, cid = first["handoff"]["ticket_id"], first["conversation_id"]
+    assert (
+        client.post(
+            f"/operator/tickets/{tid}/claim", headers=ANA, json={"operator": "ana"}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/operator/tickets/{tid}/claim", headers=BRUNO, json={"operator": "bruno"}
+        ).status_code
+        == 409
+    )
+    client.post(
+        f"/operator/tickets/{tid}/reply",
+        headers=ANA,
+        json={"message": "Oi, sou a Ana.", "operator": "ana"},
+    )
+
+    thanks_pt = say("Obrigado, Ana.", cid)
+    assert thanks_pt["operator_reply"]["text"] == "Oi, sou a Ana."
+    assert thanks_pt["handoff"] is None and "escalation" not in thanks_pt["route"]
+    assert thanks_pt["answer"].startswith("Por nada!")
+
+    thanks_en = say("Thanks!", cid)
+    assert thanks_en["handoff"] is None and thanks_en["answer"].startswith("You're welcome!")
+    assert client.get("/operator/tickets", headers=ANA).json()["tickets"] == []
+
+    again = say("quero falar com outro atendente", cid)
+    assert again["handoff"] is not None and again["handoff"]["ticket_id"] != tid

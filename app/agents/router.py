@@ -1,5 +1,7 @@
 """Router agent: classifies the message and plans the specialists (structured output)."""
 
+import re
+
 from app.agents.common import Deps, history_messages, track
 from app.llm import degraded
 from app.prompts import load_prompt
@@ -22,10 +24,40 @@ def normalize(decision: RouterDecision) -> RouterDecision:
     return decision.model_copy(update={"plan": plan[:2] or ["knowledge"]})
 
 
+COURTESY = re.compile(
+    r"^\W*(?:muito\s+)?(?:obrigad[oa]|valeu|agrade[cç]o|thanks?|thank you|ok|perfeito|"
+    r"beleza|great)\b",
+    re.I,
+)
+
+
+def after_answered_handoff(state: GraphState, decision: RouterDecision) -> dict:
+    """In a conversation a human already answered, the history still says "talk to a human".
+    A message that does not itself ask for a person must not open another ticket: a thank-you
+    gets a short courtesy reply, anything else is routed by the rules on the message alone."""
+    message = state["message_masked"]
+    if (
+        not state.get("handoff_answered")
+        or "human" not in decision.intents
+        or degraded.HUMAN.search(message)
+    ):
+        return {"decision": decision}
+    rules = normalize(degraded.route(message))
+    if COURTESY.search(message):
+        language = (
+            "pt" if re.search(r"obrigad|valeu|agrade|beleza|perfeito", message, re.I) else "en"
+        )
+        courtesy = rules.model_copy(
+            update={"intents": ["out_of_scope"], "plan": ["knowledge"], "language": language}
+        )
+        return {"decision": courtesy, "courtesy": True}
+    return {"decision": rules}
+
+
 def route(state: GraphState, deps: Deps) -> dict:
     if deps.llm is None:
         return {
-            "decision": normalize(degraded.route(state["message_masked"])),
+            **after_answered_handoff(state, normalize(degraded.route(state["message_masked"]))),
             "mode": "degraded",
             "route": [*state.get("route", []), "router"],
         }
@@ -34,7 +66,7 @@ def route(state: GraphState, deps: Deps) -> dict:
     messages.append({"role": "user", "content": state["message_masked"]})
     resp = deps.llm.complete(messages, agent="router", schema=RouterDecision)
     return {
-        "decision": normalize(resp.parsed),
+        **after_answered_handoff(state, normalize(resp.parsed)),
         "usage": track(state, resp),
         "route": [*state.get("route", []), "router"],
     }

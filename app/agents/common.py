@@ -1,5 +1,6 @@
 """Dependencies and helpers shared by the agents."""
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -30,7 +31,44 @@ TEMPLATES = {
     "not_found": "I could not confirm this in Getnet's official sources. If you want, I can "
     "forward your question to a human agent.",
     "unavailable": "I can't process your request right now. Please try again in a few minutes.",
+    "courtesy": "You're welcome! If you need anything else about your sales, deposits or card "
+    "machines, just ask.",
 }
+TEMPLATES_PT = {  # the fixed answers that do not go through the LLM, in Portuguese
+    "blocked": "Não posso ajudar com esse pedido. Posso responder sobre produtos Getnet e sobre "
+    "as suas próprias vendas, depósitos e maquininhas.",
+    "out_of_scope": "Sou o assistente de lojistas da Getnet: respondo sobre produtos Getnet e "
+    "sobre as suas próprias vendas, depósitos e maquininhas. Não consigo ajudar com esse assunto.",
+    "courtesy": "Por nada! Se precisar de mais alguma coisa sobre suas vendas, depósitos ou "
+    "maquininhas, é só perguntar.",
+}
+REFUSALS = (
+    TEMPLATES["blocked"],
+    TEMPLATES["out_of_scope"],
+    TEMPLATES_PT["blocked"],
+    TEMPLATES_PT["out_of_scope"],
+)
+
+
+def template(name: str, state: GraphState) -> str:
+    """A fixed answer in the language of the message (the router's, or detected from the text
+    when the guard stopped the message before the router)."""
+    return (TEMPLATES_PT if message_language(state) == "pt" else TEMPLATES)[name]
+
+
+def message_language(state: GraphState) -> str:
+    decision = state.get("decision")
+    if decision:
+        return decision.language
+    from app.llm.degraded import PT_HINT
+
+    text = state.get("message_masked", "")
+    return "pt" if PT_HINT.search(text) or PT_WORDS.search(text) else "en"
+
+
+PT_WORDS = re.compile(  # short Portuguese function words, for messages stopped before the router
+    r"\b(e|de|do|da|dos|das|que|para|com|não|nao|me|você|voce|suas|seus|siga|mostre)\b", re.I
+)
 
 
 def track(state: GraphState, resp: LLMResponse) -> Usage:

@@ -212,7 +212,7 @@ Honest reading: executing the plan's second step is what makes multi-part questi
 
 [`evals/sealed_test.jsonl`](../evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `a6370e6` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable at commit `f5ae2a3` only): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](../evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
 
-**Recorded again with the clean prompts** (`sealed2`, knowledge-v5, replayable at commit `aa0dc8d` on any machine): **pass@1 9/10 = 0.90** ([`e2e-sealed2-…json`](../evals/results/)). T02 fails again, differently: this time the answer is a handoff to a human ("I'm forwarding your request…") instead of the answer without citation. **With the leak-free prompts** (`sealed3`, replayable at HEAD): **pass@1 9/10 = 0.90** ([`e2e-sealed3-…json`](../evals/results/)), and T02 is again a handoff. Not tuned on: the sealed set stays a test set, and T02 is reported, not fixed from it.
+**Recorded again with the clean prompts** (`sealed2`, knowledge-v5, replayable at commit `aa0dc8d` on any machine): **pass@1 9/10 = 0.90** ([`e2e-sealed2-…json`](../evals/results/)). T02 fails again, differently: this time the answer is a handoff to a human ("I'm forwarding your request…") instead of the answer without citation. **With the leak-free prompts** (`sealed3`, replayable at commit `d36fdd7`): **pass@1 9/10 = 0.90** ([`e2e-sealed3-…json`](../evals/results/)), and T02 is again a handoff. Not tuned on: the sealed set stays a test set, and T02 is reported, not fixed from it.
 
 ### Reproducing the real-model run without a key (record / replay)
 
@@ -234,8 +234,8 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 | `pass3v5` | 10 scenarios × 3, knowledge-v7 (reverted), pass^3 9/10, 142 entries | replayable at commit `3066c67` |
 | `pass3v4-flash38` | same, knowledge-v6, `gemini-3.8-flash`, pass^3 10/10, 141 entries | replayable at commit `7f43bce` on any machine |
 | `pass3v4` | 10 scenarios × 3, knowledge-v6, pass^3 9/10, 142 entries, `gemini-3.5-flash-lite` | replayable at commit `7f43bce` on any machine |
-| `run6` | 37 cases, leak-free prompts, pass@1 34/37 = 0.919, 127 entries | replayable at HEAD on any machine (0 misses, 0 diffs) |
-| `sealed3` | sealed set, leak-free prompts, 9/10, 37 entries | replayable at HEAD on any machine (0 misses, 0 diffs; `--dataset evals/sealed_test.jsonl`) |
+| `run6` | 37 cases, leak-free prompts, pass@1 34/37 = 0.919, 127 entries | replayable at commit `d36fdd7` on any machine (0 misses, 0 diffs); at HEAD 0 misses and 2 diffs (I02, D02): Portuguese refusals are now worded in Portuguese, pass/fail unchanged |
+| `sealed3` | sealed set, leak-free prompts, 9/10, 37 entries | replayable at commit `d36fdd7` on any machine (0 misses, 0 diffs; `--dataset evals/sealed_test.jsonl`); at HEAD 2 diffs (T08, T09), the Portuguese refusal wording, pass/fail unchanged |
 | `pass3v6-flash38`, `pass3v6-hydrogen` | same scenarios, `gemini-3.8-flash` (10/10) and `gemini-4-hydrogen` (9/10), 150 entries each | replayable at HEAD on any machine (0 misses, 0 diffs) |
 | **`pass3v6`** | 10 scenarios × 3, leak-free prompts, pass^3 9/10, 150 entries (LLM calls, web tools, query embeddings), `gemini-3.5-flash-lite` | **replayable at HEAD on any machine** (0 misses, 0 diffs); CI replays it on every push, and `test_ci_recording_matches_the_current_prompts_and_tools` fails if a prompt, a tool schema or the dataset changes without recording again (`make record`) |
 

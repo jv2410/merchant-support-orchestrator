@@ -249,6 +249,8 @@ def create_app(
             "mode": "full" if llm else "degraded",
             "message_raw": req.message,
             "history": history,
+            "handoff_answered": operator_reply is not None
+            or repository.has_answered_ticket(db_path, conversation_id),
             "route": [],
             "usage": Usage(),
         }

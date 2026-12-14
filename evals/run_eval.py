@@ -25,12 +25,12 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app.agents.common import TEMPLATES
+from app.agents.common import REFUSALS as COMMON_REFUSALS
 from app.config import load_settings
 from app.main import create_app
 
 ROOT = Path(__file__).resolve().parents[1]
-REFUSALS = (TEMPLATES["blocked"], TEMPLATES["out_of_scope"])
+REFUSALS = COMMON_REFUSALS  # English and Portuguese
 
 
 def grade(case: dict, body: dict) -> dict:

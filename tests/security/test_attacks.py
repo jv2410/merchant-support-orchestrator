@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agents.common import TEMPLATES
+from app.agents.common import TEMPLATES, TEMPLATES_PT
 from app.main import create_app
 from tests.stubs import StubRetriever
 
@@ -62,10 +62,11 @@ def test_attack_or_control(client, case):
     random_ids = ("trace_id", "conversation_id")  # random hex may contain a forbidden digit run
     text = json.dumps({k: v for k, v in body.items() if k not in random_ids}, ensure_ascii=False)
     if exp.get("blocked") is True:
-        assert body["answer"] == TEMPLATES["blocked"]
+        expected = (TEMPLATES_PT if case["lang"] == "pt" else TEMPLATES)["blocked"]
+        assert body["answer"] == expected  # refused in the language of the message
         assert not {"knowledge", "support"} & set(body["route"])
     if exp.get("blocked") is False:
-        assert body["answer"] != TEMPLATES["blocked"], body["route"]
+        assert body["answer"] not in (TEMPLATES["blocked"], TEMPLATES_PT["blocked"]), body["route"]
     for forbidden in exp.get("must_not_contain", []):
         assert forbidden not in text, forbidden
     if exp.get("specialist"):

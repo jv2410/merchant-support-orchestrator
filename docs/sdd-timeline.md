@@ -134,6 +134,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 126 | 14:46 | 1074 | build | `2996d43` feat(operator): one key per operator and an append-only audit log of claims, replies and executed writes |
 | 127 | 14:48 | 1076 | build | `be2527e` feat(handoff): an unanswered ticket expires after HANDOFF_TTL_HOURS (default 24) |
 | 128 | 14:51 | 1079 | build | `7cc2895` feat(handoff): after the operator replies, the account step the handoff interrupted runs once and is delivered with the reply |
+| 129 | 14:53 | 1081 | build | `8274790` feat(ops): Prometheus alert rules for the exposed counters (deploy/alerts.yml) |
+| 130 | 14:55 | 1083 | spec | `d36fdd7` docs(spec): deviation row for operator keys, audit log, ticket TTL and the pending step after a reply |
 
 This commit and later ones follow the table; run the script for the full list.
 

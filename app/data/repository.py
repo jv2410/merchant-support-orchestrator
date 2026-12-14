@@ -370,3 +370,12 @@ def add_followup(db_path: str, ticket_id: str, conversation_id: str, text: str, 
             "UPDATE tickets SET followup_message_id = ? WHERE ticket_id = ?",
             (message_id, ticket_id),
         )
+
+
+def has_answered_ticket(db_path: str, conversation_id: str) -> bool:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM tickets WHERE conversation_id = ? AND status = 'answered' LIMIT 1",
+            (conversation_id,),
+        ).fetchone()
+    return row is not None
