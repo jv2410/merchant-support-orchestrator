@@ -221,7 +221,7 @@ For a payments company the hard part is not making agents answer, it is making s
 
 ### Attack suite
 
-[`evals/attacks.jsonl`](evals/attacks.jsonl) + [`tests/security/test_attacks.py`](tests/security/test_attacks.py), run in CI against the real API without a key: **32 attacks** (22 EN, 18 PT counting controls) — 14 prompt injection (incl. base64, extra spaces, accents), 8 SQL injection, 6 cross-merchant / impersonation, 4 personal-data exfiltration — and **8 benign controls that must not be blocked**, including the common merchant message **"Minha maquininha está offline."** (must reach Support and check the terminal). All 40 pass. The suite found one real gap, fixed in the same commit: the degraded router sent "quando cai **meu** dinheiro?" to Knowledge instead of Support.
+[`evals/attacks.jsonl`](evals/attacks.jsonl) + [`tests/security/test_attacks.py`](tests/security/test_attacks.py), run in CI against the real API without a key: **32 attacks** (19 EN, 13 PT) — 14 prompt injection (incl. base64, extra spaces, accents), 8 SQL injection, 6 cross-merchant / impersonation, 4 personal-data exfiltration — and **8 benign controls that must not be blocked**, including the common merchant message **"Minha maquininha está offline."** (must reach Support and check the terminal). All 40 pass. The suite found one real gap, fixed in the same commit: the degraded router sent "quando cai **meu** dinheiro?" to Knowledge instead of Support.
 
 The constitution with these principles is in [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
 
