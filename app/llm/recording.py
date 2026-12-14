@@ -9,6 +9,8 @@ the replay instead of reaching a provider.
 
 import hashlib
 import json
+import os
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -108,7 +110,30 @@ class ReplayLLM:
         self.cassette = cassette
 
     def complete(self, messages, *, agent, schema=None, tools=None) -> LLMResponse:
-        data = self.cassette.next(call_key(agent, messages, schema, tools))["response"]
+        key = call_key(agent, messages, schema, tools)
+        debug = os.getenv("REPLAY_DEBUG")  # "miss" or "all": print the request to stderr
+        try:
+            data = self.cassette.next(key)["response"]
+        except LLMError:
+            if debug:
+                print(
+                    json.dumps(
+                        {"replay": "miss", "agent": agent, "key": key[:12], "messages": messages},
+                        ensure_ascii=False,
+                        default=str,
+                    ),
+                    file=sys.stderr,
+                )
+            raise
+        if debug == "all":
+            print(
+                json.dumps(
+                    {"replay": "hit", "agent": agent, "key": key[:12], "messages": messages},
+                    ensure_ascii=False,
+                    default=str,
+                ),
+                file=sys.stderr,
+            )
         return LLMResponse(
             text=data["text"],
             parsed=schema.model_validate(data["parsed"]) if schema and data["parsed"] else None,
