@@ -199,19 +199,25 @@ Results with `gemini-3.5-flash-lite` (free tier), pass@1, files in [`evals/resul
 |---|---|---|---|---|---|---|
 | 1 · baseline | **30/37 = 0.811** | 5/10 | 12/12 | 28/29 | 10/12 | 5.8 s / 27.3 s |
 | 2 · after eval-driven fixes | **32/37 = 0.865** | 7/10 | 12/12 | 29/29 | 12/12 | 3.1 s / 34.4 s |
+| 3 · verifier-v2 (fewer false rejections) | **34/37 = 0.919** | 7/10 | 12/12 | 29/29 | 12/12 | 3.4 s / 24.7 s |
 
 Retrieval (offline, glossary query, 15 cases): **recall@5 = 1.00, MRR = 0.869**.
 
 What run 1 taught and what changed (details in [`research.md`](specs/001-multi-agent-support/research.md)): the router treated "my machine won't connect" as a product question; Support picked the terminal tool for a declined sale; a bug made the follow-up ignore the error code found in the data; retrieval preferred a blog post over the advance help pages. One dataset change was made after seeing results (S10: an official page that answers the question was added to the expected URLs).
 
-The 5 failures of run 2, read one by one:
+Between runs 2 and 3 only the verifier prompt changed: in run 2 it rejected a correct answer because the fact ("Tela grande e touch") was in Portuguese and the answer in English, sending S01 and S04 to a human. verifier-v2 accepts faithful translations and flags only facts absent from every passage.
 
-| Case | What happened | Whose fault |
-|---|---|---|
-| S01 Get Clássica vs Get Smart | The verifier rejected the answer twice and handed off. No page compares the two machines; the answer is assembled from several pages and varies between runs (it passed in run 1). | System: hardest question of the set |
-| S04 Pix without a bank account | The answer explains how to link the receiving account but does not mention Get Conta; the sources never state the requirement plainly | System / sources |
-| S06, P02 receivables advance | Cited `get-ajuda/antecipacao-de-vendas/como-habilitar-antecipacao-automatica-pelo-app`, an official advance help page missing from the expected URLs | Grader: expected set too narrow |
-| N01 Bitcoin | Answered correctly ("the sources do not mention Bitcoin") without the exact phrases the check looks for | Grader: phrase check too strict |
+Failures, read one by one:
+
+| Case | Run 2 | Run 3 | What happened |
+|---|---|---|---|
+| S01 Get Clássica vs Get Smart | fail | pass* | Run 2: verifier false rejection → handoff. Run 3 passes the checks, but the answer is weak ("the sources do not compare them"). No page compares the two machines and the answer varies between runs. *The code-graded checks do not measure answer quality; an LLM judge would. |
+| S04 Pix without a bank account | fail | fail | The sources never state the requirement plainly; answers range from partial to "could not confirm" |
+| S06 receivables advance | fail | fail | Cites a blog post and the fees page instead of the advance help pages |
+| S08 decline error | pass | fail | Support found the ADQ 1-50 sale; Knowledge then answered "could not confirm" for the code page in this run |
+| P02, N01 | fail | pass | Run 2 failures were grader strictness (official page outside the expected set; correct answer without the exact phrase) |
+
+Run-to-run variance on the same cases (S01, S08) is the main open quality issue: it is what pass^3 would measure.
 
 Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly what it would expose), an LLM judge from a different model family calibrated on hand-labeled answers, and a held-out set.
 
@@ -300,7 +306,7 @@ The core (retrieval, support tools, web tools, agents, graph and API, Docker) is
 - Merchant data is seeded; the repository layer is where real Getnet APIs would plug in.
 - API keys stand in for production auth (OAuth/JWT with the merchant from the token).
 - No page on the site compares Get Clássica and Get Smart directly, so that answer is assembled from several pages and can vary between runs.
-- The evaluation is pass@1 on 37 cases; next: pass^3 on the challenge scenarios, an LLM judge from another model family calibrated on hand-labeled answers, and a held-out set.
+- The evaluation is pass@1 on 37 cases with code-graded checks (they do not grade answer quality) and shows run-to-run variance on S01 and S08; next: pass^3 on the challenge scenarios, an LLM judge from another model family calibrated on hand-labeled answers, and a held-out set.
 - Content freshness: a scheduled re-crawl with a diff report before re-indexing.
 - Tracing export (OpenTelemetry) and dashboards are described, not deployed.
 

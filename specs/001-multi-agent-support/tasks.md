@@ -45,6 +45,6 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T20 Run evals with the default provider; commit `evals/results/`
 - [x] T21 CI: ruff, pytest, gitleaks, docker build, offline smoke
 - [x] T22 README: build/config/run/tests, demo keys, architecture, message flow, RAG (ingestion → storage → retrieval → generation), LLM tools (a: tool calling with injected identity and bounded loop; b: how Claude Code was used under SDD, what was rejected or fixed by hand), evals with failures, Security and governance (own section, each item linked to its test), observability, limitations, requirement → evidence, SDD timeline from `git log`
-- [ ] T23 Fresh clone in an empty folder: `docker compose up` (no key and with key) + `make demo`
+- [x] T23 Fresh clone in an empty folder: `docker compose up` (no key and with key) + `make demo`
 - [ ] T24 Independent review against `spec.md` and the evaluator checklist
 - [ ] T25 Video (≤15 min) + email

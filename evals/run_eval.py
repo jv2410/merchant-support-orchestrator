@@ -121,7 +121,8 @@ def main() -> None:
     ap.add_argument("--pause", type=float, default=4.0)
     args = ap.parse_args()
     result = run({x for x in args.only.split(",") if x} or None, args.pause)
-    out = ROOT / f"evals/results/e2e-{result['model']}-{result['run_at'][:10]}.json"
+    stamp = result["run_at"][:16].replace(":", "")
+    out = ROOT / f"evals/results/e2e-{result['model']}-{stamp}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print(f"\npass@1 {result['passed']}/{result['total']} = {result['pass_at_1']}")
     print("by category:", result["by_category"])

@@ -61,3 +61,9 @@ Run 1 (baseline, `evals/results/e2e-baseline-gemini-3.5-flash-lite-2026-12-13.js
 | S06, P02 advance | Cited a blog post and the fees page instead of the advance help pages | Title-match boost ×1.3 in retrieval (retrieval MRR 0.791 → 0.869, recall@5 stays 1.00) |
 | S10 WhatsApp + Payment Link | Cited the official notice that WhatsApp Business sales moved to the Payment Link, which answers the question but was not in the expected URLs | Expected URLs widened with that page (the only dataset change after seeing results) |
 | S04 Pix without a bank account | The sources do not state it plainly; the answer says so but does not mention Get Conta | Kept as a known limitation |
+
+Run 2 (`e2e-run2-…`): **32/37 = 0.865**, challenge 7/10. Run 3 (`e2e-run3-…-verifier-v2`): **34/37 = 0.919**.
+
+- Between runs 2 and 3 only the verifier prompt changed. In the clean-clone demo the verifier rejected S01 twice although passage [6] contained the facts ("Tela grande e touch" vs "large touch screen"): a false negative across languages. verifier-v2 states that faithful translations are supported and to flag only facts absent from every passage. Spot check before run 3: S01 grounded 2/3, S04 3/3 on first verification.
+- Variance is the main open issue: S08 passed in run 2 and failed in run 3 (Knowledge said "could not confirm" for the ADQ 1-50 page); S01 passed the code checks in run 3 with a weak answer. Code-graded checks do not measure answer quality; next steps are pass^3 and a calibrated LLM judge.
+- Clean-clone test: a `--no-cache` build first failed on a PyPI download timeout inside Colima (network); `UV_HTTP_TIMEOUT=120` added; the rebuild from the final commit passed, and `make demo` answered all 10 scenarios in degraded mode (no key) and in full mode (key).
