@@ -9,6 +9,7 @@ receivables from yesterday's sales. `cliente2000` exists to prove isolation;
 import hashlib
 from datetime import date, datetime, time, timedelta
 
+from app import clock
 from app.data.db import connect, init_db
 
 # Printed in the README so evaluators can call the API. Demo only.
@@ -39,7 +40,7 @@ def _at(day: date, hh: int, mm: int) -> str:
 
 
 def seed(db_path: str, today: date | None = None) -> None:
-    today = today or date.today()
+    today = today or clock.today()
     yesterday = today - timedelta(days=1)
     init_db(db_path)
     with connect(db_path) as conn:

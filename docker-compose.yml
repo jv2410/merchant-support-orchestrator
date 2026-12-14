@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    image: getnet-multi-agent:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false   # without a key the service starts in degraded mode
+    volumes:
+      - app-data:/app/var
+    restart: "no"
+
+volumes:
+  app-data:

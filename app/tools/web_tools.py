@@ -9,6 +9,8 @@ from datetime import date, timedelta
 
 import httpx
 
+from app import clock
+
 TIMEOUT = 8.0
 
 WMO_CODES = {
@@ -62,7 +64,7 @@ def get_weather(
     today: date | None = None,
 ) -> dict:
     """Daily forecast for `city` on `day` ('today', 'tomorrow' or YYYY-MM-DD) from Open-Meteo."""
-    today = today or date.today()
+    today = today or clock.today()
     target = {"today": today, "tomorrow": today + timedelta(days=1)}.get(day.lower())
     try:
         target = target or date.fromisoformat(day)

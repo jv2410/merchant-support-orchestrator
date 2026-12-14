@@ -9,6 +9,7 @@ import logging
 import re
 from datetime import date, timedelta
 
+from app import clock
 from app.data import repository
 
 log = logging.getLogger("app.tools")
@@ -92,7 +93,7 @@ def run_tool(
     """Runs a support tool for the authenticated merchant. Never raises to the model."""
     if name not in _DECLARED:
         return {"error": f"unknown tool '{name}'"}
-    today = today or date.today()
+    today = today or clock.today()
     ignored = sorted(set(args) - _DECLARED[name])
     if ignored:
         log.warning(

@@ -26,7 +26,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T08 Web tools (weather, fx, search) with fallbacks
 - [x] T09 Router, Knowledge, Support, Synthesizer + prompts with contracts
 - [x] T10 LangGraph wiring + `POST /chat` + `/health` `/ready`
-- [ ] T11 Dockerfile (index + model in image) + compose; `docker compose up` answers scenarios 1 and 3
+- [x] T11 Dockerfile (index + model in image) + compose; `docker compose up` answers scenarios 1 and 3
 
 ## Phase 3: hardening
 - [ ] T03 Graph integration tests against the real state (routes, follow-up, verifier retry, IDOR, fail-closed)

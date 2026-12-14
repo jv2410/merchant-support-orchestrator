@@ -4,6 +4,7 @@ Run with `make index`. Output in data/index/: chunks.jsonl, embeddings.npy, bm25
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -19,8 +20,10 @@ INDEX_DIR = Path("data/index")
 
 
 def embedder(cache_dir: str | None = None):
+    """The embedding model; in the image it is baked into FASTEMBED_CACHE_PATH at build time."""
     from fastembed import TextEmbedding
 
+    cache_dir = cache_dir or os.getenv("FASTEMBED_CACHE_PATH")
     return TextEmbedding(model_name=EMBED_MODEL, cache_dir=cache_dir)
 
 

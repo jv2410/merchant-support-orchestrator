@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from datetime import date
 
+from app import clock
 from app.config import Settings
 from app.llm.base import LLMClient, LLMResponse
 from app.state import GraphState, Usage
@@ -17,7 +18,7 @@ class Deps:
     today: date | None = None
 
     def day(self) -> date:
-        return self.today or date.today()
+        return self.today or clock.today()
 
 
 TEMPLATES = {
