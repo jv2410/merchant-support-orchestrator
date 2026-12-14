@@ -87,6 +87,8 @@ class GraphState(TypedDict, total=False):
     refused: bool
     retries: int
     escalate_reason: str | None
+    message_user: str  # the merchant's words when memory rewrote the message
+    summary: str  # summary of the exchanges older than the recent turns
     handoff_answered: bool  # a human already answered a ticket in this conversation
     courtesy: bool
     handoff: Handoff | None

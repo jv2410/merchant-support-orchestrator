@@ -101,6 +101,10 @@ def history_messages(state: GraphState, limit: int = 6) -> list[dict]:
     """Previous turns in the roles LLM APIs accept. An operator's reply becomes an
     assistant turn marked "Operator:" (the API has no operator role)."""
     turns = []
+    if state.get("summary"):
+        turns.append(
+            {"role": "assistant", "content": f"(Summary of earlier turns) {state['summary']}"}
+        )
     for m in state.get("history", [])[-limit:]:
         if m["role"] == "operator":
             turns.append({"role": "assistant", "content": f"Operator: {m['content']}"})

@@ -4,7 +4,7 @@ import os
 
 from langgraph.graph import END, START, StateGraph
 
-from app.agents import escalation, guard, knowledge, router, support, synthesizer, verifier
+from app.agents import escalation, guard, knowledge, memory, router, support, synthesizer, verifier
 from app.agents.common import TEMPLATES, Deps
 from app.observability import traced
 from app.state import GraphState
@@ -24,7 +24,11 @@ def guard_node(state: GraphState) -> dict:
 
 
 def after_guard(state: GraphState) -> str:
-    return "synthesizer" if state.get("blocked") else "router"
+    if state.get("blocked"):
+        return "synthesizer"
+    if state.get("mode") != "degraded" and memory.needs_rewrite(state):
+        return "memory"  # a follow-up that needs the conversation: rewrite it first
+    return "router"
 
 
 def after_router(state: GraphState) -> str:
@@ -99,6 +103,7 @@ def build_graph(deps: Deps, on_node=None):
     g = StateGraph(GraphState)
     g.add_node("guard", traced("guard", guard_node, on_node))
     g.add_node("router", traced("router", lambda s: router.route(s, deps), on_node))
+    g.add_node("memory", traced("memory", lambda s: memory.rewrite(s, deps), on_node))
     g.add_node("knowledge", traced("knowledge", lambda s: knowledge.answer(s, deps), on_node))
     g.add_node("support", traced("support", lambda s: support.resolve(s, deps), on_node))
     g.add_node("escalation", traced("escalation", lambda s: escalation.escalate(s, deps), on_node))
@@ -108,7 +113,8 @@ def build_graph(deps: Deps, on_node=None):
     )
 
     g.add_edge(START, "guard")
-    g.add_conditional_edges("guard", after_guard, ["router", "synthesizer"])
+    g.add_conditional_edges("guard", after_guard, ["router", "memory", "synthesizer"])
+    g.add_edge("memory", "router")
     g.add_conditional_edges(
         "router",
         after_router,

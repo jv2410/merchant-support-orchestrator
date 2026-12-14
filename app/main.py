@@ -180,7 +180,14 @@ def create_app(
             repository.create_conversation(db_path, conversation_id, principal.id, now)
         elif owner != principal.id:
             raise HTTPException(status_code=404, detail="conversation_not_found")
-        history = repository.messages(db_path, conversation_id, limit=MEMORY_TURNS * 2)
+        stored_messages = repository.messages(db_path, conversation_id, limit=200)
+        history = stored_messages[-MEMORY_TURNS * 2 :]
+        summary = ""
+        if len(stored_messages) > MEMORY_TURNS * 2:  # older exchanges become a short summary
+            from app.agents.memory import summarize
+
+            summary = summarize(stored_messages[: -MEMORY_TURNS * 2])
+            repository.set_summary(db_path, conversation_id, summary)
         proposal = repository.pending_action(db_path, conversation_id, principal.id)
         if proposal:
             # A write action proposed in the previous turn: only an explicit yes executes it;
@@ -249,6 +256,7 @@ def create_app(
             "mode": "full" if llm else "degraded",
             "message_raw": req.message,
             "history": history,
+            "summary": summary,
             "handoff_answered": operator_reply is not None
             or repository.has_answered_ticket(db_path, conversation_id),
             "route": [],
@@ -296,7 +304,9 @@ def create_app(
         else:  # also when both graphs failed: keep the masked text, never a false label
             from app.agents.guard import mask_pii
 
-            stored = result.get("message_masked") or mask_pii(req.message)
+            stored = (
+                result.get("message_user") or result.get("message_masked") or mask_pii(req.message)
+            )
         repository.add_message(db_path, conversation_id, "user", stored, now)
         repository.add_message(db_path, conversation_id, "assistant", answer, now)
         return ChatResponse(

@@ -379,3 +379,19 @@ def has_answered_ticket(db_path: str, conversation_id: str) -> bool:
             (conversation_id,),
         ).fetchone()
     return row is not None
+
+
+def set_summary(db_path: str, conversation_id: str, summary: str) -> None:
+    with connect(db_path) as conn:
+        conn.execute(
+            "UPDATE conversations SET summary = ? WHERE conversation_id = ?",
+            (summary, conversation_id),
+        )
+
+
+def conversation_summary(db_path: str, conversation_id: str) -> str:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT summary FROM conversations WHERE conversation_id = ?", (conversation_id,)
+        ).fetchone()
+    return (row["summary"] or "") if row else ""

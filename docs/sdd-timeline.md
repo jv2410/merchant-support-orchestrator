@@ -153,6 +153,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 145 | 16:31 | 1180 | tests | `a888b2f` test(evals): final recording: pass^5 9/10 on both models; run9 34/37; sealed6 9/10; fresh set 40/49 |
 | 146 | 16:38 | 1187 | other | `fa3d92b` evals(labels): 20 answers scored blind by the author, committed before computing agreement |
 | 147 | 16:38 | 1187 | tests | `4c257b4` test(evals): blind human labels vs both judges on the same 20 answers |
+| 148 | 16:39 | 1188 | docs | `8378a9d` docs(readme): blind human check on 20 answers and agreement with both judges |
 
 This commit and later ones follow the table; run the script for the full list.
 

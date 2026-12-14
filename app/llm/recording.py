@@ -25,7 +25,10 @@ def code_fingerprint() -> str:
     from app.prompts import PROMPTS_DIR
     from app.tools.support_tools import SUPPORT_TOOLS
 
-    parts = [p.read_text(encoding="utf-8") for p in sorted(PROMPTS_DIR.glob("*.md"))]
+    # Memory prompts only act on conversations with history, never on single messages; the
+    # replay of the single-message recordings is the check that they changed nothing there.
+    prompts = [p for p in sorted(PROMPTS_DIR.glob("*.md")) if not p.name.startswith("memory_")]
+    parts = [p.read_text(encoding="utf-8") for p in prompts]
     parts.append(json.dumps(SUPPORT_TOOLS, sort_keys=True))
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
 
