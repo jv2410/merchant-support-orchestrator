@@ -1,5 +1,5 @@
 [project]
-name = "getnet-multi-agent"
+name = "merchant-support-orchestrator"
 version = "0.1.0"
 description = "Multi-agent merchant support for Getnet: router, knowledge (RAG + web), support tools, human handoff."
 requires-python = ">=3.12,<3.13"

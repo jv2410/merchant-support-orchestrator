@@ -73,8 +73,8 @@ Leak-free prompts, current code, `gemini-3.5-flash-lite` (the default) unless st
 Requirements: Docker with Compose. Nothing else is needed: the knowledge index and the embedding model are inside the image.
 
 ```bash
-git clone https://github.com/jv2410/getnet-multi-agent.git
-cd getnet-multi-agent
+git clone https://github.com/jv2410/merchant-support-orchestrator.git
+cd merchant-support-orchestrator
 cp .env.example .env          # optional: add a free Gemini key (aistudio.google.com/apikey)
 docker compose up --build     # http://localhost:8000/docs
 ```

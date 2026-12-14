@@ -2,7 +2,7 @@
 # scrape with the X-API-Key header). Thresholds are starting points for a pilot, not tuned on
 # production traffic. Load with: rule_files: ["deploy/alerts.yml"]
 groups:
-  - name: getnet-multi-agent
+  - name: merchant-support-orchestrator
     rules:
       - alert: LLMFallbacksHigh
         # Answers rerun on the rule-based graph after the LLM failed (quota, 5xx, timeouts).

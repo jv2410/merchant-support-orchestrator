@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    image: getnet-multi-agent:latest
+    image: merchant-support-orchestrator:latest
     ports:
       - "8000:8000"
     env_file:

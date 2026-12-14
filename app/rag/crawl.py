@@ -29,7 +29,7 @@ EXCLUDE = re.compile(
     r"/patrocinios|guia-digital-da-marca|/bancos|/parcerias|/careers|/press|/legal-)",
     re.I,
 )
-USER_AGENT = "getnet-multi-agent-case/0.1 (technical challenge; contact via GitHub jv2410)"
+USER_AGENT = "merchant-support-orchestrator/0.1 (technical challenge; contact via GitHub jv2410)"
 MIN_CHARS = 120
 OUT = Path("data/raw/pages.jsonl")
 

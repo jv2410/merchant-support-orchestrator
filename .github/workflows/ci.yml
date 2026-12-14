@@ -37,10 +37,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t getnet-multi-agent:ci .
+      - run: docker build -t merchant-support-orchestrator:ci .
       - name: smoke
         run: |
-          docker run -d --name api -p 8000:8000 getnet-multi-agent:ci
+          docker run -d --name api -p 8000:8000 merchant-support-orchestrator:ci
           for i in $(seq 1 60); do curl -sf localhost:8000/ready && break; sleep 2; done
           curl -sf localhost:8000/ready | grep -q '"mode":"degraded"'
           curl -sf localhost:8000/chat -H 'Content-Type: application/json' \
@@ -50,7 +50,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/chat -H 'Content-Type: application/json' -d '{"message":"hi","user_id":"cliente1988"}')" = 401
       - name: cold start without network (first product question after /ready under 10 s)
         run: |
-          docker run -d --name cold --network none getnet-multi-agent:ci
+          docker run -d --name cold --network none merchant-support-orchestrator:ci
           docker exec -i cold python - <<'PY'
           import json, time, urllib.request
           start = time.time()
