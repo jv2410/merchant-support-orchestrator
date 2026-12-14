@@ -158,6 +158,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 150 | 17:23 | 1231 | tests | `25caf2a` test(evals): multi-turn set of 10 conversations (2 to 4 turns), committed before any run |
 | 151 | 17:27 | 1236 | tests | `8deae6a` test(evals): multi-turn set 9/10 (multiturn1, one run), Claude judge 4.6 / 4.5; memory row in the README |
 | 152 | 17:28 | 1236 | fix | `acb3514` fix(evals): lint in judge.py and no second replay command in the README (gate) |
+| 153 | 17:32 | 1241 | fix | `8b7be42` fix(answers): an error code is never explained without its official page or the merchant's data |
+| 154 | 17:33 | 1241 | tests | `4e7db6c` test(evals): 10 new two-intent cases for the second-plan-step ablation, committed before any run |
 
 This commit and later ones follow the table; run the script for the full list.
 

@@ -1,0 +1,139 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 0.9,
+  "dataset": "evals/ablation_two_intent.jsonl",
+  "repeat": 3,
+  "env": {},
+  "fingerprint": "4d42412b5d1117bb",
+  "dataset_sha": "b0fc256517bc7c70",
+  "runs": [
+    {
+      "AB01": {
+        "passed": true,
+        "answer": "For yesterday's sales (13/12), the total net amount is R$ 494,23, with R$ 32,90 (Pix) already paid and R$ 461,33 scheduled to be deposited on 15/12 (R$ 44,88 for debit and R$ 416,45 for credit). You can advance your scheduled card receivables of R$ 461,33 by replying \"yes\" here, or by using the Getnet Brasil app [1]. Open the Getnet Brasil app, go to the \"Serviços\" menu, and select \"Antecipação de Vendas\" to simulate and confirm your request [1]."
+      },
+      "AB02": {
+        "passed": true,
+        "answer": "Das vendas de ontem (13/12), o valor total líquido é de R$ 494,23, sendo R$ 32,90 já pagos via Pix e R$ 461,33 agendados para 15/12. É possível adiantar esse valor de R$ 461,33 pelo aplicativo Getnet Brasil [1]. O valor mínimo para antecipação é de R$ 50,00 [1]. Para fazer isso, acesse o app com seu login e senha, vá em Serviços e selecione Antecipação de Vendas [1]. Escolha a conta bancária, aceite os termos, confira a simulação e clique em Antecipar inserindo sua senha [1]. Responda \"sim\" aqui para confirmar a antecipação ou \"não\" para cancelar."
+      },
+      "AB03": {
+        "passed": true,
+        "answer": "Yesterday (13/12) at 15:12, your credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error). \n\nTo resolve the Erro ADQ 1-50 reading error, click the Function key on your machine, enter the number 38, and wait for the screen to turn green to confirm the action [1]. Then select the Initialization option, wait for the screen to turn green again to confirm, and run a test sale [1]."
+      },
+      "AB04": {
+        "passed": true,
+        "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro na leitura do cartão). Para resolver esse erro de leitura, clique na tecla de Função, insira o número 38, selecione a opção Inicialização até a tela ficar verde confirmando, e faça uma venda teste [1]."
+      },
+      "AB05": {
+        "passed": true,
+        "answer": "Your terminal T-1988-A (Get Smart) is offline since 2026-12-13 at 18:40, with error code ADQ 1-84. To fix connection error ADQ 1-84 caused by signal fluctuation on your terminal, click the Function key, enter 25, and confirm when the screen turns green [1]. Next, enter your Operator Password, select Function 46, and make a test sale [1]."
+      },
+      "AB06": {
+        "passed": true,
+        "answer": "Sua maquininha Get Smart (ID: T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84, enquanto a Get Clássica está online. O erro ADQ 1-84 ocorre devido a uma oscilação de sinal na maquininha [1].\n\nPara resolver, clique na tecla de Função [1]. Insira o número 25 e a Senha do Operador, aguardando a tela ficar verde a cada confirmação [1]. Selecione a Função 46, aguarde a confirmação e faça uma venda teste [1]."
+      },
+      "AB07": {
+        "passed": false,
+        "answer": "Your credit sales from yesterday (December 13) for the net amount of R$ 416,45 are scheduled to be deposited on December 15, 2026. Without a reduced plan, standard credit sales typically require waiting longer, such as 31 days for a single-installment credit sale [1]. Some transactions may also undergo security analyses, fraud prevention, registration validation, or internal operational procedures, which can take up to 24 hours [1]. Check your current plan and transaction status in the Getnet App or Minha Conta Portal [1]."
+      },
+      "AB08": {
+        "passed": true,
+        "answer": "As suas vendas no crédito de ontem (13/12/2026), com valores líquidos de R$ 116,22 (1ª parcela) e R$ 300,23 (parcelado), têm previsão de depósito para 15/12/2026. Com o plano de recebimento reduzido, o valor das vendas no crédito à vista, crédito parcelado e voucher realizadas até às 21h é depositado automaticamente no mesmo dia [1]. Algumas transações podem passar por análises de segurança ou procedimentos internos, com prazo de liquidação de até 24 horas [1]. As fontes não informam o prazo padrão exato contratado de recebimento para quem não utiliza o plano reduzido."
+      },
+      "AB09": {
+        "passed": true,
+        "answer": "Yesterday (13/12) at 15:12, your credit sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error). To fix error ADQ 1-50, click the Function key on your machine, enter the number 38, and confirm when the screen turns green [1]. Then select the Initialization option, wait for the screen to turn green again, and run a test sale [1]."
+      },
+      "AB10": {
+        "passed": true,
+        "answer": "Your Get Smart (terminal T-1988-A) is currently offline, last seen on 2026-12-13 at 18:40 with the error code ADQ 1-84. I cannot check whether your Get Smart is reachable right now. \n\nTo resolve a connection issue like Error ADQ 1-84 due to signal fluctuation, follow these steps on your machine [1]:\n- Click the Function key [1].\n- Enter the number 25 [1].\n- Enter the Operator Password [1].\n- Select Function 46 [1].\n- Make a test sale [1]."
+      }
+    },
+    {
+      "AB01": {
+        "passed": true,
+        "answer": "From yesterday's sales (13/12), a total of R$ 494,23 net is scheduled, including R$ 32,90 paid via Pix and R$ 461,33 scheduled for 15/12 (R$ 44,88 debit, R$ 116,22 credit, and R$ 300,23 credit in installments). To get the scheduled card receivables of R$ 461,33 sooner, reply \"yes\" to confirm this advance or \"no\" to cancel. You can also anticipate credit sales using the Getnet Brasil app [1]. Open the Getnet Brasil app, go to the \"Serviços\" menu, and select \"Antecipação de Vendas\" to check available amounts and complete your request [1]."
+      },
+      "AB02": {
+        "passed": true,
+        "answer": "Das vendas de ontem (13/12), o valor total líquido é R$ 494,23, sendo R$ 32,90 pagos via Pix e R$ 461,33 agendados para depósito em 15/12. É possível antecipar os recebíveis de ontem no valor de R$ 461,33 respondendo \"sim\" aqui ou diretamente pelo aplicativo Getnet Brasil [1]. O valor mínimo para antecipação é de R$ 50,00 [1]. Para fazer pelo app, acesse com seu login e senha, clique em Serviços e selecione Antecipação de Vendas [1]. Escolha a conta bancária, aceite os termos, faça a simulação e clique em Antecipar inserindo sua senha para confirmar [1]."
+      },
+      "AB03": {
+        "passed": true,
+        "answer": "Yesterday at 15:12, your credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error). Please ask the customer to use another payment method or try inserting the card again. To resolve this error, click the Function key, enter the number 38, and the screen will turn green to confirm the action [1]. Then select the Initialization option, wait for the screen to turn green again to confirm, and run a test sale [1]."
+      },
+      "AB04": {
+        "passed": true,
+        "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro de leitura do cartão). As fontes oficiais não contêm informações sobre cartões recusados ontem na sua loja. Para resolver o erro ADQ 1-50, clique na tecla de Função, insira o número 38, selecione Inicialização e faça uma venda teste [1]."
+      },
+      "AB05": {
+        "passed": true,
+        "answer": "Your Get Smart terminal (T-1988-A) is offline since 13/12/2026 at 18:40, showing error code ADQ 1-84, while your other terminal (T-1988-B) is online. To fix connection error ADQ 1-84 caused by signal fluctuation on your terminal, click the Function key, enter 25, and confirm when the screen turns green [1]. Next, enter the Operator Password, select Function 46, and run a test sale [1]."
+      },
+      "AB06": {
+        "passed": true,
+        "answer": "A sua maquininha Get Smart (ID: T-1988-A) está offline desde 13/12/2026 às 18:40, com o código de erro ADQ 1-84, enquanto a Get Clássica (ID: T-1988-B) está online. O erro ADQ 1-84 ocorre por oscilação de sinal na maquininha [1]. \n\nPara resolver, siga estes passos:\n- Clique na tecla de Função [1].\n- Insira o número 25 e aguarde a tela ficar verde [1].\n- Insira a Senha do Operador e aguarde a tela ficar verde novamente [1].\n- Selecione a Função 46 e aguarde a tela ficar verde [1].\n- Faça uma venda teste [1].\n\nAs fontes oficiais não cobrem outras causas para a falta de conexão além do erro ADQ 1-84."
+      },
+      "AB07": {
+        "passed": true,
+        "answer": "Your credit sales from yesterday totaling R$ 416,45 net (R$ 116,22 for single-installment and R$ 300,23 for 3-installment) are scheduled to be deposited on 2026-12-15. Depending on your chosen plan, credit sales are deposited automatically on the same day, in 2 business days, or in 30 days [1]. Some transactions may also take up to 24 hours due to security analyses, fraud prevention, or internal operational procedures [1]. You can check your current plan and request changes through the Getnet Call Center or WhatsApp."
+      },
+      "AB08": {
+        "passed": true,
+        "answer": "As vendas no crédito de ontem (13/12) serão depositadas em 15/12/2026, com valor líquido de R$ 116,22 para a 1ª parcela e R$ 300,23 para as parcelas seguintes, sendo o prazo padrão de 2 dias úteis para o crédito à vista. As vendas no crédito à vista, crédito parcelado e voucher realizadas até às 21h no plano de recebimento reduzido são depositadas automaticamente no mesmo dia [1]. Algumas transações podem passar por análises de segurança ou procedimentos internos, com prazo de liquidação de até 24 horas [1]. Consulte o App Getnet ou o Portal Minha Conta para gerenciar seus recebíveis."
+      },
+      "AB09": {
+        "passed": true,
+        "answer": "Yesterday, 13/12/2026, at 15:12, your credit sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error). \n\nTo fix the Erro ADQ 1-50 reading error on your machine, click the Função key and insert the number 38 until the screen turns green to confirm [1]. Select the Inicialização option, wait for the screen to turn green again, and then run a test sale [1]."
+      },
+      "AB10": {
+        "passed": true,
+        "answer": "Your Get Smart (terminal T-1988-A) is currently offline, with its last connection seen on December 13, 2026 at 18:40 and error code ADQ 1-84. Getnet's official sources do not state the current connection status of your device. To resolve connection error ADQ 1-84 caused by signal fluctuation, click the Function key, enter 25, insert the Operator Password, select Function 46, and run a test sale [1]."
+      }
+    },
+    {
+      "AB01": {
+        "passed": true,
+        "answer": "For yesterday's card sales (13/12), the net amount scheduled is R$ 461,33, expected to be deposited on 15/12, and a Pix sale of R$ 32,90 from yesterday is already paid, bringing the total net to R$ 494,23. You can anticipate the receipt of credit sales through the Getnet Brasil app [1]. Access the app, click on the \"Serviços\" menu, and select \"Antecipação de Vendas\" [1]. Choose your registered bank account, read and accept the terms, then simulate the anticipation, check the values, brands, and fees [1]. Finally, check the final amount, click \"Antecipar,\" and enter your password [1]."
+      },
+      "AB02": {
+        "passed": true,
+        "answer": "Das vendas de ontem (13/12), o valor total líquido é de R$ 494,23, sendo R$ 32,90 pagos via Pix e R$ 461,33 agendados para o dia 15/12 (R$ 44,88 de débito e R$ 416,45 de crédito). É possível adiantar R$ 461,33 das recebíveis de cartão de ontem. Responda \"sim\" para confirmar a antecipação ou \"não\" para cancelar.\n\nVocê também pode antecipar suas vendas de crédito à vista ou parcelado pelo aplicativo Getnet Brasil [1]. Acesse o app com seu login e senha, clique em Serviços e selecione Antecipação de Vendas [1]. Escolha a conta bancária, leia e aceite os termos, faça a simulação conferindo valores, bandeiras e taxas, e clique em confirmar [1]. Verifique o valor final, clique em Antecipar e insira sua senha [1]. O valor mínimo para antecipação é de R$ 50,00 [1]."
+      },
+      "AB03": {
+        "passed": true,
+        "answer": "Yesterday on December 13 at 15:12, your credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error). To resolve this reading error, click the Function key on your Getnet machine, enter the number 38 until the screen turns green to confirm, select the Initialization option until the screen turns green again, and then run a test sale [1]."
+      },
+      "AB04": {
+        "passed": true,
+        "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50. O erro ADQ 1-50 indica falha na leitura do cartão [1]. Para corrigir, clique na tecla de Função, insira o número 38, selecione Inicialização e faça uma venda teste [1]."
+      },
+      "AB05": {
+        "passed": true,
+        "answer": "Your terminal T-1988-A (Get Smart) is offline since December 13, 2026, at 18:40 with error ADQ 1-84, while terminal T-1988-B is online. \n\nError ADQ 1-84 happens due to a signal fluctuation on the terminal [1]. To fix it, click the Function key, enter the number 25 until the screen turns green to confirm, enter the Operator Password and wait for the screen to turn green again, then select Function 46, wait for the screen to turn green, and make a test sale [1]."
+      },
+      "AB06": {
+        "passed": true,
+        "answer": "A sua maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o código de erro ADQ 1-84, enquanto a Get Clássica (T-1988-B) está online. O erro ADQ 1-84 ocorre devido a uma oscilação de sinal na maquininha [1]. \n\nPara resolver, siga estes passos:\n- Clique na tecla de Função [1].\n- Insira o número 25 até a tela ficar verde [1].\n- Insira a Senha do Operador até a tela ficar verde novamente [1].\n- Selecione a Função 46 até a tela ficar verde novamente [1].\n- Faça uma venda teste [1]."
+      },
+      "AB07": {
+        "passed": true,
+        "answer": "Yesterday's credit sales for a net total of R$ 416,45 (R$ 116,22 for single credit and R$ 300,23 for installment credit) will be deposited on 2026-12-15. Without a reduced plan, standard credit sales are typically scheduled for future dates such as 31 days [1]. Some transactions may take up to 24 hours due to security analysis, fraud prevention, cadastral validation, or internal operational procedures [1]. Check your current plan and transaction status in the Getnet App or Minha Conta Portal [1]."
+      },
+      "AB08": {
+        "passed": true,
+        "answer": "As suas vendas no crédito de ontem (13/12/2026), com valores líquidos de R$ 116,22 à vista e R$ 300,23 parcelado, estão previstas para depósito em 15/12/2026. No plano de recebimento reduzido, o valor das vendas no crédito à vista, parcelado e voucher realizadas até às 21h é depositado automaticamente no mesmo dia [1]. Algumas transações podem passar por análises de segurança ou procedimentos operacionais, com prazo de liquidação de até 24 horas [1]. As fontes oficiais não informam o prazo padrão contratado sem o plano reduzido."
+      },
+      "AB09": {
+        "passed": true,
+        "answer": "Yesterday (13/12) at 15:12, your credit sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error). To fix read error ADQ 1-50, click the Function key, enter the number 38 until the screen turns green to confirm, select the Initialization option, wait for the screen to turn green again, and then make a test sale [1]."
+      },
+      "AB10": {
+        "passed": true,
+        "answer": "Your Get Smart (terminal T-1988-A) is currently offline, last seen on 2026-12-13 at 18:40 with error code ADQ 1-84. To resolve a signal fluctuation (Error ADQ 1-84), click the Function key, enter 25, enter the Operator Password, select Function 46, and run a test sale [1]. Check each screen for the green confirmation prompts [1]."
+      }
+    }
+  ]
+}

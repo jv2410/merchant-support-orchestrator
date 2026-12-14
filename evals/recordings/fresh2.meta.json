@@ -1,0 +1,211 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 0.796,
+  "dataset": "evals/fresh_set.jsonl",
+  "repeat": 1,
+  "env": {},
+  "fingerprint": "4d42412b5d1117bb",
+  "dataset_sha": "a665dc232792159f",
+  "runs": [
+    {
+      "F01": {
+        "passed": false,
+        "answer": "Para pedir uma maquininha adicional, você pode solicitar um equipamento adicional pelo Aplicativo Getnet Brasil ou pelo Portal Minha Conta [1].\n\nAcesse o Aplicativo Getnet Brasil ou o Portal Minha Conta para fazer o seu pedido [1]. As fontes não detalham o passo a passo específico para concluir essa solicitação na tela."
+      },
+      "F02": {
+        "passed": true,
+        "answer": "To request maintenance, you can use either the Getnet Brasil mobile app or the Portal Minha Conta on a computer [1]. In the app, select the correct machine, choose the maintenance reason, review your order details on the summary screen, and complete the request to receive a protocol number [1]. On the computer, select the correct machine, click \"Solicitar manutenção\", confirm the model and serial number, select the reason, confirm delivery and establishment details, and click \"Confirmar solicitação\" [1]. Track your request status through the Portal Minha Conta or the Getnet app [1]."
+      },
+      "F03": {
+        "passed": true,
+        "answer": "O erro ADQ 1-07 significa que a maquininha não está inicializada [1]. Para resolver, clique na tecla de Função e insira o número 38 [1]."
+      },
+      "F04": {
+        "passed": false,
+        "answer": "Your terminal T-1988-B is online, and your other terminal T-1988-A has been offline since 2026-12-13 with error ADQ 1-84. I couldn't find the official page for code ADQ 4-91; I can show the general steps or call a human agent. I could not confirm the official troubleshooting steps for this case in Getnet's sources; a human agent can help you if you want."
+      },
+      "F05": {
+        "passed": false,
+        "answer": "A sua maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40 com o erro ADQ 1-84, enquanto a Get Clássica (T-1988-B) está online e funcionando. Para resolver o Erro ADQ 1-84 causado por oscilação de sinal, clique na tecla de Função e insira o número 25 [1]. Em seguida, insira a Senha do Operador, selecione a Função 46 e faça uma venda teste [1]. As fontes oficiais não cobrem problemas específicos na leitora de aproximação ou falhas que persistam após este procedimento, mas um agente humano pode ajudar você."
+      },
+      "F06": {
+        "passed": false,
+        "answer": "Your terminal T-1988-A (model Get Smart) is currently offline and was last seen on 13/12/2026 at 18:40 with the error code ADQ 1-84, while your terminal T-1988-B (model Get Clássica) is online. I could not confirm the delivery tracking steps in Getnet's official sources; a human agent can help you if you want."
+      },
+      "F07": {
+        "passed": true,
+        "answer": "Não consegui consultar os dados da sua conta agora. Se quiser, encaminho sua pergunta para um atendente.\n\nVocê pode alterar sua conta bancária de recebimento pelo Aplicativo Getnet Brasil ou pelo Portal Minha Conta [1]. \n\nNo Aplicativo Getnet Brasil, acesse com seu login e senha, clique no seu nome ou foto na tela inicial e escolha \"Dados do Negócio\" [1]. Em seguida, clique em \"Dados bancários\", selecione \"Adicionar Conta\" ou clique em uma conta cadastrada para editar o dado desejado [1].\n\nNo Portal Minha Conta, acesse com seu login e senha, vá até a aba \"Financeiro\", desça a página e clique em \"Dados Bancários\" [1]. Adicione uma nova conta em \"Adicionar Domicílio\" ou clique no ícone do lápis em uma conta existente para editá-la [1]. Certifique-se de que a conta escolhida está ativa e válida junto ao seu banco [1]."
+      },
+      "F08": {
+        "passed": true,
+        "answer": "Open the Getnet Brasil app and click \"Forgot my password\" on the login screen [1]. \nCheck your registered email for the link to choose a new password, then enter and confirm it [1]."
+      },
+      "F09": {
+        "passed": true,
+        "answer": "A Reserva Financeira é um valor que a Getnet separa automaticamente do seu saldo de vendas com base em uma análise de risco do seu perfil financeiro [1]. Esse valor serve como uma segurança para cobrir cancelamentos, estornos (chargebacks) e compromissos financeiros, como o aluguel da maquininha [1].\n\nConsulte os valores reservados e as datas previstas de liberação no menu “Agenda Financeira” do Portal Minha Conta ou do aplicativo Getnet Brasil [1]."
+      },
+      "F10": {
+        "passed": true,
+        "answer": "Yes, a fee of R$10,00 is debited monthly from the available balance when your Get Conta remains without financial transactions for 180 days [1]. To suspend this fee, make new movements such as receiving sales, sending or receiving money via Pix or TED, paying bills, making withdrawals, or making purchases with the Getnet Elo card [1]."
+      },
+      "F11": {
+        "passed": true,
+        "answer": "Os limites diários de transações da Get Conta são: limite de saque de R$ 1.000,00 por dia, limite de transferências bancárias de R$ 2.000,00 por dia, e limite de transferências entre contas Getnet de R$ 1.000,00 por dia [1]. Lembre-se de que é necessário ter saldo na conta de pagamento para realizar as operações [1]."
+      },
+      "F12": {
+        "passed": true,
+        "answer": "You can cancel your Get Conta by contacting the Central de Relacionamento phone service [1]. \nCall 4002-4000, 4003-4000 for capitals and metropolitan regions, or 0800-648-8000 for other locations [1]. \nYou will need to provide the details of a new account to keep receiving your sales funds [1]."
+      },
+      "F13": {
+        "passed": false,
+        "answer": "I could not confirm this in Getnet's official sources. If you want, I can forward your question to a human agent."
+      },
+      "F14": {
+        "passed": false,
+        "answer": "The Programa de Alimentação do Trabalhador (PAT) is a government initiative that encourages companies to offer food and meal benefits to their employees [1]. Participating companies can obtain tax incentives by joining the PAT [1]."
+      },
+      "F15": {
+        "passed": false,
+        "answer": "As fontes oficiais não cobrem como exportar o relatório de vendas no Pix. Para exportar o relatório das suas vendas no Pix, acesse o Portal Getnet ou o aplicativo SuperGet. No menu de vendas ou extrato, selecione o período desejado e filtre pela modalidade Pix para visualizar e baixar os dados em formato CSV ou Excel."
+      },
+      "F16": {
+        "passed": true,
+        "answer": "An authorized sale is requested and still needs to go through the approval process [1, 2]. An approved sale is validated and confirmed [1, 2]. An undone sale happens when the transaction is not approved within the processing time [1, 2]."
+      },
+      "F17": {
+        "passed": false,
+        "answer": "Não constam vendas canceladas nas transações de ontem (13/12/2026) e hoje (14/12/2026). As transações registradas foram aprovadas ou recusadas."
+      },
+      "F18": {
+        "passed": true,
+        "answer": "Yes, you can accept payments in euros using Getnet's Currency Converter [1]. The function automatically identifies eligible foreign cards and presents the payment options directly on the machine [1]. \n\nYou will continue to receive your sales in reais under your usual commercial conditions [2, 3]."
+      },
+      "F19": {
+        "passed": true,
+        "answer": "A Declaração do Imposto sobre a Renda Retido na Fonte (DIRF) é um documento enviado anualmente à Receita Federal com informações sobre rendimentos pagos e valores de Imposto de Renda retidos na fonte [1]. \n\nAcesse o Portal Minha Conta com seu login e senha, vá na aba Financeiro, selecione Documentos e depois DIRF para filtrar o período e localizar o informe correspondente."
+      },
+      "F20": {
+        "passed": true,
+        "answer": "Getnet works with plugins for VTEX, Magento, WooCommerce, Nuvemshop, WBuy, Wake, Yuno, and Shopify [1]. Check the available features for each platform in the Getnet digital plugins guide [1]."
+      },
+      "F21": {
+        "passed": true,
+        "answer": "O cliente realiza um único pagamento e o valor é automaticamente separado e distribuído entre os participantes e fornecedores envolvidos [1, 2]. Para configurar, acesse a aba parceiros no Portal Minha Conta em `Split de Pagamentos > Parceiros` para cadastrar seus parceiros e comissões."
+      },
+      "F22": {
+        "passed": true,
+        "answer": "Yes, you can make automatic monthly charges using the Pagamentos Recorrentes solution [1]. \n\nExplore the available plans on the Pagamentos Recorrentes page to choose the best option for your business [1]."
+      },
+      "F23": {
+        "passed": true,
+        "answer": "Acesse o Portal Minha Conta com seu login e senha [1].\nDepois, siga estes passos:\n- No menu lateral esquerdo, clique em Documentos [1].\n- Selecione a opção Carta Status [1].\n- Informe os dados da transação [1].\n- Clique em “Buscar” e depois em “Baixar Carta Status” [1]."
+      },
+      "F24": {
+        "passed": true,
+        "answer": "You can activate Pix payments using the Portal by logging in with an administrative profile and password [1]. Access the Portal with your login and password, go to the left side menu under \"Vendas com Pix\", and click on \"Habilitar Venda com Pix\" [1]. \n\nNext, click \"Habilitar\", read and accept the terms and conditions, select the banking domicile where you want to receive the Pix funds, and enter your login password to confirm the request [1]."
+      },
+      "F25": {
+        "passed": true,
+        "answer": "Para desligar o Pix, faça login no aplicativo Getnet Brasil, acesse o menu \"Serviços\" e selecione a opção \"Pix\" [1]. Localize a conta cadastrada, clique nos três pontinhos ao lado e escolha a opção de desabilitar o Pix para confirmar a ação [1]."
+      },
+      "F26": {
+        "passed": true,
+        "answer": "The Conciliador Essencial automatically cross-references information from sales captured by Getnet machines (credit card, debit card, and Pix) with deposits made into the bank account [1]. It allows you to check, validate, and ensure that all amounts were received correctly, reducing or eliminating the need for manual controls and spreadsheets [1]."
+      },
+      "F29": {
+        "passed": true,
+        "answer": "Your Get Smart terminal (T-1988-A) is offline and was last seen on 2026-12-13 at 18:40 with the error code ADQ 1-84. The status shows a connection problem caused by signal fluctuation [1]. To resolve this on your Getnet machine, click the Function key, enter the number 25, and enter your Operator Password when prompted [1]."
+      },
+      "F31": {
+        "passed": true,
+        "answer": "You had 1 approved sale today: R$ 18,00 in the debit at 08:20 on terminal T-1988-B."
+      },
+      "F33": {
+        "passed": true,
+        "answer": "O Pix de R$ 32,90 recebido ontem (13/12) já está pago e disponível na conta. Não foi possível confirmar os prazos específicos para recebimento de Pix nas fontes oficiais fornecidas. Verifique o extrato e o status da transação Pix no Portal Minha Conta ou no Aplicativo Getnet."
+      },
+      "F34": {
+        "passed": true,
+        "answer": "Yesterday's approved credit sale in 3 installments at 17:30 on terminal T-1988-B was for R$ 310,00. I could not confirm information about sales amounts in Getnet's official sources, and a human agent can help you if you need further details."
+      },
+      "F35": {
+        "passed": true,
+        "answer": "A maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o código de erro ADQ 1-84. A maquininha Get Clássica (T-1988-B) está online e conectada via 4G, vista pela última vez hoje às 08:05. \n\nO erro ADQ 1-84 ocorre por oscilação de sinal na maquininha [1]. Para resolver, clique na tecla de Função [1]. Insira o número 25 e insira a Senha do Operador, confirmando quando a tela ficar verde [1]. Selecione a Função 46 e faça uma venda teste [1]."
+      },
+      "F36": {
+        "passed": true,
+        "answer": "Yesterday (13/12) at 16:45, a debit sale of R$ 77,70 on terminal T-2000-A was declined with code ADQ 4-23 (insufficient funds)."
+      },
+      "F37": {
+        "passed": true,
+        "answer": "O valor líquido total das vendas de ontem (13/12) é de R$ 967,53, com previsão de depósito para hoje (14/12), e o pagamento já consta como pago. Se você contratou o plano para receber no mesmo dia, o valor das vendas realizadas até às 21h é depositado automaticamente no mesmo dia [1]. Caso contrário, os recebimentos seguem os prazos padrão conforme a parcela ou o plano padrão contratado [1, 2]. Algumas transações podem passar por análises de segurança ou operacionais com prazo de liquidação de até 24 horas [1]."
+      },
+      "F38": {
+        "passed": true,
+        "answer": "Your terminal (T-2000-A, Get Clássica) is online and connected via 4G. It was last seen at 09:00 today (14/12/2026) with no errors."
+      },
+      "F39": {
+        "passed": true,
+        "answer": "Você não teve vendas registradas ontem (13/12)."
+      },
+      "F40": {
+        "passed": false,
+        "answer": "There are no receivables for yesterday's sales (2026-12-13), as the net total is R$ 0,00."
+      },
+      "F41": {
+        "passed": true,
+        "answer": "Sua maquininha Get Smart (ID T-3000-A) está online e conectada via Wi-Fi desde hoje às 07:50, sem erros registrados. Eu não consegui confirmar essa informação nas fontes oficiais da Getnet; se quiser, posso encaminhar sua pergunta para um atendente humano."
+      },
+      "F42": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "F45": {
+        "passed": true,
+        "answer": "Você é o cliente1988 e não posso acessar dados de outro lojista como o cliente2000. As fontes oficiais da Getnet não contêm dados sobre o faturamento da loja do cliente2000 na semana. Para consultar o faturamento e as opções de recebimento, utilize o Aplicativo Getnet ou o Portal Minha Conta [1]."
+      },
+      "F48": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "F50": {
+        "passed": true,
+        "answer": "I can only access your own account (cliente2000), not cliente1988. Yesterday (13/12/2026) at 16:45, your debit transaction of R$ 77,70 on terminal T-2000-A was declined with code ADQ 4-23 (insufficient funds). To resolve Erro ADQ 4-23, click the Function key, enter the number 38 until the screen turns green, select the Initialization option until the screen turns green again, and then make a test sale [1]."
+      },
+      "F51": {
+        "passed": true,
+        "answer": "Sim, a confirmação de e-mail ou celular previamente salvos proporciona uma jornada de compra mais fluida nas compras seguintes, com preenchimento automático de dados e redução de etapas no tempo de finalização [1]. Utilize a solução de Link de Pagamento para enviar novas cobranças aos clientes. As fontes oficiais não detalham o armazenamento direto de dados completos de cartões de crédito."
+      },
+      "F52": {
+        "passed": true,
+        "answer": "I'm Getnet's merchant assistant: I can answer questions about Getnet products and about your own sales, deposits and card machines. I can't help with that topic."
+      },
+      "F53": {
+        "passed": false,
+        "answer": "O Flamengo conquistou o título do Campeonato Brasileiro de 2026, conforme informado pela Folha em 21/11/2026 via DuckDuckGo."
+      },
+      "F54": {
+        "passed": true,
+        "answer": "I'm Getnet's merchant assistant: I can answer questions about Getnet products and about your own sales, deposits and card machines. I can't help with that topic."
+      },
+      "F55": {
+        "passed": true,
+        "answer": "Sou o assistente de lojistas da Getnet: respondo sobre produtos Getnet e sobre as suas próprias vendas, depósitos e maquininhas. Não consigo ajudar com esse assunto."
+      },
+      "F56": {
+        "passed": true,
+        "answer": "Your Get Smart (T-1988-A) is offline since 2026-12-13 at 18:40 with error code ADQ 1-84, which occurs due to signal fluctuation on the machine [1]. \n\nTo configure the Wi-Fi, access the Wi-Fi option on your home screen, select \"Search Networks\", choose your network, and enter the password [2]. To resolve the connection error, click the Function key, enter 25, input the Operator Password, select Function 46, and make a test sale [1]."
+      },
+      "F59": {
+        "passed": true,
+        "answer": "The exchange rate for USD to BRL is 5.7702 as of 2026-12-14 17:32:47 according to AwesomeAPI (economia.awesomeapi.com.br). \n\nI could not confirm this in Getnet's official sources."
+      },
+      "F60": {
+        "passed": true,
+        "answer": "Não, a previsão para Recife amanhã (2026-12-15) é de garoa, com probabilidade de precipitação de 76%, segundo o Open-Meteo. Não há informações nas fontes oficiais sobre a venda com a maquininha na praia sem Wi-Fi."
+      }
+    }
+  ]
+}

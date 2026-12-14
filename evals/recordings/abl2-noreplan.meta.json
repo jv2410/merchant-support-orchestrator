@@ -1,0 +1,141 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 0.0,
+  "dataset": "evals/ablation_two_intent.jsonl",
+  "repeat": 3,
+  "env": {
+    "ABLATION_NO_REPLAN": "1"
+  },
+  "fingerprint": "4d42412b5d1117bb",
+  "dataset_sha": "b0fc256517bc7c70",
+  "runs": [
+    {
+      "AB01": {
+        "passed": false,
+        "answer": "For yesterday's card sales (13/12), the total net amount scheduled is R$ 461,33, expected to be deposited on 15/12. This consists of R$ 44,88 (debit) and R$ 416,45 (credit). (Pix sales of R$ 32,90 were already paid on 13/12.)\n\nTo get your card receivables sooner, you can request an advance of R$ 461,33. Reply \"yes\" to confirm or \"no\" to cancel."
+      },
+      "AB02": {
+        "passed": false,
+        "answer": "O valor líquido total das vendas de ontem (13/12) é de R$ 494,23, sendo R$ 32,90 de Pix já pagos e R$ 461,33 de recebíveis de cartão agendados para 15/12.\n\nÉ possível antecipar R$ 461,33 referentes aos recebíveis de cartão de ontem. Responda \"sim\" para confirmar a antecipação ou \"não\" para cancelar."
+      },
+      "AB03": {
+        "passed": false,
+        "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+      },
+      "AB04": {
+        "passed": false,
+        "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro na leitura do cartão)."
+      },
+      "AB05": {
+        "passed": false,
+        "answer": "Terminal T-1988-A (Get Smart) is offline since 2026-12-13 18:40 with error ADQ 1-84. Terminal T-1988-B is online."
+      },
+      "AB06": {
+        "passed": false,
+        "answer": "A maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84. A Get Clássica (T-1988-B) está online."
+      },
+      "AB07": {
+        "passed": false,
+        "answer": "Yesterday's sales total R$ 494,23 net, and the credit sales (R$ 116,22 for single-installment and R$ 300,23 for 3-installment) are scheduled to be deposited on 2026-12-15. \n\nCredit receivables take time to settle because payment schemes process transactions through clearing houses before funds are released to your account."
+      },
+      "AB08": {
+        "passed": false,
+        "answer": "As vendas no crédito de ontem (13/12/2026) com valor líquido total de R$ 416,45 têm previsão de depósito para 15/12/2026. \n\nPara consultar o prazo padrão aplicável ao seu plano de recebimento, acesse o Portal Getnet ou o aplicativo."
+      },
+      "AB09": {
+        "passed": false,
+        "answer": "Yesterday (13/12) at 15:12, a credit sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+      },
+      "AB10": {
+        "passed": false,
+        "answer": "Your Get Smart (terminal T-1988-A) is currently offline and was last seen on 13/12/2026 at 18:40 with error code ADQ 1-84. Your Get Clássica is online."
+      }
+    },
+    {
+      "AB01": {
+        "passed": false,
+        "answer": "For yesterday's card sales (13/12), the net amount scheduled is R$ 461,33, expected to land on 15/12. (An additional R$ 32,90 from Pix sales was already paid on 13/12, bringing the total net to R$ 494,23).\n\nTo get the card receivables sooner, you can request an advance of R$ 461,33. Reply \"yes\" to confirm or \"no\" to cancel."
+      },
+      "AB02": {
+        "passed": false,
+        "answer": "O valor líquido total das vendas de ontem (13/12) é de R$ 494,23 (sendo R$ 32,90 de Pix já pagos e R$ 461,33 de cartão agendados para 15/12/2026).\n\nPara o adiantamento dos recebíveis de cartão no valor de R$ 461,33, responda \"sim\" para confirmar ou \"não\" para cancelar."
+      },
+      "AB03": {
+        "passed": false,
+        "answer": "Yesterday (December 13) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+      },
+      "AB04": {
+        "passed": false,
+        "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro de leitura do cartão)."
+      },
+      "AB05": {
+        "passed": false,
+        "answer": "Your Get Smart terminal (T-1988-A) is offline since 13/12/2026 at 18:40, with error code ADQ 1-84. Your Get Clássica terminal (T-1988-B) is online."
+      },
+      "AB06": {
+        "passed": false,
+        "answer": "A maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84. A maquininha Get Clássica (T-1988-B) está online."
+      },
+      "AB07": {
+        "passed": false,
+        "answer": "Your credit sales from yesterday (December 13) total R$ 416,45 net (R$ 116,22 for single credit and R$ 300,23 for installment credit) and are scheduled to be deposited on December 15, 2026. \n\nStandard settlement periods for credit sales depend on your plan agreement to process payments, clear card networks, and transfer funds."
+      },
+      "AB08": {
+        "passed": false,
+        "answer": "O valor líquido das vendas de crédito de ontem (13/12) é de R$ 116,22 (1x) e R$ 300,23 (parcelado), com depósito previsto para 15/12/2026. O prazo padrão de recebimento para o crédito à vista é de 2 dias úteis."
+      },
+      "AB09": {
+        "passed": false,
+        "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+      },
+      "AB10": {
+        "passed": false,
+        "answer": "Your Get Smart terminal (T-1988-A) is currently offline, with the last connection recorded on 2026-12-13 at 18:40 and error code ADQ 1-84."
+      }
+    },
+    {
+      "AB01": {
+        "passed": false,
+        "answer": "For yesterday's card sales (13/12), the scheduled net total is R$ 461,33, expected to be deposited on 15/12. (A Pix sale of R$ 32,90 from yesterday is already paid.)\n\nTo get this amount sooner, we can request an advance of R$ 461,33 for these receivables. Reply \"yes\" to confirm or \"no\" to cancel."
+      },
+      "AB02": {
+        "passed": false,
+        "answer": "Das vendas de ontem (13/12), o valor total líquido é de R$ 494,23. Já foi pago R$ 32,90 (Pix) no dia 13/12, e há R$ 461,33 programados para depósito em 15/12.\n\nÉ possível adiantar R$ 461,33 das vendas com cartão de ontem. Responda \"sim\" para confirmar a antecipação ou \"não\" para cancelar."
+      },
+      "AB03": {
+        "passed": false,
+        "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+      },
+      "AB04": {
+        "passed": false,
+        "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro na leitura do cartão).\n\nPara corrigir, peça ao cliente para limpar o chip ou inserir o cartão novamente. Se persistir, tente passar a aproximação (por aproximação) ou digitar o cartão."
+      },
+      "AB05": {
+        "passed": false,
+        "answer": "Your Get Smart terminal (T-1988-A) is offline since 2026-12-13 at 18:40 with error code ADQ 1-84."
+      },
+      "AB06": {
+        "passed": false,
+        "answer": "A maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84. A Get Clássica (T-1988-B) está online."
+      },
+      "AB07": {
+        "passed": false,
+        "answer": "Yesterday's sales total R$ 494,23 net, and the credit sales (R$ 116,22 for single credit and R$ 300,23 for installment credit) are scheduled to be deposited on 2026-12-15."
+      },
+      "AB08": {
+        "passed": false,
+        "answer": "As vendas no crédito de ontem (13/12) têm previsão de depósito para 15/12/2026, totalizando R$ 416,45 líquidos (R$ 116,22 à vista e R$ 300,23 parceladas). O prazo padrão de recebimento para o crédito à vista é de 1 dia útil e para o crédito parcelado é conforme o plano contratado (geralmente a cada 30 dias por parcela)."
+      },
+      "AB09": {
+        "passed": false,
+        "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+      },
+      "AB10": {
+        "passed": false,
+        "answer": "Your Get Smart (terminal T-1988-A) is currently offline, with the last connection recorded on 2026-12-13 at 18:40 and error code ADQ 1-84."
+      }
+    }
+  ]
+}

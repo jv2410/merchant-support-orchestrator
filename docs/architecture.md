@@ -2,6 +2,22 @@
 
 [← README](../README.md)
 
+## Example response
+
+```json
+{
+  "answer": "For yesterday's sales your total net amount is R$ 494,23 ... [1]",
+  "conversation_id": "…",
+  "mode": "full",
+  "route": ["guard", "router", "support", "knowledge", "verifier", "synthesizer"],
+  "tools_used": ["get_receivables"],
+  "sources": [{"title": "Plano de recebimento reduzido", "url": "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido"}],
+  "handoff": null,
+  "trace_id": "…",
+  "latency_ms": 5308
+}
+```
+
 ## Life of a request
 
 1. **API**: the `X-API-Key` is resolved (keys stored hashed). 401 if missing or invalid; 403 `identity_mismatch` if the body's `user_id` is another merchant. The merchant id in the graph state comes from the key.

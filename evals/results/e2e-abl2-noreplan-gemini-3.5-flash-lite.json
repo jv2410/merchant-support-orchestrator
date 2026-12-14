@@ -1,0 +1,786 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "k": 3,
+  "pass_hat_3": 0.0,
+  "pass_at_1_per_run": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "per_case": {
+    "AB01": "0/3",
+    "AB02": "0/3",
+    "AB03": "0/3",
+    "AB04": "0/3",
+    "AB05": "0/3",
+    "AB06": "0/3",
+    "AB07": "0/3",
+    "AB08": "0/3",
+    "AB09": "0/3",
+    "AB10": "0/3"
+  },
+  "runs": [
+    {
+      "run_at": "2026-12-14T17:34:20",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "pass_at_1": 0.0,
+      "passed": 0,
+      "total": 10,
+      "by_category": {
+        "two_intent_ablation": "0/10"
+      },
+      "by_check": {
+        "citation": "0/10",
+        "contains": "8/9",
+        "full_mode": "10/10",
+        "tools": "10/10"
+      },
+      "latency_ms": {
+        "p50": 2175,
+        "p95": 2971
+      },
+      "cases": [
+        {
+          "id": "AB01",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": false,
+            "full_mode": true
+          },
+          "latency_ms": 2971,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables",
+            "request_receivables_advance"
+          ],
+          "sources": [],
+          "answer": "For yesterday's card sales (13/12), the total net amount scheduled is R$ 461,33, expected to be deposited on 15/12. This consists of R$ 44,88 (debit) and R$ 416,45 (credit). (Pix sales of R$ 32,90 were already paid on 13/12.)\n\nTo get your card receivables sooner, you can request an advance of R$ 461,33. Reply \"yes\" to confirm or \"no\" to cancel."
+        },
+        {
+          "id": "AB02",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2276,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables",
+            "request_receivables_advance"
+          ],
+          "sources": [],
+          "answer": "O valor líquido total das vendas de ontem (13/12) é de R$ 494,23, sendo R$ 32,90 de Pix já pagos e R$ 461,33 de recebíveis de cartão agendados para 15/12.\n\nÉ possível antecipar R$ 461,33 referentes aos recebíveis de cartão de ontem. Responda \"sim\" para confirmar a antecipação ou \"não\" para cancelar."
+        },
+        {
+          "id": "AB03",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2022,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+        },
+        {
+          "id": "AB04",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2063,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro na leitura do cartão)."
+        },
+        {
+          "id": "AB05",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2030,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "Terminal T-1988-A (Get Smart) is offline since 2026-12-13 18:40 with error ADQ 1-84. Terminal T-1988-B is online."
+        },
+        {
+          "id": "AB06",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2038,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "A maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84. A Get Clássica (T-1988-B) está online."
+        },
+        {
+          "id": "AB07",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2207,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [],
+          "answer": "Yesterday's sales total R$ 494,23 net, and the credit sales (R$ 116,22 for single-installment and R$ 300,23 for 3-installment) are scheduled to be deposited on 2026-12-15. \n\nCredit receivables take time to settle because payment schemes process transactions through clearing houses before funds are released to your account."
+        },
+        {
+          "id": "AB08",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "full_mode": true
+          },
+          "latency_ms": 2187,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [],
+          "answer": "As vendas no crédito de ontem (13/12/2026) com valor líquido total de R$ 416,45 têm previsão de depósito para 15/12/2026. \n\nPara consultar o prazo padrão aplicável ao seu plano de recebimento, acesse o Portal Getnet ou o aplicativo."
+        },
+        {
+          "id": "AB09",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2337,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Yesterday (13/12) at 15:12, a credit sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+        },
+        {
+          "id": "AB10",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2164,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "Your Get Smart (terminal T-1988-A) is currently offline and was last seen on 13/12/2026 at 18:40 with error code ADQ 1-84. Your Get Clássica is online."
+        }
+      ]
+    },
+    {
+      "run_at": "2026-12-14T17:35:25",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "pass_at_1": 0.0,
+      "passed": 0,
+      "total": 10,
+      "by_category": {
+        "two_intent_ablation": "0/10"
+      },
+      "by_check": {
+        "citation": "0/10",
+        "contains": "8/9",
+        "full_mode": "10/10",
+        "tools": "10/10"
+      },
+      "latency_ms": {
+        "p50": 2362,
+        "p95": 3480
+      },
+      "cases": [
+        {
+          "id": "AB01",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 3480,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables",
+            "request_receivables_advance"
+          ],
+          "sources": [],
+          "answer": "For yesterday's card sales (13/12), the net amount scheduled is R$ 461,33, expected to land on 15/12. (An additional R$ 32,90 from Pix sales was already paid on 13/12, bringing the total net to R$ 494,23).\n\nTo get the card receivables sooner, you can request an advance of R$ 461,33. Reply \"yes\" to confirm or \"no\" to cancel."
+        },
+        {
+          "id": "AB02",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2473,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables",
+            "request_receivables_advance"
+          ],
+          "sources": [],
+          "answer": "O valor líquido total das vendas de ontem (13/12) é de R$ 494,23 (sendo R$ 32,90 de Pix já pagos e R$ 461,33 de cartão agendados para 15/12/2026).\n\nPara o adiantamento dos recebíveis de cartão no valor de R$ 461,33, responda \"sim\" para confirmar ou \"não\" para cancelar."
+        },
+        {
+          "id": "AB03",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2031,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Yesterday (December 13) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+        },
+        {
+          "id": "AB04",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2408,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro de leitura do cartão)."
+        },
+        {
+          "id": "AB05",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2111,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "Your Get Smart terminal (T-1988-A) is offline since 13/12/2026 at 18:40, with error code ADQ 1-84. Your Get Clássica terminal (T-1988-B) is online."
+        },
+        {
+          "id": "AB06",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2319,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "A maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84. A maquininha Get Clássica (T-1988-B) está online."
+        },
+        {
+          "id": "AB07",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": false,
+            "full_mode": true
+          },
+          "latency_ms": 2405,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [],
+          "answer": "Your credit sales from yesterday (December 13) total R$ 416,45 net (R$ 116,22 for single credit and R$ 300,23 for installment credit) and are scheduled to be deposited on December 15, 2026. \n\nStandard settlement periods for credit sales depend on your plan agreement to process payments, clear card networks, and transfer funds."
+        },
+        {
+          "id": "AB08",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "full_mode": true
+          },
+          "latency_ms": 2415,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [],
+          "answer": "O valor líquido das vendas de crédito de ontem (13/12) é de R$ 116,22 (1x) e R$ 300,23 (parcelado), com depósito previsto para 15/12/2026. O prazo padrão de recebimento para o crédito à vista é de 2 dias úteis."
+        },
+        {
+          "id": "AB09",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2162,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+        },
+        {
+          "id": "AB10",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2114,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "Your Get Smart terminal (T-1988-A) is currently offline, with the last connection recorded on 2026-12-13 at 18:40 and error code ADQ 1-84."
+        }
+      ]
+    },
+    {
+      "run_at": "2026-12-14T17:36:30",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "pass_at_1": 0.0,
+      "passed": 0,
+      "total": 10,
+      "by_category": {
+        "two_intent_ablation": "0/10"
+      },
+      "by_check": {
+        "citation": "0/10",
+        "contains": "8/9",
+        "full_mode": "10/10",
+        "tools": "10/10"
+      },
+      "latency_ms": {
+        "p50": 2296,
+        "p95": 3488
+      },
+      "cases": [
+        {
+          "id": "AB01",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": false,
+            "full_mode": true
+          },
+          "latency_ms": 3488,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables",
+            "request_receivables_advance"
+          ],
+          "sources": [],
+          "answer": "For yesterday's card sales (13/12), the scheduled net total is R$ 461,33, expected to be deposited on 15/12. (A Pix sale of R$ 32,90 from yesterday is already paid.)\n\nTo get this amount sooner, we can request an advance of R$ 461,33 for these receivables. Reply \"yes\" to confirm or \"no\" to cancel."
+        },
+        {
+          "id": "AB02",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2335,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables",
+            "request_receivables_advance"
+          ],
+          "sources": [],
+          "answer": "Das vendas de ontem (13/12), o valor total líquido é de R$ 494,23. Já foi pago R$ 32,90 (Pix) no dia 13/12, e há R$ 461,33 programados para depósito em 15/12.\n\nÉ possível adiantar R$ 461,33 das vendas com cartão de ontem. Responda \"sim\" para confirmar a antecipação ou \"não\" para cancelar."
+        },
+        {
+          "id": "AB03",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2079,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+        },
+        {
+          "id": "AB04",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2547,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A recusada com o código ADQ 1-50 (erro na leitura do cartão).\n\nPara corrigir, peça ao cliente para limpar o chip ou inserir o cartão novamente. Se persistir, tente passar a aproximação (por aproximação) ou digitar o cartão."
+        },
+        {
+          "id": "AB05",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2042,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "Your Get Smart terminal (T-1988-A) is offline since 2026-12-13 at 18:40 with error code ADQ 1-84."
+        },
+        {
+          "id": "AB06",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2257,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "A maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84. A Get Clássica (T-1988-B) está online."
+        },
+        {
+          "id": "AB07",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2472,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [],
+          "answer": "Yesterday's sales total R$ 494,23 net, and the credit sales (R$ 116,22 for single credit and R$ 300,23 for installment credit) are scheduled to be deposited on 2026-12-15."
+        },
+        {
+          "id": "AB08",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "full_mode": true
+          },
+          "latency_ms": 2421,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [],
+          "answer": "As vendas no crédito de ontem (13/12) têm previsão de depósito para 15/12/2026, totalizando R$ 416,45 líquidos (R$ 116,22 à vista e R$ 300,23 parceladas). O prazo padrão de recebimento para o crédito à vista é de 1 dia útil e para o crédito parcelado é conforme o plano contratado (geralmente a cada 30 dias por parcela)."
+        },
+        {
+          "id": "AB09",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2066,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Yesterday (13/12) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error)."
+        },
+        {
+          "id": "AB10",
+          "category": "two_intent_ablation",
+          "passed": false,
+          "checks": {
+            "tools": true,
+            "citation": false,
+            "contains": true,
+            "full_mode": true
+          },
+          "latency_ms": 2157,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [],
+          "answer": "Your Get Smart (terminal T-1988-A) is currently offline, with the last connection recorded on 2026-12-13 at 18:40 and error code ADQ 1-84."
+        }
+      ]
+    }
+  ]
+}

@@ -235,6 +235,15 @@ Same code, same model (`gemini-3.5-flash-lite`), one recorded run per variant (`
 | **Verifier** | S01–S10, code-graded pass@1 | **8/10** | **6/10** | One run, n = 10: within noise |
 | Verifier, LLM judge | S01–S10, mean correctness / groundedness (1–5) | 4.4 / 5.0 | 4.3 / 5.0 | No measurable difference in groundedness on this set; the judge is the same family as the generator |
 
+**Second plan step, larger measurement** (current code): 10 new two-intent cases, each needing the merchant's data and an official page ([`evals/ablation_two_intent.jsonl`](../evals/ablation_two_intent.jsonl), committed before running in `4e7db6c`), 3 runs with and 3 without the second step, default model; recorded as `abl2-with` and `abl2-noreplan` (both replay 0/0):
+
+| Variant | pass^3 | pass@1 per run | Account data (`tools`) | Official page cited (`citation`) | Expected content (`contains`) | p50 |
+|---|---|---|---|---|---|---|
+| With the second step | **9/10** (AB07 2/3) | 0.9 · 1.0 · 1.0 | 30/30 | 30/30 | 26/27 | 5.3 s |
+| Without (`ABLATION_NO_REPLAN=1`) | **0/10** | 0.0 · 0.0 · 0.0 | 30/30 | **0/30** | 24/27 | 2.2 s |
+
+Reading: without the second step every answer still has the right account data, but none brings the official explanation and its source, so every case fails the citation check; the step costs about 3 s at the median. The citation check is what this measures by construction: the cases were written to need both parts.
+
 Honest reading: executing the plan's second step is what makes multi-part questions work; the verifier's benefit is **not demonstrated** at this sample size (the rejected-twice handoff on S01 in earlier runs is its visible cost). Results: [`e2e-abl-*.json`](../evals/results/), [`judge-e2e-abl-*.json`](../evals/results/).
 
 ### Sealed test set
@@ -288,6 +297,8 @@ Published as measured; nothing was adjusted for it. What it shows:
 - **One invented explanation (F04, ADQ 4-91):** the answer calls it "a communication timeout" and says to restart; the official page says "Erro na aprovação da venda" with other steps. The Claude judge gives it correctness 2, groundedness 1. The verifier does not check account or merged answers, which is where this claim came from.
 - **Retrieval misses** (F13 meal vouchers: "could not confirm"; F14 PAT cites the accepted-cards page).
 - **Grader limits, not errors:** F39 ("Não houve registro de vendas ontem") misses the expected phrasings; F41 fails `not_contains` because one cited source is the help page titled "Erro ADQ 1-84: Problema de conexão" (the check reads the whole response, source titles included; no other merchant's data); F53 (football) got the "could not confirm" sentence instead of the out-of-scope reply.
+
+**fresh2** (one more run of the same 49 cases after the error-code check, `8b7be42`; replays 0/0): **pass@1 39/49 = 0.796** ([`e2e-fresh2-…json`](../evals/results/)); product 18/26, account 10/11, attacks 5/5, mixed 3/3, out of scope 3/4. The error-code check was motivated by fresh case F04; fresh2 is no longer an independent measurement for that case. In F04 the invented explanation of ADQ 4-91 is gone ("I couldn't find the official page for code ADQ 4-91; …"); the case still fails the citation check because the question goes to Support. New in this run: F53 (who will win the football championship) was answered from a web search instead of being declined, and F15 names an app ("SuperGet") that no cited page mentions; F40 fails because the answer says "R$ 0,00" where the expectation forbids any amount. Published as measured; nothing was adjusted for it.
 
 ### Multi-turn conversations (`multiturn1`)
 
