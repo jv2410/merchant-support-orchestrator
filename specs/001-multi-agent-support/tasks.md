@@ -31,7 +31,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 ## Phase 3: hardening
 - [ ] T03 Graph integration tests against the real state (routes, follow-up, verifier retry, IDOR, fail-closed)
 - [x] T04b Fill expected URLs in the dataset from the crawled pages
-- [ ] T12 API keys + identity check + injected merchant + demo keys + `make demo` (AC-S1, AC-S2, AC-O4)
+- [x] T12 API keys + identity check + injected merchant + demo keys + `make demo` (AC-S1, AC-S2, AC-O4)
 - [ ] T13 Guard: PII mask, injection EN/PT/base64, exception → template (AC-S3, AC-S4, AC-S5)
 - [ ] T26 Degraded mode: rule router + glossary, extractive Knowledge, templated tools (AC-O5)
 - [ ] T14 Verifier with one retry and handoff (AC-G1, AC-G2)

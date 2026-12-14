@@ -4,10 +4,11 @@ import logging
 import time
 import uuid
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Header
 from pydantic import BaseModel, Field
 
 from app.agents.common import TEMPLATES, Deps
+from app.auth import authenticate, check_identity
 from app.config import Settings, load_settings
 from app.data.seed import seed
 from app.graph import build_graph
@@ -70,12 +71,14 @@ def create_app(
         }
 
     @app.post("/chat", response_model=ChatResponse)
-    def chat(req: ChatRequest) -> ChatResponse:
+    def chat(req: ChatRequest, x_api_key: str | None = Header(default=None)) -> ChatResponse:
+        principal = authenticate(db_path, x_api_key)
+        check_identity(principal, req.user_id)
         started = time.perf_counter()
         trace_id = uuid.uuid4().hex[:16]
         conversation_id = req.conversation_id or uuid.uuid4().hex
         state = {
-            "merchant_id": req.user_id,
+            "merchant_id": principal.id,  # from the API key, never from the body or the LLM
             "conversation_id": conversation_id,
             "trace_id": trace_id,
             "mode": "full",
