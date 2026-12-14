@@ -1,0 +1,69 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": [
+    "M01",
+    "M02",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "pass_at_1": 0.833,
+  "cases": {
+    "S01": {
+      "passed": true,
+      "answer": "- The Get Smart is Getnet's smart card machine, ideal for mobile service in-store, at the counter, or on the street, featuring a large touch screen, stable connection (4G, WiFi, or Bluetooth), fast processing, integrated apps, and long battery life [4].\n- Both the Get Smart and Get Clássica can be used with the currency converter for foreign tourists and are available depending on monthly revenue tiers for machine rental exemptions [3, 5]. \n- The sources do not provide a direct feature-by-feature comparison or price details specific to the Get Clássica model."
+    },
+    "S02": {
+      "passed": true,
+      "answer": "Tomorrow in Porto Alegre, the weather forecast is thunderstorm, with a minimum temperature of 21.6°C, a maximum temperature of 27.6°C, and an 86% probability of precipitation, according to Open-Meteo (open-meteo.com) on 2026-12-15."
+    },
+    "S03": {
+      "passed": true,
+      "answer": "For yesterday's sales (13/12/2026), your total net amount is R$ 494,23, where R$ 32,90 (Pix) was already paid on 13/12/2026, and scheduled deposits are expected for 15/12/2026 (Debit: R$ 44,88; Credit 1x: R$ 116,22; Credit 3x: R$ 300,23). Under the Reduced Receipt Plan (\"Receba no mesmo dia\"), sales made up to 9:00 PM are automatically deposited on the same day for in-person sales, while other plans offer options to receive in 2 business days or in 30 days [1]. Additionally, some transactions may undergo security analyses, fraud prevention, or internal procedures, taking up to 24 hours to settle [1]."
+    },
+    "S04": {
+      "passed": false,
+      "answer": "I could not confirm this in Getnet's official sources. If you want, I can forward your question to a human agent."
+    },
+    "S05": {
+      "passed": true,
+      "answer": "You have two card machines: your Get Smart (T-1988-A, Wi-Fi) is currently offline, last seen yesterday (13/12) at 18:40 with error code ADQ 1-84, while your Get Clássica (T-1988-B, 4G) is currently online and was last seen today (14/12) at 08:05. To resolve connection error ADQ 1-84 caused by signal oscillation on your machine, click the Function key, enter the number 25 until the screen turns green to confirm, enter the Operator Password and wait for the green confirmation screen, select Function 46 and confirm with the green screen, and finally make a test sale [1]."
+    },
+    "S06": {
+      "passed": false,
+      "answer": "Getnet offers the anticipation of receivables to help improve your cash flow [2]. \n\nHere is how it works based on the sources:\n- **Taxa de Antecipação**: This fee is applied when you choose to anticipate the receivables from your sales [2].\n- **Automatic vs. Spot Anticipation**: You can enable automatic receivables anticipation directly through the Getnet Brasil App or the Portal Minha Conta, while spot (pontual) anticipation is available exclusively through the app [4, 6]. \n- **How to Enable Automatically**: To set up automatic anticipation, log into the app with an administrative profile and password, go to the \"Serviços\" menu, select \"Antecipação Automática\", click \"Habilitar\", enter your password, read the terms, and confirm [6]. The request may take up to 48 hours [6].\n- **Requirements for Automatic Anticipation**: While enabling the feature is free, the anticipation itself requires a minimum balance of R$ 50.00 to actually occur [6]. \n\nThe sources do not specify the exact calculation formulas or numerical rates for the anticipation fee, noting only that Getnet's rates are based on factors such as transaction type, sales volume, and business segment [2]."
+    },
+    "S07": {
+      "passed": true,
+      "answer": "The EUR/BRL exchange rate is 6.1991 as of 2026-12-14 00:45:46, according to AwesomeAPI (economia.awesomeapi.com.br)."
+    },
+    "S08": {
+      "passed": true,
+      "answer": "Yesterday (13/12) at 15:12, your credit sale of R$ 89,90 on machine T-1988-A was declined with code ADQ 1-50, which is a card read error. To resolve this error, click the Function key, enter the number 38, and the screen will turn green to confirm the action [1]. Select the Initialization option, and the screen will turn green again to confirm [1]. Afterwards, perform a test sale [1]."
+    },
+    "S09": {
+      "passed": true,
+      "answer": "With the crediário you can offer your customer installments in up to 48x [1]. Each card issuer establishes the installment limit according to their credit policies [2]."
+    },
+    "S10": {
+      "passed": true,
+      "answer": "Yes, you can sell through WhatsApp using Getnet's Payment Link [1, 4]. You can create the link and share it with your customer via WhatsApp, SMS, e-mail, or any other digital channel [1, 4]."
+    },
+    "M01": {
+      "passed": true,
+      "answer": "For yesterday's sales (13/12), your total net amount is R$ 494,23. Pix (R$ 32,90) was already paid on 13/12, and card sales (R$ 44,88 for debit, R$ 116,22 for credit, and R$ 300,23 for 3-installment credit) are expected to be deposited on 15/12, totaling R$ 461,33. According to Getnet's official sources, the deposit timeframe depends on your contracted receiving plan [1], and some transactions may take up to 24 hours for settlement due to security or operational procedures [1]. You can advance your scheduled card sales from yesterday (13/12) for a net amount of R$ 461,33, subject to an advance fee per your contract. You can advance the receipt of credit sales through the Getnet Brasil app if they are eligible [2, 4], and the minimum amount for anticipation is R$50,00 [2]. Please reply **\"yes\"** to confirm or **\"no\"** to cancel."
+    },
+    "M02": {
+      "passed": true,
+      "answer": "Ontem (13/12), às 15:12, sua venda de crédito no valor de R$ 89,90 na maquininha T-1988-A foi recusada com o código **ADQ 1-50**, que significa erro de leitura do cartão. O erro ADQ 1-50 significa erro de leitura [1, 3]. Para resolver, clique na tecla de Função, insira o número 38, aguarde a tela ficar verde confirmando a ação, selecione a opção Inicialização, espere a tela ficar verde novamente e faça uma venda teste [1]."
+    }
+  }
+}

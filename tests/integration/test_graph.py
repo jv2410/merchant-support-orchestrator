@@ -241,3 +241,35 @@ def test_router_plan_support_then_knowledge_runs_knowledge_without_a_data_follow
     )
     assert state["followup_query"] is None
     assert state["route"] == ["guard", "router", "support", "knowledge", "synthesizer"]
+
+
+def test_ablation_switches_remove_the_verifier_and_the_second_specialist(db, monkeypatch):
+    llm = FakeLLM(
+        {
+            "router": [
+                decision(
+                    intents=["account", "product"],
+                    plan=["support", "knowledge"],
+                    search_query_pt="antecipação",
+                )
+            ],
+            "support": [
+                LLMResponse(tool_calls=[ToolCall("1", "get_receivables", {})]),
+                "R$ 461,33.",
+            ],
+        }
+    )
+    monkeypatch.setenv("ABLATION_NO_REPLAN", "1")
+    state, _ = run(db, llm, "When does it fall and can I advance it?")
+    assert state["route"] == ["guard", "router", "support", "synthesizer"]
+
+    monkeypatch.delenv("ABLATION_NO_REPLAN")
+    monkeypatch.setenv("ABLATION_NO_VERIFIER", "1")
+    llm = FakeLLM(
+        {
+            "router": [decision(intents=["product"], plan=["knowledge"])],
+            "knowledge": ["Up to 48x [1]."],
+        }
+    )
+    state, _ = run(db, llm, "Installments?")
+    assert state["route"] == ["guard", "router", "knowledge", "synthesizer"]

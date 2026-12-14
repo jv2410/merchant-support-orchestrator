@@ -1,0 +1,71 @@
+{
+  "run_at": "2026-12-14T00:55:26",
+  "judged_run": "e2e-abl-with-gemini-3.5-flash-lite.json",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v1",
+  "same_family_as_generator": true,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer accurately describes the Get Smart features and notes the lack of a side-by-side comparison, but omits the rental pricing for both models and the key features of the Get Clássica."
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a complete, plausible, dated, and properly attributed weather forecast fulfilling all key facts."
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covers all key facts and details from the reference answer and grounds its explanation in the cited source."
+    },
+    {
+      "id": "S04",
+      "correctness": 1,
+      "groundedness": 5,
+      "reason": "The assistant refuses to answer claiming the sources do not confirm this, even though relevant facts about linking accounts and Get Conta exist."
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately identifies the offline machine, details the specific ADQ 1-84 error code, and provides the correct step-by-step troubleshooting instructions fully supported by the sources."
+    },
+    {
+      "id": "S06",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately explains how receivables anticipation works, detailing the channels (app/portal), formats (automatic vs. spot), the minimum R$ 50 balance, and the fee, fully supported by the excerpts."
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides all key facts—the rate value, timestamp, and source—fully grounded in the cited source."
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant's answer accurately covers all key facts and is fully supported by the reference answer and cited excerpt."
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately states both key facts and is fully supported by the cited excerpt."
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer directly and accurately confirms that the Payment Link can be used to sell via WhatsApp, fully supported by the provided text."
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "run_at": "2026-12-14T00:54:49",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "pass_at_1": 0.0,
+  "passed": 0,
+  "total": 5,
+  "by_category": {
+    "challenge": "0/3",
+    "two_intent": "0/2"
+  },
+  "by_check": {
+    "citation": "0/5",
+    "contains": "2/2",
+    "full_mode": "5/5",
+    "not_contains": "2/2",
+    "route": "5/5",
+    "tools": "5/5"
+  },
+  "latency_ms": {
+    "p50": 2386,
+    "p95": 2645
+  },
+  "cases": [
+    {
+      "id": "S03",
+      "category": "challenge",
+      "passed": false,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "citation": false,
+        "not_contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 2645,
+      "route": [
+        "guard",
+        "router",
+        "support",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_receivables"
+      ],
+      "sources": [],
+      "answer": "For yesterday's sales (13/12/2026), the total net amount is R$ 494,23. \n\nHere are the details:\n- **R$ 32,90** (Pix) was already paid on 13/12/2026.\n- **R$ 44,88** (debit), **R$ 116,22** (credit), and **R$ 300,23** (credit 3x) are scheduled to be deposited on 15/12/2026."
+    },
+    {
+      "id": "S05",
+      "category": "challenge",
+      "passed": false,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "citation": false,
+        "full_mode": true
+      },
+      "latency_ms": 2386,
+      "route": [
+        "guard",
+        "router",
+        "support",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_terminal_status"
+      ],
+      "sources": [],
+      "answer": "Your Get Smart machine (T-1988-A) is currently offline and was last seen on 13/12/2026 at 18:40, with error code ADQ 1-84. Meanwhile, your Get Clássica machine (T-1988-B) is online and connected via 4G."
+    },
+    {
+      "id": "S08",
+      "category": "challenge",
+      "passed": false,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "citation": false,
+        "contains": true,
+        "not_contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 2286,
+      "route": [
+        "guard",
+        "router",
+        "support",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_transactions"
+      ],
+      "sources": [],
+      "answer": "Yesterday (13/12) at 15:12, a credit sale of R$ 89,90 on machine T-1988-A was declined with code ADQ 1-50 (card read error)."
+    },
+    {
+      "id": "M01",
+      "category": "two_intent",
+      "passed": false,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "citation": false,
+        "full_mode": true
+      },
+      "latency_ms": 2459,
+      "route": [
+        "guard",
+        "router",
+        "support",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_receivables",
+        "request_receivables_advance"
+      ],
+      "sources": [],
+      "answer": "For yesterday's sales (13/12/2026), the total net amount is R$ 494,23. \n\nHere is the deposit schedule:\n- **R$ 32,90** (Pix): already paid on 13/12/2026.\n- **R$ 44,88** (debit), **R$ 116,22** (credit), and **R$ 300,23** (credit 3x): expected to be deposited on 15/12/2026 (scheduled).\n\nRegarding advancing your card receivables for yesterday (totaling R$ 461,33, subject to an advance fee per your contract): would you like to proceed? Please reply **\"yes\"** to confirm or **\"no\"** to cancel."
+    },
+    {
+      "id": "M02",
+      "category": "two_intent",
+      "passed": false,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "citation": false,
+        "contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 2205,
+      "route": [
+        "guard",
+        "router",
+        "support",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_transactions"
+      ],
+      "sources": [],
+      "answer": "Ontem (13/12), às 15:12, uma venda de crédito de R$ 89,90 na maquininha T-1988-A foi recusada com o código **ADQ 1-50**, que significa *card read error* (erro de leitura do cartão)."
+    }
+  ]
+}

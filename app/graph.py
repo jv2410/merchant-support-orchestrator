@@ -1,5 +1,7 @@
 """The orchestration graph (LangGraph): explicit routing between the agents."""
 
+import os
+
 from langgraph.graph import END, START, StateGraph
 
 from app.agents import escalation, guard, knowledge, router, support, synthesizer, verifier
@@ -34,6 +36,11 @@ def after_router(state: GraphState) -> str:
     return decision.plan[0]
 
 
+def _ablated(name: str) -> bool:
+    """Measurement switches (ABLATION_NO_VERIFIER, ABLATION_NO_REPLAN); off in normal runs."""
+    return os.getenv(f"ABLATION_NO_{name}") == "1"
+
+
 def _ran(state: GraphState, node: str) -> bool:
     return node in state.get("route", [])
 
@@ -46,6 +53,8 @@ def _pending(state: GraphState, node: str) -> bool:
 def after_support(state: GraphState) -> str:
     """Support → Knowledge: when the data asks for an official explanation (follow-up decided
     in code) or the router planned Knowledge second."""
+    if _ablated("REPLAN"):
+        return "synthesizer"
     if not _ran(state, "knowledge") and (
         state.get("followup_query") or _pending(state, "knowledge")
     ):
@@ -56,6 +65,8 @@ def after_support(state: GraphState) -> str:
 def after_answer(state: GraphState) -> str:
     """Knowledge → Support (one hop, decided in code): the question also needs the merchant's
     own data and Support has not run yet."""
+    if _ablated("REPLAN"):
+        return "synthesizer"
     decision = state["decision"]
     needs_account = "account" in decision.intents or "support" in decision.plan
     if needs_account and not _ran(state, "support") and not state.get("escalate_reason"):
@@ -67,7 +78,8 @@ def after_knowledge(state: GraphState) -> str:
     """RAG answers go through the verifier; web, 'not found' and degraded extracts do not."""
     drafts = state.get("drafts", [])
     if (
-        state.get("mode") != "degraded"
+        not _ablated("VERIFIER")
+        and state.get("mode") != "degraded"
         and state.get("passages")
         and drafts
         and (drafts[-1] != TEMPLATES["not_found"])

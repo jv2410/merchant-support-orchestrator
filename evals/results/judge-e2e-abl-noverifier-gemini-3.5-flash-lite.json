@@ -1,0 +1,71 @@
+{
+  "run_at": "2026-12-14T00:56:00",
+  "judged_run": "e2e-abl-noverifier-gemini-3.5-flash-lite.json",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v1",
+  "same_family_as_generator": true,
+  "mean_correctness": 4.3,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer accurately describes the Get Smart features and notes the lack of a full comparison page, but completely omits the pricing and rental differences between the two models."
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a dated, attributed, and plausible weather forecast covering all requested elements."
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the specific net amounts, dates of deposit, and cites the official receiving plan rules supported by the provided excerpts."
+    },
+    {
+      "id": "S04",
+      "correctness": 1,
+      "groundedness": 5,
+      "reason": "The assistant refused to answer even though relevant information about linking an account and Get Conta was available in the sources."
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately addresses the merchant's situation using their specific machine status and provides complete, well-grounded troubleshooting steps."
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant accurately explains how anticipation works, including the fee, minimum amount, and modal options, but slightly misses defining that it specifically applies to future credit sales."
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a dated, attributed exchange rate covering all key facts required by the reference."
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covers all key facts from the reference answer with fully supported troubleshooting steps and details."
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately and completely answers the question, fully supported by the reference and cited excerpts."
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and accurately answers the question and all claims are fully supported by the cited source."
+    }
+  ]
+}
