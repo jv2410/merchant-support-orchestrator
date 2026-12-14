@@ -91,3 +91,12 @@ def test_ci_recording_matches_the_current_prompts_and_tools():
     assert meta["dataset_sha"] == dataset_sha(root / meta["dataset"]), (
         f"recording '{target}' was made with another dataset: run `make record`"
     )
+
+
+def test_replay_uses_the_dataset_the_recording_was_made_with():
+    from evals.run_eval import ROOT, dataset_for
+
+    assert dataset_for("sealed6", "") == ROOT / "evals/sealed_test.jsonl"
+    assert dataset_for("pass3v8", "") == ROOT / "evals/dataset.jsonl"
+    assert dataset_for("sealed6", "evals/fresh_set.jsonl") == ROOT / "evals/fresh_set.jsonl"
+    assert dataset_for("", "") == ROOT / "evals/dataset.jsonl"

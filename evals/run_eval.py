@@ -248,6 +248,19 @@ def record_or_replay(args, only) -> None:
         sys.exit("replay does not reproduce the recorded run")
 
 
+def dataset_for(replay: str, given: str) -> Path:
+    """The cases file: --dataset if given; for a replay, the one the recording was made with
+    (its .meta.json), so `--replay sealed6` alone runs the sealed set."""
+    if given:
+        return ROOT / given
+    meta = ROOT / f"evals/recordings/{replay}.meta.json" if replay else None
+    if meta and meta.exists():
+        recorded = json.loads(meta.read_text()).get("dataset")
+        if recorded:
+            return ROOT / recorded
+    return ROOT / "evals/dataset.jsonl"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
@@ -259,9 +272,8 @@ def main() -> None:
     ap.add_argument("--replay", default="", help="replay evals/recordings/NAME without a key")
     ap.add_argument("--dataset", default="", help="cases file (default evals/dataset.jsonl)")
     args = ap.parse_args()
-    if args.dataset:
-        global DATASET
-        DATASET = ROOT / args.dataset
+    global DATASET
+    DATASET = dataset_for(args.replay, args.dataset)
     only = {x for x in args.only.split(",") if x} or None
     if args.record or args.replay:
         record_or_replay(args, only)

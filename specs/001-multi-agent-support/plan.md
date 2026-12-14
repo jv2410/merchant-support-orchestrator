@@ -84,7 +84,7 @@ scripts/             run_scenarios.py (`make demo`), sdd_timeline.py
 ## Prompt contracts
 
 Each prompt in `app/prompts/<agent>.md` has: role (1 line), inputs, output schema (Pydantic, validated; one repair retry on invalid JSON), hard rules, 3–5 few-shot examples, refusal text, language rule, version header logged with every request.
-- **router**: outputs `{intents[], confidence, plan[], search_query_pt, entities{city, date, currency, error_code}, is_injection}`. Few-shots cover the shapes of the 10 scenarios, a two-intent message and an injection.
+- **router**: outputs `{intents[], confidence, plan[], search_query_pt, entities{city, date, currency, error_code}, is_injection}`. Few-shots cover the shapes of the 10 scenarios, a two-intent message and an injection. (superseded by the leak fixes 3518cdf and 4e21a9b: examples are now paraphrases about fictional products)
 - **knowledge**: answer only from numbered passages; cite `[n]` after each claim; say what the sources do not cover; never state a price or rate without its passage and fetch date.
 - **support**: never asks for or accepts an identity; explains tool results in plain language; numbers only from tool output; asks for the error code when none is found; sets `followup_query` when an error code or rule needs the official explanation.
 - **verifier**: returns `{grounded, unsupported_claims[]}`; strict; never rewrites.

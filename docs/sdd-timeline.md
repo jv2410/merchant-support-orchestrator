@@ -163,6 +163,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 155 | 17:39 | 1248 | tests | `76376d3` test(rag): stable seed for the fake embedder (hash() changed between processes and made a test flaky) |
 | 156 | 17:39 | 1248 | tests | `7922eeb` test(evals): second-plan-step ablation on 10 new cases x 3 runs (9/10 with, 0/10 without); fresh2 39/49 |
 | 157 | 17:52 | 1260 | setup | `059d263` chore: the repository is now jv2410/merchant-support-orchestrator |
+| 158 | 18:09 | 1278 | docs | `2b0bb7e` docs: final review fixes: which recordings replay at HEAD, memory in the diagram, spec deviations |
 
 This commit and later ones follow the table; run the script for the full list.
 
