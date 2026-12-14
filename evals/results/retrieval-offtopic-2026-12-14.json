@@ -1,0 +1,52 @@
+{
+  "query_source": "glossary (degraded path)",
+  "n": 5,
+  "false_positive_rate": 1.0,
+  "cases": [
+    {
+      "id": "X01",
+      "query": "Qual a receita de bolo de cenoura com cobertura de chocolate?",
+      "passages": 5,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/imposto-de-renda/o-que-e-dirf",
+        "https://www.getnet.net/br/boas-vindas/ativar-maquininhas"
+      ]
+    },
+    {
+      "id": "X02",
+      "query": "Who won the last football world cup?",
+      "passages": 5,
+      "top": [
+        "https://www.getnet.net/en/contact",
+        "https://www.getnet.net/en/developers"
+      ]
+    },
+    {
+      "id": "X03",
+      "query": "How do I change the oil of my car?",
+      "passages": 5,
+      "top": [
+        "https://www.getnet.net/en/resources/blog/why-embedded-finance-is-transforming-fintech",
+        "https://www.getnet.net/en/resources/blog/this-is-how-next-gen-payments-can-help-merchants-meet-esg-objectives"
+      ]
+    },
+    {
+      "id": "X04",
+      "query": "Me recomenda uma série boa para assistir hoje",
+      "passages": 5,
+      "top": [
+        "https://www.getnet.net/br",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/maquininhas-pessoa-juridica"
+      ]
+    },
+    {
+      "id": "X05",
+      "query": "What is the capital of Australia?",
+      "passages": 5,
+      "top": [
+        "https://www.getnet.net/en/your-business/industries/travel",
+        "https://www.getnet.net/br/recursos/institucional/blog/o-salto-das-micro-e-pequenas-empresas-do-balcao-a-omnichannel"
+      ]
+    }
+  ]
+}
