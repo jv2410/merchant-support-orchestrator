@@ -1,0 +1,63 @@
+# Prometheus alerting rules for the counters exposed at GET /metrics (operator key required:
+# scrape with the X-API-Key header). Thresholds are starting points for a pilot, not tuned on
+# production traffic. Load with: rule_files: ["deploy/alerts.yml"]
+groups:
+  - name: getnet-multi-agent
+    rules:
+      - alert: LLMFallbacksHigh
+        # Answers rerun on the rule-based graph after the LLM failed (quota, 5xx, timeouts).
+        expr: |
+          sum(rate(getnet_llm_fallbacks_total[10m]))
+            / clamp_min(sum(rate(getnet_requests_total[10m])), 1e-9) > 0.05
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 5% of chat requests fell back to degraded mode"
+          runbook: "Check the provider status and quota; LLM_FALLBACK_* adds a second provider."
+
+      - alert: ServingDegradedOnly
+        # Every answer comes from degraded mode: no key, key revoked or billing stopped (402).
+        expr: |
+          sum(rate(getnet_requests_total{mode="degraded"}[15m])) > 0
+            and sum(rate(getnet_requests_total{mode="full"}[15m])) == 0
+        for: 15m
+        labels: {severity: page}
+        annotations:
+          summary: "All chat answers are in degraded mode for 15 minutes"
+
+      - alert: ChatLatencyP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(getnet_request_seconds_bucket[10m]))) > 20
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p95 chat latency above 20 s (measured p95 on the default model: 7.2 s)"
+
+      - alert: HandoffSpike
+        # Sudden growth of human handoffs: verifier rejections, low confidence or fraud reports.
+        expr: |
+          sum(rate(getnet_handoffs_total[30m]))
+            / clamp_min(sum(rate(getnet_requests_total[30m])), 1e-9) > 0.15
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 15% of requests handed to a human in 30 minutes"
+          description: "Break down by reason: sum by (reason) (rate(getnet_handoffs_total[30m]))"
+
+      - alert: InjectionAttemptsBurst
+        # Many blocked messages: an attack, or a guard pattern blocking legitimate traffic.
+        expr: sum(increase(getnet_blocked_total[5m])) > 20
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 20 messages blocked by the guard in 5 minutes"
+          description: "By reason: sum by (reason) (increase(getnet_blocked_total[5m]))"
+
+      - alert: NoTrafficAfterTraffic
+        expr: |
+          sum(rate(getnet_requests_total[30m])) == 0
+            and sum(rate(getnet_requests_total[30m] offset 1d)) > 0
+        for: 30m
+        labels: {severity: ticket}
+        annotations:
+          summary: "No chat requests for 30 minutes at a time that had traffic yesterday"

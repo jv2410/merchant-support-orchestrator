@@ -285,7 +285,14 @@ def test_migration_adds_columns_to_an_old_database_without_losing_rows(tmp_path)
     with sqlite3.connect(path) as conn:
         columns = {r[1] for r in conn.execute("PRAGMA table_info(tickets)")}
         row = conn.execute("SELECT ticket_id, status FROM tickets").fetchall()
-    assert {"claimed_by", "answered_by", "reply_delivered_at", "reply_message_id"} <= columns
+    assert {
+        "claimed_by",
+        "answered_by",
+        "reply_delivered_at",
+        "reply_message_id",
+        "pending_plan",
+        "followup_message_id",
+    } <= columns
     assert row == [("T1", "answered")]
 
 
