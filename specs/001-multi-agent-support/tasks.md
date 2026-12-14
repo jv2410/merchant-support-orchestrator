@@ -29,7 +29,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T11 Dockerfile (index + model in image) + compose; `docker compose up` answers scenarios 1 and 3
 
 ## Phase 3: hardening
-- [ ] T03 Graph integration tests against the real state (routes, follow-up, verifier retry, IDOR, fail-closed)
+- [x] T03 Graph integration tests against the real state (routes, follow-up, verifier retry, IDOR, fail-closed)
 - [x] T04b Fill expected URLs in the dataset from the crawled pages
 - [x] T12 API keys + identity check + injected merchant + demo keys + `make demo` (AC-S1, AC-S2, AC-O4)
 - [x] T13 Guard: PII mask, injection EN/PT/base64, exception → template (AC-S3, AC-S4, AC-S5)
