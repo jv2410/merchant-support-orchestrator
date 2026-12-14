@@ -121,7 +121,7 @@ Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without a
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 198 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 206 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -239,7 +239,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 198 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 206 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -297,6 +297,13 @@ S01 is the case whose answer varies between runs; S08's run-3 failure was the de
 Per scenario: S01 2/3 (verifier rejected twice → handoff once), S04 0/3 (refusal or "the sources do not mention it"), S06 0/3 (cites the fees page instead of the advance help pages). A first attempt the evening before is kept and marked invalid: the free-tier quota (500 requests/day for this model, HTTP 429) ran out mid-run and 27/30 answers came from degraded mode ([`e2e-pass3-INVALID-…json`](evals/results/)); all 30 requests were still answered.
 
 ### LLM judge on the 10 challenge scenarios
+
+**Current** (judge of the `abl-with` run, the most recent full-mode answers of S01–S10 on the current prompts; [`judge-e2e-abl-with-…json`](evals/results/)): **mean correctness 4.4 / 5, groundedness 5.0 / 5**. Below 5: S04 = 1 (refuses although Get Conta facts exist), S01 = 3 (Smart features right, Clássica price missing). The run-3 judge below is kept as history.
+
+**Judge × code-graded check (S06)**: in `abl-with` the judge gives S06 correctness 5 while the code-graded check fails it on citation. The answer cites `get-ajuda/antecipacao-de-vendas/como-habilitar-antecipacao-automatica-pelo-app`, an official advance help page that is not in S06's expected URLs (only the advance index and the "how to advance in the app" page are). The expected set is narrower than the content that answers the question; it was not widened after seeing results on purpose (the dataset changed only once, for S10).
+
+#### History: judge of run 3
+
 
 Code-graded checks do not measure answer quality, so [`evals/judge.py`](evals/judge.py) grades the run-3 answers against a **reference answer with key facts per scenario** ([`evals/references.jsonl`](evals/references.jsonl), written from the official pages and the seeded data). The judge prompt ([`evals/judge.md`](evals/judge.md)) scores 1–5 for **correctness** (key facts covered, nothing wrong) and **groundedness** (every claim supported by the reference or the cited page excerpts). Judge model: `gemini-3.8-flash`, a different and stronger model than the generator but **the same family** (only a Gemini key was available; flagged in the results file).
 
@@ -392,7 +399,7 @@ Every case that failed in an evaluation run, plus the judge's low scores and the
 | M02 decline (PT) | 1 | Cited other error codes' pages | **Bug**: with account + product intents the follow-up used the generic product query instead of the error code found in the data | **Fixed** (follow-up prefers facts from the data; unit test) |
 | S01 Clássica vs Smart | 2, J=1 | Run 2: verifier rejected a correct answer twice → handoff. Run 3 judge: "claims the sources do not contain prices or features" | No page compares the two machines; facts are spread over a blog post, the PJ terms and a help page. Run 2 rejection was a cross-language false negative of the verifier | Verifier false negative **fixed** (verifier-v2). Remaining: retrieve the PJ terms chunk (prices) more reliably, e.g. a reranker or one retrieval per product name; the answer still varies between runs |
 | S04 Pix without a bank account | 1, 2, 3, J=1 | Partial or "could not confirm" | The sources never state the requirement plainly; Get Conta (free digital account that receives sales) is on a product page the retriever does not rank high for this question | Not fixed. Add Get Conta to the router's rewrite for "bank account" questions, or a curated FAQ entry; it is a content gap more than a model error |
-| S06 / P02 receivables advance | 1, 2, 3 (S06), J=3 | Cites a blog post and the fees page; judge: misses the core concept and the R$ 50 minimum | Blog post and fees page outrank the advance help pages; the title boost helped P02 (passes in run 3) but not S06 | Partly fixed. A reranker, or boosting `/get-ajuda/<topic>` when the query names the topic, would rank the help pages first |
+| S06 / P02 receivables advance | 1, 2, 3 (S06), J=3 (run 3) / J=5 (current) | Cites a blog post or the fees page; in the current run it also cites the automatic-advance help page, which the judge accepts (5/5) and the code check does not | Blog and fees pages outrank the advance help pages; S06's expected URL set is narrower than the official pages that answer it | Partly fixed (title boost helped P02). A reranker, or boosting `/get-ajuda/<topic>` when the query names the topic, would rank the help pages first; the expected set stays as committed |
 | S10 WhatsApp + Payment Link | 1 | "citation" failed | Grader: the official discontinuation notice (WhatsApp sales moved to the Payment Link) answers the question but was not in the expected URLs | **Grader fixed** (the only dataset change after seeing results) |
 | N01 Bitcoin | 2 | "contains" failed | Grader: correct answer ("the sources do not mention Bitcoin") without the exact phrase checked | Grader limitation, passes in run 3; the judge covers this kind of case better |
 | H06 tourists' currency (held-out) | H | English global-site tourism pages ranked first | Glossary path has no term for "own currency"; `/en` pages match the English query better than Portuguese ones | Not tuned on purpose. In full mode the router's rewrite adds "conversor de moedas"; for the degraded path, a glossary term or a small penalty for `/en` pages on Brazilian merchant questions |
@@ -531,6 +538,11 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 78 | 01:39 | 288 | tests | `9b2202b` test(rag): off-topic false-positive rate: 5/5 |
 | 79 | 01:40 | 288 | docs | `834627d` docs(readme): describe the mechanism exactly: Escalation is rule-based, hops run the plan's second step |
 | 80 | 01:42 | 290 | fix | `38a6a1f` fix(degraded): out of scope when a message has no Getnet or merchant vocabulary |
+| 81 | 01:42 | 290 | docs | `168c9c0` docs(readme): call the ablated piece the plan's second step, not replanning |
+| 82 | 01:43 | 291 | spec | `fac167f` docs(spec): AC-T1 and a deviation row for the write action; note on the plan's times |
+| 83 | 01:43 | 292 | setup | `b452e66` chore(deps): remove the unused langgraph-checkpoint-sqlite and checkpointer parameter |
+| 84 | 01:43 | 292 | spec | `1794dc1` docs(spec): justify the write action on its own terms |
+| 85 | 01:44 | 293 | fix | `9d0f93e` fix(degraded): own-account phrasings go to Support; invoice questions are in scope |
 
 This README commit and later ones follow the table; run the script for the full list.
 
