@@ -15,7 +15,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T01 Scaffold: `pyproject.toml`, `uv.lock`, `app/` skeleton, state schema, LLM interface + fake, pytest config
 - [x] T27 Secret scan: gitleaks config + git pre-push hook (`make hooks`); verified by a push attempt with a fake secret that fails (AC-S8)
 - [x] T05 Crawl `/br` + `/en` → `data/raw/pages.jsonl`; chunk + index build → `data/index/` (`chore(data)`)
-- [ ] T04a `evals/dataset.jsonl`: ~35 messages with expected route and tools, including SQL injection, prompt injection, IDOR and personal-data requests
+- [x] T04a `evals/dataset.jsonl`: ~35 messages with expected route and tools, including SQL injection, prompt injection, IDOR and personal-data requests
 
 ## Phase 1: failing tests
 - [ ] T02 Tests for AC-S1, AC-S2 (no identity param on the wire), AC-S4, AC-S5 (red)
@@ -30,7 +30,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 
 ## Phase 3: hardening
 - [ ] T03 Graph integration tests against the real state (routes, follow-up, verifier retry, IDOR, fail-closed)
-- [ ] T04b Fill expected URLs in the dataset from the crawled pages
+- [x] T04b Fill expected URLs in the dataset from the crawled pages
 - [ ] T12 API keys + identity check + injected merchant + demo keys + `make demo` (AC-S1, AC-S2, AC-O4)
 - [ ] T13 Guard: PII mask, injection EN/PT/base64, exception → template (AC-S3, AC-S4, AC-S5)
 - [ ] T26 Degraded mode: rule router + glossary, extractive Knowledge, templated tools (AC-O5)
