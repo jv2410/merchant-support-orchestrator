@@ -18,7 +18,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T04a `evals/dataset.jsonl`: ~35 messages with expected route and tools, including SQL injection, prompt injection, IDOR and personal-data requests
 
 ## Phase 1: failing tests
-- [ ] T02 Tests for AC-S1, AC-S2 (no identity param on the wire), AC-S4, AC-S5 (red)
+- [x] T02 Tests for AC-S1, AC-S2 (no identity param on the wire), AC-S4, AC-S5 (red)
 
 ## Phase 2: core (tag `core-start` … `core-end`)
 - [ ] T06 Retrieval (BM25 on `search_query_pt` + embeddings + RRF) with unit tests
