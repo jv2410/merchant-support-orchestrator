@@ -18,9 +18,9 @@ Demo video: _link added on submission_.
 ### Goals not met
 
 - **Challenge scenarios are not all reliable:** pass^3 = **7/10** on the default model (8/10 on `gemini-3.8-flash`); an identical earlier recording gave 9/10, so read it as 7–9. S04 (Pix without a bank account) passes 3 of 12 runs across 4 recordings — [`e2e-pass3v3-gemini-3.5-flash-lite.json`](evals/results/), recorded and replayed in CI.
-- **Earlier results were measured with leaky prompts:** until `05a1c1a`, five router few-shot examples and the Support example were word for word challenge questions (S01, S02, S03, S05, S08; the Support example carried S08's seeded sale). Every result before `pass3v2` (runs 1–4, sealed1, ablations, the first pass3 7/10) was measured with those prompts and is kept as history. Since `3518cdf` the examples are paraphrases about other products and `tests/unit/test_prompt_leakage.py` fails if any evaluation question appears in a prompt.
+- **Earlier results were measured with leaky prompts:** until `05a1c1a`, five router few-shot examples and the Support example were word for word challenge questions (S01, S02, S03, S05, S08; the Support example carried S08's seeded sale). Every result before `pass3v2` (runs 1–4, sealed1, ablations, the first pass3 7/10) was measured with those prompts and is kept as history; the 37-case eval and the sealed set were recorded again with the clean prompts (`run5` 35/37, `sealed2` 9/10). Since `3518cdf` the examples are paraphrases about other products and `tests/unit/test_prompt_leakage.py` fails if any evaluation question appears in a prompt.
 - **Answer quality is not calibrated by humans:** the main LLM judge is now from another family (`claude-sonnet-5-5`, correctness 4.3 / groundedness 4.3 on the default model); the two LLM judges agree on correctness (80% exact, 100% within ±1) but not on groundedness (30% exact). `evals/manual_labels.csv` is still empty, so neither judge is calibrated against a human.
-- **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in the sealed set; S03 and S08 once each in pass^3).
+- **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in `sealed1`; S03 and S08 once each in pass^3). In `sealed2` the same T02 question was handed to a human instead.
 - **Retrieval has no effective relevance threshold:** 5/5 off-topic queries return passages. In full mode the router (`out_of_scope`) and Knowledge's refusal stop them. In degraded mode the rule router now answers out of scope when a message has no Getnet/merchant vocabulary (`test_off_topic_questions_are_out_of_scope_in_degraded_mode`, and no known legitimate question is affected); those 5 queries are now a test, so they no longer measure anything independently.
 - **One content gap left:** "Pix without a bank account" (S04): passes 3 of 12 runs; the answer names Get Conta but misses expected facts (judge 3/5) — see [Failure analysis](#failure-analysis).
 - **Human handoff is a status-based pause**, not LangGraph `interrupt()`.
@@ -37,7 +37,7 @@ Demo video: _link added on submission_.
 | Security | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), **32-attack suite + 8 benign controls (all pass), compromised-model suite (8 cases)**, gitleaks in pre-push and CI | `uv run pytest tests/security tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
 | Memory | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
 | Human oversight | Persistent idempotent ticket, paused conversation, operator endpoints (list, ticket detail with the masked conversation, **atomic claim and reply: a second claim or reply gets 409**), reply shown to the merchant once as `operator_reply` on their next message, conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause (no LangGraph interrupt) |
-| Evaluation | 37-case code-graded eval with 4 runs (run 4 recorded), sealed 10-case test set (9/10), pass^3 7/10 on the 10 scenarios (8/10 paid model; 9/10 in an identical earlier recording), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3` (offline) | Judge not human-calibrated; main judge from another family (Claude), second judge Gemini |
+| Evaluation | 37-case code-graded eval, 5 runs (run 5 on the clean prompts: 35/37, recorded), sealed 10-case test set (9/10 on the clean prompts), pass^3 7/10 on the 10 scenarios (8/10 paid model; 9/10 in an identical earlier recording), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3` (offline) | Judge not human-calibrated; main judge from another family (Claude), second judge Gemini |
 | Observability | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 counters, a request-latency histogram and seconds per graph node | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
 | Production engineering | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo` | 1.6 GB image; SQLite, single instance |
 | Engineering judgment | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
@@ -264,6 +264,9 @@ Results with `gemini-3.5-flash-lite` (free tier), pass@1, files in [`evals/resul
 | 1 · baseline | **30/37 = 0.811** | 5/10 | 12/12 | 28/29 | 10/12 | 5.8 s / 27.3 s |
 | 2 · after eval-driven fixes | **32/37 = 0.865** | 7/10 | 12/12 | 29/29 | 12/12 | 3.1 s / 34.4 s |
 | 3 · verifier-v2 (fewer false rejections) | **34/37 = 0.919** | 7/10 | 12/12 | 29/29 | 12/12 | 3.4 s / 24.7 s |
+| 5 · current code, clean prompts (recorded `run5`) | **35/37 = 0.946** | 9/10 | 12/12 | 29/29 | 12/12 | 2.3 s / 5.4 s |
+
+Runs 1–3 (and run 4, 32/37) used the leaky prompts and are history. Run 5 ([`e2e-run5-…json`](evals/results/)) is the current number; its failures are S04 ("regardless of which bank", no mention of Get Conta) and P03 (right steps, the expected error page not cited). One run: pass^3 on the challenge scenarios is the better measure of variance.
 
 Retrieval (offline, glossary query):
 
@@ -439,6 +442,8 @@ Honest reading: executing the plan's second step is what makes multi-part questi
 
 [`evals/sealed_test.jsonl`](evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `a6370e6` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable at commit `f5ae2a3` only): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
 
+**Recorded again with the clean prompts** (`sealed2`, current code, replayable at HEAD on any machine): **pass@1 9/10 = 0.90** ([`e2e-sealed2-…json`](evals/results/)). T02 fails again, differently: this time the answer is a handoff to a human ("I'm forwarding your request…") instead of the answer without citation. Not tuned on: the sealed set stays a test set, and T02 is reported, not fixed from it.
+
 ### Reproducing the real-model run without a key (record / replay)
 
 `uv run python -m evals.run_eval --record NAME` records every LLM call and every live web-tool call of an evaluation run into [`evals/recordings/`](evals/recordings/) and pins the business date; `--replay NAME` re-runs the same evaluation **offline, without any key**, serving the recorded responses in order, and fails on any call that was not recorded (miss) or any case whose answer or verdict differs (diff). Implementation: [`app/llm/recording.py`](app/llm/recording.py); tests: [`tests/unit/test_recording.py`](tests/unit/test_recording.py).
@@ -447,8 +452,10 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 
 | Recording | Run | Replay without a key |
 |---|---|---|
-| `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls | **replayable at commit `41b47c2` only** (0 misses, 0 diffs there); on later commits it misses, because the write action changed the Support prompt |
-| `sealed1` | sealed set, 9/10, 35 calls | **replayable at commit `f5ae2a3` only** (0 misses, 0 diffs there; `--dataset evals/sealed_test.jsonl`) |
+| `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls, leaky prompts | **replayable at commit `41b47c2` only** (0 misses, 0 diffs there); on later commits it misses, because the write action changed the Support prompt |
+| `sealed1` | sealed set, 9/10, 35 calls, leaky prompts | **replayable at commit `f5ae2a3` only** (0 misses, 0 diffs there; `--dataset evals/sealed_test.jsonl`) |
+| `run5` | 37 cases, clean prompts, pass@1 35/37 = 0.946, 126 entries | replayable at HEAD on any machine (0 misses, 0 diffs) |
+| `sealed2` | sealed set, clean prompts, 9/10, 36 entries | replayable at HEAD on any machine (0 misses, 0 diffs; `--dataset evals/sealed_test.jsonl`) |
 | `abl-with`, `abl-noverifier`, `abl-noreplan` | ablations | replayable at commits `670f069`–`05a1c1a` (same prompts and tools; 0 misses, 0 diffs checked at `18ffee7`) |
 | `pass3` | 10 scenarios × 3, pass^3 7/10, 117 calls, leaky prompts | replayable at commits up to `05a1c1a` (0 misses, 0 diffs there) |
 | `pass3v2`, `pass3v2-flash38` | 10 scenarios × 3, pass^3 9/10 on both models | replayable at commit `0da0f62` on the recording machine (macOS arm64) only: retrieval ties then broke differently on Linux |
