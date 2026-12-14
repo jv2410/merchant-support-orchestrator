@@ -97,6 +97,19 @@ Files: [`e2e-pass3v4-gemini-3.5-flash-lite.json`](../evals/results/), [`e2e-pass
 | S09 crediário installments | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 23/24 |
 | S02, S03, S05, S07, S08, S10 | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 24/24 each |
 
+**Prompt-consistency attempt (not merged).** After the final review, one more prompt change was tried on branch `fix/prompt-consistency` (`183139d`): fictional error codes (EXM 0-0x) explained by a cited example passage, router examples without real products or evaluation topics, the Wi-Fi example aligned with the machine-problem rule, Support listing its write tool. Merge rule set before running: the default model's pass^5 must stay at 9/10 or better and no other set may lose more than one case. Results (recordings on the branch, `d67dce2`):
+
+| Set | Current (`main`) | Attempt |
+|---|---|---|
+| pass^5, default model | **9/10** (S04 3/5) | **8/10** (S04 0/5, S01 4/5) |
+| 37-case eval | 34/37 (run9) | 35/37 (run10) |
+| Sealed set | 9/10 (sealed6) | 10/10 (sealed7) |
+| Fresh set | 39/49 (fresh2) | 42/49 (fresh3) |
+| Multi-turn | 9/10 (multiturn1) | 10/10 (multiturn2) |
+| Ablation, pass^3 with / without the second step | 9/10 / 0/10 (abl2) | 10/10 / 0/10 (abl3) |
+
+pass^5 fell below the rule, so the prompts on `main` were kept, even though the other sets improved. The 3.8 Flash run of the attempt was stopped by the system for low memory before it finished and is not reported.
+
 ### Model choice
 
 Measured on the same 10 challenge scenarios × 5 runs (`pass3v8*`, current code; Hydrogen × 3 runs on an earlier version, `pass3v6-hydrogen`), judge `claude-sonnet-5-5` seeing passages + tool results; costs from the tokens each provider reported ([`cost-2026-12-14.json`](../evals/results/cost-2026-12-14.json)):
