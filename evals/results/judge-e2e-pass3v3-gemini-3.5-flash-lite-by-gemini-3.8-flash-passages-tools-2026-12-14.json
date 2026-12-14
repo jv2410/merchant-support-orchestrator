@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:21:40",
+  "judged_run": "e2e-pass3v3-gemini-3.5-flash-lite.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": true,
+  "input_tokens": 22504,
+  "output_tokens": 471,
+  "mean_correctness": 4.5,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant correctly describes the Get Smart and notes the lack of comparison data, but misses the pricing and details of the Get Clássica which were absent from its retrieved passages.",
+      "input_tokens": 2639,
+      "output_tokens": 55
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provided the weather forecast, temperatures, date, and source using the tool results.",
+      "input_tokens": 571,
+      "output_tokens": 39
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately provides all key facts and breakdown details from the merchant's transactions and cites the relevant receiving plan rules.",
+      "input_tokens": 3559,
+      "output_tokens": 44
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer correctly identifies that the sources do not explicitly state this and notes the linked account requirement, but it misses mentioning Getnet's Get Conta digital account option.",
+      "input_tokens": 2632,
+      "output_tokens": 53
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline terminal, its error code, and provides the exact troubleshooting and Wi-Fi configuration steps supported by the evidence.",
+      "input_tokens": 2128,
+      "output_tokens": 48
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant provides a thorough, fully supported explanation of how receivables advance works and how to request it in the app, but misses mentioning the portal and the automatic advance modality.",
+      "input_tokens": 2609,
+      "output_tokens": 54
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides the exact exchange rate, timestamp, and source directly from the tool output.",
+      "input_tokens": 504,
+      "output_tokens": 38
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the declined transaction and provides the correct official troubleshooting steps for the ADQ 1-50 error code, fully supported by the provided data and documentation.",
+      "input_tokens": 2366,
+      "output_tokens": 55
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately states all key facts and is completely supported by the retrieved passage.",
+      "input_tokens": 2746,
+      "output_tokens": 36
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and accurately answers the question based on the provided evidence, confirming that the payment link can be shared and used for sales via WhatsApp.",
+      "input_tokens": 2750,
+      "output_tokens": 49
+    }
+  ]
+}

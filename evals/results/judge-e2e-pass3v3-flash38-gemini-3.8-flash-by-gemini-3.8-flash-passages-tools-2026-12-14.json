@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:24:09",
+  "judged_run": "e2e-pass3v3-flash38-gemini-3.8-flash.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": true,
+  "input_tokens": 22708,
+  "output_tokens": 482,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately details the Get Smart features based on the provided text, but misses the pricing differences (rental costs) mentioned in the reference key facts.",
+      "input_tokens": 2650,
+      "output_tokens": 50
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provided the weather forecast for tomorrow using the tool data and correctly cited the source.",
+      "input_tokens": 577,
+      "output_tokens": 39
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covers all key facts from the merchant data and correctly explains the receiving plan rules based on the retrieved documentation.",
+      "input_tokens": 3584,
+      "output_tokens": 44
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant accurately explains that sales can be received via Get Conta and correctly notes what is absent from the provided sources, with only a minor variation regarding linking an external bank account of choice.",
+      "input_tokens": 2698,
+      "output_tokens": 57
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the merchant's offline terminal, error code, and provides the exact official troubleshooting steps supported by the evidence.",
+      "input_tokens": 2090,
+      "output_tokens": 46
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately explains how receivables advance works and meets the key facts, missing only the explicit mention of the automatic advance option.",
+      "input_tokens": 2620,
+      "output_tokens": 45
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provided the exchange rate, timestamp, and source directly from the tool results.",
+      "input_tokens": 504,
+      "output_tokens": 38
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately addresses the merchant's query, correctly identifies the declined transaction and its details from the merchant data, and provides the exact troubleshooting steps from the official Getnet documentation.",
+      "input_tokens": 2422,
+      "output_tokens": 56
+    },
+    {
+      "id": "S09",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant correctly mentions that the installment limit depends on the card issuer based on the provided text, but misses the key fact that it can go up to 48 installments.",
+      "input_tokens": 2746,
+      "output_tokens": 55
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and accurately answers the question based on the provided sources, confirming that the Payment Link can be used to sell via WhatsApp and explaining how it works.",
+      "input_tokens": 2817,
+      "output_tokens": 52
+    }
+  ]
+}

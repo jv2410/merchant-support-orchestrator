@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:21:07",
+  "judged_run": "e2e-pass3v3-gemini-3.5-flash-lite.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": true,
+  "input_tokens": 21503,
+  "output_tokens": 463,
+  "mean_correctness": 4.1,
+  "mean_groundedness": 4.2,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately details the Get Smart features and notes source limitations, but misses key comparative facts like rental pricing and Get Clássica specifications which were not present in the provided snippets.",
+      "input_tokens": 2627,
+      "output_tokens": 56
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 1,
+      "reason": "The assistant provides a plausible, dated, and attributed forecast meeting all key facts, but none of the data is supported by the provided evidence.",
+      "input_tokens": 464,
+      "output_tokens": 48
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the total net sales, the exact breakdown by payment method and scheduled deposit dates, and cites the official receiving plan rules supported by the provided text.",
+      "input_tokens": 3116,
+      "output_tokens": 53
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant correctly identified that the sources do not explicitly state this, but omitted Getnet's Get Conta option for receiving sales.",
+      "input_tokens": 2620,
+      "output_tokens": 46
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the merchant's offline machine and specific error code, providing the correct official troubleshooting steps and Wi-Fi configuration instructions.",
+      "input_tokens": 1977,
+      "output_tokens": 48
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately explains how receivables advance works and is fully grounded, but omits the portal channel and automatic advance option.",
+      "input_tokens": 2597,
+      "output_tokens": 44
+    },
+    {
+      "id": "S07",
+      "correctness": 1,
+      "groundedness": 1,
+      "reason": "The assistant fabricated the exchange rate data and an implausible future timestamp without any supporting tool output or retrieved evidence.",
+      "input_tokens": 422,
+      "output_tokens": 42
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately addressed all key facts from the reference and provided well-grounded troubleshooting steps based on the official documentation.",
+      "input_tokens": 2208,
+      "output_tokens": 44
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately states both key facts and is fully supported by the provided evidence.",
+      "input_tokens": 2734,
+      "output_tokens": 36
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and correctly answers the question using the provided evidence, confirming that Payment Links can be shared and used for sales via WhatsApp.",
+      "input_tokens": 2738,
+      "output_tokens": 46
+    }
+  ]
+}

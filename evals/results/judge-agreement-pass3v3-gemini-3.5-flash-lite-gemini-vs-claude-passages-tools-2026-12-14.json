@@ -1,0 +1,88 @@
+{
+  "a": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+  "b": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+  "correctness": {
+    "n": 10,
+    "exact": 0.9,
+    "within_1": 1.0,
+    "mae": 0.1
+  },
+  "groundedness": {
+    "n": 10,
+    "exact": 0.8,
+    "within_1": 1.0,
+    "mae": 0.2
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness_a": 3,
+      "groundedness_a": 5,
+      "correctness_b": 2,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S02",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 5
+    },
+    {
+      "id": "S03",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 5
+    },
+    {
+      "id": "S04",
+      "correctness_a": 3,
+      "groundedness_a": 5,
+      "correctness_b": 3,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S05",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 5
+    },
+    {
+      "id": "S06",
+      "correctness_a": 4,
+      "groundedness_a": 5,
+      "correctness_b": 4,
+      "groundedness_b": 5
+    },
+    {
+      "id": "S07",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 5
+    },
+    {
+      "id": "S08",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 5
+    },
+    {
+      "id": "S09",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 5
+    },
+    {
+      "id": "S10",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 5
+    }
+  ]
+}

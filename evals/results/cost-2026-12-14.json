@@ -39,6 +39,42 @@
       "usd_per_judged_answer": 0.00549
     },
     {
+      "judge_file": "judge-e2e-pass3v3-flash38-gemini-3.8-flash-by-claude-sonnet-5-5-passages-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 37745,
+      "output_tokens": 1222,
+      "usd_total": 0.0877,
+      "usd_per_judged_answer": 0.00877
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-flash38-gemini-3.8-flash-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 38815,
+      "output_tokens": 1117,
+      "usd_total": 0.0888,
+      "usd_per_judged_answer": 0.00888
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-flash38-gemini-3.8-flash-by-gemini-3.8-flash-passages-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 21707,
+      "output_tokens": 516,
+      "usd_total": 0.0182,
+      "usd_per_judged_answer": 0.00182
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-flash38-gemini-3.8-flash-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 22708,
+      "output_tokens": 482,
+      "usd_total": 0.0188,
+      "usd_per_judged_answer": 0.00188
+    },
+    {
       "judge_file": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-claude-sonnet-5-5-2026-12-14.json",
       "judge_model": "claude-sonnet-5-5",
       "answers_judged": 10,
@@ -46,6 +82,42 @@
       "output_tokens": 1171,
       "usd_total": 0.0463,
       "usd_per_judged_answer": 0.00463
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-claude-sonnet-5-5-passages-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 37245,
+      "output_tokens": 1139,
+      "usd_total": 0.0859,
+      "usd_per_judged_answer": 0.00859
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 38315,
+      "output_tokens": 1024,
+      "usd_total": 0.0869,
+      "usd_per_judged_answer": 0.00869
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-gemini-3.8-flash-passages-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 21503,
+      "output_tokens": 463,
+      "usd_total": 0.0179,
+      "usd_per_judged_answer": 0.00179
+    },
+    {
+      "judge_file": "judge-e2e-pass3v3-gemini-3.5-flash-lite-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 22504,
+      "output_tokens": 471,
+      "usd_total": 0.0186,
+      "usd_per_judged_answer": 0.00186
     },
     {
       "judge_file": "judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2-by-claude-sonnet-5-5-2026-12-14.json",

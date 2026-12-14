@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:22:08",
+  "judged_run": "e2e-pass3v3-flash38-gemini-3.8-flash.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": false,
+  "input_tokens": 37745,
+  "output_tokens": 1222,
+  "mean_correctness": 4.2,
+  "mean_groundedness": 3.9,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The Get Smart features are accurate and the no-direct-comparison caveat is correct, but the answer omits the key rental prices (R$ 79,90 vs R$ 129,90) and the characterization of the Clássica as the classic machine; every claim it makes is supported by the retrieved passages.",
+      "input_tokens": 4544,
+      "output_tokens": 119
+    },
+    {
+      "id": "S02",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "The answer gives a date, summary, min/max temperatures, rain chance and names Open-Meteo, matching the key facts, but no tool output is shown to verify the values or that 2026-12-15 is tomorrow, so the figures can't be confirmed as grounded.",
+      "input_tokens": 1025,
+      "output_tokens": 110
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 3,
+      "reason": "Matches all key facts (total R$ 494,23, Pix R$ 32,90 paid, R$ 461,33 in 2 business days, plan rules cited), but the breakdown amounts and the 31-day/'Receba em 30 dias' details aren't verifiable in the shown passages (the 31 days is from the passage, though the 2-business-day plan description is not explicitly shown), so a few claims lack visible support.",
+      "input_tokens": 5243,
+      "output_tokens": 161
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer correctly cites Get Conta as a free digital account that receives Pix sales and notes that the sources don't say whether an external bank account can be used. It omits the key fact that the merchant links a receiving account in the app (it only mentions a 'registered account'), and 'its own bank, branch, and account numbers' is slightly loose wording, though supported by [5].",
+      "input_tokens": 4721,
+      "output_tokens": 141
+    },
+    {
+      "id": "S05",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "The answer covers the offline Get Smart T-1988-A, error ADQ 1-84, and the official steps, but it states the date as December 13, 2026 where the reference says only 'yesterday 18:40', and the evidence shown does not include the tool result confirming that date.",
+      "input_tokens": 3212,
+      "output_tokens": 111
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "Covers receiving credit sales early, app use, R$50 minimum and the fee, but omits the portal and the automatic advance option; the claim that antecipation fees vary by transaction type, volume and segment is a slight stretch, since the source describes general fees, and citing [3, 5] for it is imprecise.",
+      "input_tokens": 4599,
+      "output_tokens": 123
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 3,
+      "reason": "The answer gives the rate, a timestamp and the named source, which covers all key facts and is plausible. However, no tool results or passages are shown as evidence, so the specific value cannot be verified as coming from a tool call.",
+      "input_tokens": 932,
+      "output_tokens": 93
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, and the official steps Function, 38, Inicialização, test sale); the claims about 'no declined transactions today' and 'December 13' are not shown in the visible evidence but plausibly come from the tool data.",
+      "input_tokens": 3634,
+      "output_tokens": 126
+    },
+    {
+      "id": "S09",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer correctly says the limit depends on the issuer and explains how to simulate on the terminal, but it omits the key fact of up to 48x and says no maximum is specified; the passages shown do not state 48x, so the claim is grounded in the evidence.",
+      "input_tokens": 4767,
+      "output_tokens": 105
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes, the Payment Link can be shared via WhatsApp, which matches the key facts. Every claim (no website or machine needed, creation via the app or Portal, secure checkout) is supported by passages [1], [2] and [4]; it omits the WhatsApp Business discontinuation, which is only a minor gap.",
+      "input_tokens": 5068,
+      "output_tokens": 133
+    }
+  ]
+}

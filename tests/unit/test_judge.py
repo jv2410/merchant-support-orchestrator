@@ -69,3 +69,24 @@ def test_anthropic_judge_builds_a_structured_output_request():
     assert "temperature" not in sent  # rejected by current Claude models
     assert resp.parsed.correctness == 3
     assert (resp.input_tokens, resp.output_tokens) == (11, 7)
+
+
+def test_evidence_protocols_show_passages_and_optionally_tool_results():
+    from evals.judge import _evidence
+
+    case = {"id": "S03", "sources": []}
+    evidence = {"S03": {"passages": ["[1] page text"], "tools": ['{"net": 44.88}']}}
+    only_passages = _evidence(case, evidence, "passages")
+    assert "[1] page text" in only_passages and "44.88" not in only_passages
+    assert "44.88" in _evidence(case, evidence, "passages+tools")
+
+
+def test_evidence_split_keeps_passages_and_tool_results_apart():
+    from evals.judge_evidence import split_call
+
+    knowledge = [{"role": "user", "content": "Reply in English.\nQuestion: q\n\nPassages:\n[1] p"}]
+    assert split_call("knowledge", knowledge) == {"passages": ["[1] p"], "tools": []}
+    web = [{"role": "user", "content": "Question: q\n\nTool result (get_weather):\n{}"}]
+    assert split_call("knowledge", web)["tools"] == ["Tool result (get_weather):\n{}"]
+    support = [{"role": "user", "content": "q"}, {"role": "tool", "content": '{"a": 1}'}]
+    assert split_call("support", support) == {"passages": [], "tools": ['{"a": 1}']}

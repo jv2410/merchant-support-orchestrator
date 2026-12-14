@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:23:31",
+  "judged_run": "e2e-pass3v3-flash38-gemini-3.8-flash.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": true,
+  "input_tokens": 21707,
+  "output_tokens": 516,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 4.2,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately describes the Get Smart and correctly notes the lack of a side-by-side comparison in the sources, but completely omits the rental pricing differences between the two machines.",
+      "input_tokens": 2638,
+      "output_tokens": 57
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 1,
+      "reason": "The forecast is dated, plausible, covers all key facts, and attributes its source, but none of the specific weather claims are supported by the provided evidence.",
+      "input_tokens": 470,
+      "output_tokens": 51
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all key facts regarding yesterday's sales totals, payment dates, and the official receiving plan rules, with full grounding in the merchant data and retrieved sources.",
+      "input_tokens": 3141,
+      "output_tokens": 55
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately addresses the question using the provided context, explaining Get Conta and account registration in the app, with only a minor variation regarding linking an external bank of choice.",
+      "input_tokens": 2686,
+      "output_tokens": 54
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately identifies the offline terminal, specific error code, and detailed official troubleshooting steps, fully supported by the reference and retrieved passages.",
+      "input_tokens": 1939,
+      "output_tokens": 48
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant accurately explains how antecipação works with detailed steps, fees, and the R$ 50 minimum, omitting only the distinction between one-off and automatic advance modalities.",
+      "input_tokens": 2608,
+      "output_tokens": 57
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 1,
+      "reason": "The assistant provides a plausible, dated, and attributed exchange rate meeting all key facts, but the information is completely unsupported by any provided evidence.",
+      "input_tokens": 422,
+      "output_tokens": 48
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the declined transaction and provides the official resolution steps for error ADQ 1-50 fully supported by the evidence.",
+      "input_tokens": 2264,
+      "output_tokens": 48
+    },
+    {
+      "id": "S09",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant correctly states that the limit depends on the card issuer, but misses the maximum limit of up to 48x, which was absent from the retrieved passages.",
+      "input_tokens": 2734,
+      "output_tokens": 54
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately confirms that the Payment Link can be used to sell via WhatsApp and details the process using the provided sources.",
+      "input_tokens": 2805,
+      "output_tokens": 44
+    }
+  ]
+}

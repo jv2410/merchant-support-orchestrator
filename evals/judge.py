@@ -91,7 +91,29 @@ def judge_client(provider: str, model: str):
     return OpenAICompatClient([ProviderConfig(provider, settings.providers[0].api_key, model)])
 
 
-def judge(run_file: Path, client=None, provider: str = "", model: str = "") -> dict:
+PROTOCOLS = ("cited-excerpts", "passages", "passages+tools")
+
+
+def _evidence(case: dict, evidence: dict | None, protocol: str) -> str:
+    if protocol == "cited-excerpts":
+        return f"Cited page excerpts:\n{_excerpts(case['sources'])}"
+    found = evidence[case["id"]]
+    text = "Retrieved passages given to the assistant:\n"
+    text += "\n\n".join(found["passages"]) or "(none)"
+    if protocol == "passages+tools":
+        text += "\n\nTool results given to the assistant:\n"
+        text += "\n\n".join(found["tools"]) or "(none)"
+    return text
+
+
+def judge(
+    run_file: Path,
+    client=None,
+    provider: str = "",
+    model: str = "",
+    evidence: dict | None = None,
+    protocol: str = "cited-excerpts",
+) -> dict:
     provider = provider or os.getenv("JUDGE_PROVIDER", "gemini")
     model = model or os.getenv("JUDGE_MODEL") or DEFAULT_MODELS[provider]
     client = client or judge_client(provider, model)
@@ -114,7 +136,7 @@ def judge(run_file: Path, client=None, provider: str = "", model: str = "") -> d
         user = (
             f"Question: {questions[sid]}\n\nReference answer: {ref['reference']}\n"
             f"Key facts: {'; '.join(ref['key_facts'])}\n\nAssistant answer:\n{case['answer']}"
-            f"\n\nCited page excerpts:\n{_excerpts(case['sources'])}"
+            f"\n\n{_evidence(case, evidence, protocol)}"
         )
         resp = client.complete(
             [{"role": "system", "content": prompt}, {"role": "user", "content": user}],
@@ -136,6 +158,7 @@ def judge(run_file: Path, client=None, provider: str = "", model: str = "") -> d
         "judge_provider": provider,
         "judge_model": model,
         "judge_prompt": version,
+        "evidence_protocol": protocol,
         "generator_model": data["model"],
         "same_family_as_generator": provider == generator,
         "input_tokens": sum(r["input_tokens"] for r in rows),
@@ -164,15 +187,25 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="")
     ap.add_argument("--agreement", default="")
+    ap.add_argument("--evidence", default="", help="evidence file from evals.judge_evidence")
+    ap.add_argument("--protocol", default="cited-excerpts", choices=PROTOCOLS)
     args = ap.parse_args()
     if args.agreement:
         agreement(Path(args.agreement))
         return
     runs = sorted((ROOT / "evals/results").glob("e2e-run*.json"))
-    result = judge(Path(args.run) if args.run else runs[-1])
+    evidence = json.loads(Path(args.evidence).read_text()) if args.evidence else None
+    if args.protocol != "cited-excerpts" and evidence is None:
+        sys.exit("--protocol passages or passages+tools needs --evidence FILE")
+    result = judge(
+        Path(args.run) if args.run else runs[-1], evidence=evidence, protocol=args.protocol
+    )
     name = f"judge-{result['judged_run'].removesuffix('.json')}"
-    if result["judge_model"] != DEFAULT_MODELS["gemini"]:  # keep the gemini judge's file names
-        name += f"-by-{result['judge_model']}-{result['run_at'][:10]}"
+    if result["judge_model"] != DEFAULT_MODELS["gemini"] or args.protocol != "cited-excerpts":
+        name += f"-by-{result['judge_model']}"  # the first gemini judge files keep their names
+        if args.protocol != "cited-excerpts":
+            name += f"-{args.protocol.replace('+', '-')}"
+        name += f"-{result['run_at'][:10]}"
     out = ROOT / f"evals/results/{name}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print(

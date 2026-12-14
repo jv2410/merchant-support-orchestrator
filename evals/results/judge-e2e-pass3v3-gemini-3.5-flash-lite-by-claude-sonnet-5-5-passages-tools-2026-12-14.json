@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:19:52",
+  "judged_run": "e2e-pass3v3-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 38315,
+  "output_tokens": 1024,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 4.8,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 4,
+      "reason": "The answer describes Get Smart's features correctly but gives no real difference: it omits the R$ 79,90 and R$ 129,90 rental prices and says nothing about the Clássica beyond currency-converter support; it does state that the sources lack pricing and Clássica details, and every claim it makes is supported by the passages, with only a slight stretch on 'cash back on each transaction'.",
+      "input_tokens": 4547,
+      "output_tokens": 148
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the date, summary, min/max temperatures and rain probability exactly as returned by the get_weather tool, and names Open-Meteo as the source, with no invented values.",
+      "input_tokens": 1140,
+      "output_tokens": 81
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the R$ 494,23 net total, the Pix R$ 32,90 already paid, the card amounts scheduled for 15/12 (which sum to R$ 461,33), and the receiving plan rule; every figure matches the tool data and the cited passage.",
+      "input_tokens": 5625,
+      "output_tokens": 111
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer correctly says the sources do not explicitly state whether a bank account is required and mentions the account shown in the app, but it omits Get Conta, the free digital account that can receive sales, and does not clearly say a receiving account is linked; its claims are supported by the passages.",
+      "input_tokens": 4636,
+      "output_tokens": 110
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches the reference: Get Smart T-1988-A offline since 13/12 at 18:40 (yesterday), error ADQ 1-84, the other machine online, the official Function 25/password/46/test sale steps, and the Wi-Fi setup steps; all details are supported by the tool data and the retrieved passages.",
+      "input_tokens": 3428,
+      "output_tokens": 130
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers receiving credit sales early, the app flow, the R$50 minimum and the fee, all supported by the passages; it omits the portal and the automatic-advance option, which is a minor omission.",
+      "input_tokens": 4618,
+      "output_tokens": 88
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate, timestamp, and named source exactly as returned by the tool, with no invented values.",
+      "input_tokens": 1032,
+      "output_tokens": 65
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer covers all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, the official steps Function, 38, Initialization, test sale), and each claim is supported by the tool results and passage [1].",
+      "input_tokens": 3706,
+      "output_tokens": 99
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate depend on the card issuer, matching the reference, and both claims are directly supported by passage [1].",
+      "input_tokens": 4597,
+      "output_tokens": 76
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer says yes, sales via WhatsApp work with the Payment Link, and that the link can be shared via WhatsApp or other channels. This matches the reference and is supported by passage [1]; it omits only the mention of the WhatsApp Business discontinuation, which is a minor point.",
+      "input_tokens": 4986,
+      "output_tokens": 116
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:22:46",
+  "judged_run": "e2e-pass3v3-flash38-gemini-3.8-flash.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": false,
+  "input_tokens": 38815,
+  "output_tokens": 1117,
+  "mean_correctness": 4.3,
+  "mean_groundedness": 4.6,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "Accurately describes Get Smart features and notes no direct comparison is available, but omits the key rental prices (R$ 79,90 vs R$ 129,90) from the reference; all claims are supported by the retrieved passages.",
+      "input_tokens": 4560,
+      "output_tokens": 96
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reproduces the tool result exactly (date 2026-12-15, thunderstorm, 21.6-27.6 °C, 86% precipitation probability) and names Open-Meteo as the source, with no invented values.",
+      "input_tokens": 1159,
+      "output_tokens": 96
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches all key facts (R$ 494,23 total, Pix R$ 32,90 paid, R$ 461,33 scheduled for Dec 15, and the receiving plan rules), and the tool data supports the figures; the only slightly unsupported detail is the '31 days for standard one-installment credit' which the passage does support as an example, and 'standard terms' wording is mild.",
+      "input_tokens": 5673,
+      "output_tokens": 149
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer covers Get Conta as a free digital account that receives Pix sales and says the sources do not clarify whether an external bank account can be used. It only loosely covers linking a receiving account in the app, and the claim that the app manages Pix 'through a registered account' is a mild stretch of source [3].",
+      "input_tokens": 4737,
+      "output_tokens": 120
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches the key facts: Get Smart T-1988-A offline since 2026-12-13 18:40, error ADQ 1-84, the Function 25 / operator password / Function 46 / test sale steps, and the Wi-Fi setup steps. All claims are supported by the tool results and the retrieved passages.",
+      "input_tokens": 3377,
+      "output_tokens": 127
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "Covers the core facts (receive credit sales early, app, R$50 minimum, fee) but omits the portal and the one-off vs automatic options; the claim that the antecipation fee varies by transaction type, volume and segment is stretched from the general fees page, and the [1] citation for the app steps is loosely supported.",
+      "input_tokens": 4615,
+      "output_tokens": 125
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate, timestamp, and named source, all matching the tool result exactly, with no invented values.",
+      "input_tokens": 1032,
+      "output_tokens": 66
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer covers all key facts (R$ 89,90 at 15:12 on T-1988-A, ADQ 1-50 card read error, and the official steps: Function, 38, Inicialização, test sale), and every claim is supported by the tool results and passages [1] and [3].",
+      "input_tokens": 3795,
+      "output_tokens": 114
+    },
+    {
+      "id": "S09",
+      "correctness": 2,
+      "groundedness": 4,
+      "reason": "The answer correctly says the issuer sets the limit, but it omits the key fact of up to 48x and states that no maximum is specified, which conflicts with the reference; its claims do match the retrieved passage [2], so it is mostly grounded.",
+      "input_tokens": 4783,
+      "output_tokens": 101
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes, the Payment Link can be shared via WhatsApp, matching the key facts, and every detail (creation via app/portal, secure checkout, no site or machine needed) is supported by the retrieved passages; it omits only the WhatsApp Business discontinuation context, which is minor.",
+      "input_tokens": 5084,
+      "output_tokens": 123
+    }
+  ]
+}

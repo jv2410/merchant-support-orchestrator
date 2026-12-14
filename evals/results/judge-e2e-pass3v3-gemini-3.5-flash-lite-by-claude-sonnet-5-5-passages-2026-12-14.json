@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:19:29",
+  "judged_run": "e2e-pass3v3-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 37245,
+  "output_tokens": 1139,
+  "mean_correctness": 4.3,
+  "mean_groundedness": 4.1,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 4,
+      "reason": "The answer describes Get Smart's features accurately but gives no rental prices (R$ 79,90 vs R$ 129,90) and no real contrast with Get Clássica; it only notes that both support the currency converter and says the sources don't cover more, so it barely answers the question. Its claims are supported by the retrieved passages, apart from a minor unsupported 'cash back' wording.",
+      "input_tokens": 4531,
+      "output_tokens": 147
+    },
+    {
+      "id": "S02",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "The answer gives a dated forecast with min/max temperature, rain chance and a named source (Open-Meteo), matching the reference's format; however, no tool output is shown to verify the values or that 2026-12-15 is tomorrow, so the figures cannot be confirmed.",
+      "input_tokens": 1006,
+      "output_tokens": 112
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives the correct net total (R$ 494,23), the Pix amount already paid (R$ 32,90), and the card sales scheduled for 15/12 (44,88+116,22+300,23=461,33), and it cites the receiving plan rule; the split by type likely comes from tool data not shown, so it is plausible but not verifiable here, and the 'dates' are consistent with 2 business days.",
+      "input_tokens": 5195,
+      "output_tokens": 154
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer correctly says the sources do not explicitly state whether a bank account is required and mentions the registered account shown in the app, but it omits Get Conta, the free digital account that can receive sales, which is a key fact; the claims it does make are supported by passages [1] and [3].",
+      "input_tokens": 4620,
+      "output_tokens": 112
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches the reference: Get Smart T-1988-A is offline, error ADQ 1-84, the other machine is online, and it gives the Function 25 / password / Function 46 / test sale steps plus the Wi-Fi setup. The details about the date 13/12/2026 and the 4G connection of the other machine likely come from tool data that was not shown, so they are not fully verifiable here.",
+      "input_tokens": 3263,
+      "output_tokens": 152
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers receiving credit sales earlier, the app flow, the R$50 minimum and the fee, but omits the portal option and the one-off versus automatic advance distinction; every claim is supported by the retrieved passages.",
+      "input_tokens": 4602,
+      "output_tokens": 96
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 3,
+      "reason": "The answer gives the rate, a timestamp and a named source, which covers all the key facts and is plausible. However, no passages or tool results were shown as evidence, so the specific value cannot be verified against anything and is only plausible.",
+      "input_tokens": 932,
+      "output_tokens": 95
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, official Function/38/Initialization/test sale steps); the explicit date 13/12/2026 is not in the reference, though 'yesterday' is, so it is a slight unsupported detail.",
+      "input_tokens": 3545,
+      "output_tokens": 121
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate depend on the card issuer, matching the reference, and both claims are directly supported by passage [1].",
+      "input_tokens": 4581,
+      "output_tokens": 76
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer says yes and that the Payment Link can be shared via WhatsApp, matching the reference's key facts, and every claim is supported by passage [1].",
+      "input_tokens": 4970,
+      "output_tokens": 74
+    }
+  ]
+}

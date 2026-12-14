@@ -19,7 +19,7 @@ Demo video: _link added on submission_.
 
 - **Challenge scenarios are not all reliable:** pass^3 = **7/10** on the default model (8/10 on `gemini-3.8-flash`); an identical earlier recording gave 9/10, so read it as 7–9. S04 (Pix without a bank account) passes 3 of 12 runs across 4 recordings — [`e2e-pass3v3-gemini-3.5-flash-lite.json`](evals/results/), recorded and replayed in CI.
 - **Earlier results were measured with leaky prompts:** until `05a1c1a`, five router few-shot examples and the Support example were word for word challenge questions (S01, S02, S03, S05, S08; the Support example carried S08's seeded sale). Every result before `pass3v2` (runs 1–4, sealed1, ablations, the first pass3 7/10) was measured with those prompts and is kept as history; the 37-case eval and the sealed set were recorded again with the clean prompts (`run5` 35/37, `sealed2` 9/10). Since `3518cdf` the examples are paraphrases about other products and `tests/unit/test_prompt_leakage.py` fails if any evaluation question appears in a prompt.
-- **Answer quality is not calibrated by humans:** the main LLM judge is now from another family (`claude-sonnet-5-5`, correctness 4.3 / groundedness 4.3 on the default model); the two LLM judges agree on correctness (80% exact, 100% within ±1) but not on groundedness (30% exact). `evals/manual_labels.csv` is still empty, so neither judge is calibrated against a human.
+- **Answer quality is not calibrated by humans:** the main LLM judge is now from another family (`claude-sonnet-5-5`, correctness 4.4 / groundedness 4.8 on the default model when it sees the passages and tool results the assistant had); with that evidence the two LLM judges agree (correctness 90% exact, groundedness 60–80% exact, all within ±1). `evals/manual_labels.csv` is still empty, so neither judge is calibrated against a human.
 - **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in `sealed1`; S03 and S08 once each in pass^3). In `sealed2` the same T02 question was handed to a human instead.
 - **Retrieval has no effective relevance threshold:** 5/5 off-topic queries return passages. In full mode the router (`out_of_scope`) and Knowledge's refusal stop them. In degraded mode the rule router now answers out of scope when a message has no Getnet/merchant vocabulary (`test_off_topic_questions_are_out_of_scope_in_degraded_mode`, and no known legitimate question is affected); those 5 queries are now a test, so they no longer measure anything independently.
 - **One content gap left:** "Pix without a bank account" (S04): passes 3 of 12 runs; the answer names Get Conta but misses expected facts (judge 3/5) — see [Failure analysis](#failure-analysis).
@@ -300,13 +300,13 @@ S01 is the case whose answer varies between runs; S08's run-3 failure was the de
 
 **pass^3 on the 10 challenge scenarios, free vs paid model** — current code (router-v6, knowledge-v5, leak-free prompts, deterministic retrieval), 30 answers per model, all in full mode, **recorded and replayable without a key on any machine** (the cassettes also store the query embeddings; CI replays `pass3v3`):
 
-| Model | Tier | pass^3 | pass@1 per run | Judge correctness / groundedness (run 1): Claude · Gemini | p50 / p95 | Measured tokens (in / out, 30 questions) | USD per question at paid-tier price |
+| Model | Tier | pass^3 | pass@1 per run | Judge correctness / groundedness (run 1, judge sees passages + tool results): Claude · Gemini | p50 / p95 | Measured tokens (in / out, 30 questions) | USD per question at paid-tier price |
 |---|---|---|---|---|---|---|---|
-| **`gemini-3.5-flash-lite`** (default) | free (500 requests/day) | **7/10** (S01 1/3, S04 0/3, S06 2/3) | 0.8 · 0.8 · 0.8 | **4.3 / 4.3** · 4.5 / 4.6 | 3.6 s / 5.8 s | 217,816 / 8,322 | **US$ 0.0029** (0 on the free tier) |
-| `gemini-3.8-flash` | paid | **8/10** (S04 0/3, S09 2/3) | 0.8 · 0.9 · 0.9 | **4.0 / 3.9** · 4.4 / 4.6 | 14.6 s / 52.2 s | 218,580 / 9,805 | US$ 0.0067 |
+| **`gemini-3.5-flash-lite`** (default) | free (500 requests/day) | **7/10** (S01 1/3, S04 0/3, S06 2/3) | 0.8 · 0.8 · 0.8 | **4.4 / 4.8** · 4.5 / 5.0 | 3.6 s / 5.8 s | 217,816 / 8,322 | **US$ 0.0029** (0 on the free tier) |
+| `gemini-3.8-flash` | paid | **8/10** (S04 0/3, S09 2/3) | 0.8 · 0.9 · 0.9 | **4.3 / 4.6** · 4.4 / 5.0 | 14.6 s / 52.2 s | 218,580 / 9,805 | US$ 0.0067 |
 | `claude-sonnet-5-5` | paid | not run | — | — | — | — | — |
 
-Files: [`e2e-pass3v3-gemini-3.5-flash-lite.json`](evals/results/), [`e2e-pass3v3-flash38-gemini-3.8-flash.json`](evals/results/), judges `judge-e2e-pass3v3-*.json`; tokens, latency and cost: `uv run python -m evals.cost_report pass3v3 pass3v3-flash38` (all measured costs, judges included: [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)) ([`evals/cost_report.py`](evals/cost_report.py); prices: official Standard-tier USD per 1M tokens, 0.30 / 2.50 and 0.75 / 3.75, read on 2026-12-14; 3.8 Flash doubles on 2027-01-01). Judges: `claude-sonnet-5-5` (another family, the main one; see [LLM judge](#llm-judge-on-the-10-challenge-scenarios)) and `gemini-3.8-flash`, which on the paid column grades its own answers; the Gemini judge's groundedness 1 on S07 is a judge error (the rate comes from the exchange-rate tool, which the judge does not see as an excerpt).
+Files: [`e2e-pass3v3-gemini-3.5-flash-lite.json`](evals/results/), [`e2e-pass3v3-flash38-gemini-3.8-flash.json`](evals/results/), judges `judge-e2e-pass3v3-*.json`; tokens, latency and cost: `uv run python -m evals.cost_report pass3v3 pass3v3-flash38` (all measured costs, judges included: [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)) ([`evals/cost_report.py`](evals/cost_report.py); prices: official Standard-tier USD per 1M tokens, 0.30 / 2.50 and 0.75 / 3.75, read on 2026-12-14; 3.8 Flash doubles on 2027-01-01). Judges: `claude-sonnet-5-5` (another family, the main one; see [LLM judge](#llm-judge-on-the-10-challenge-scenarios)) and `gemini-3.8-flash`, which on the paid column grades its own answers; under the first judge protocol the Gemini judge gave S07 groundedness 1, a judge error (the rate comes from the exchange-rate tool, which that protocol did not show); with tool results shown, S07 gets 5 from both judges.
 
 **The same prompts recorded twice give different pass^3.** An earlier pair of recordings with identical prompts (`pass3v2`, before retrieval was made deterministic) gave **9/10** on both models ([`e2e-pass3v2-…json`](evals/results/)); for S01 the passages were the same in both recordings (checked), so the 9 → 7 swing is model variance. With 10 scenarios × 3 runs, pass^3 moves by about ±2 between identical recordings; read it as a range, not a point. Across the 4 recordings with the current prompts (12 runs per scenario):
 
@@ -320,7 +320,7 @@ Files: [`e2e-pass3v3-gemini-3.5-flash-lite.json`](evals/results/), [`e2e-pass3v3
 
 No Claude column: the app's OpenAI-compatible client sends `temperature=0` and `response_format: json_object`, and Anthropic's compatible endpoint rejects both for `claude-sonnet-5-5` (HTTP 400, checked with one call each). Supporting it needs a provider adapter, which was not written for this delivery; Claude is used only as the judge (official SDK, about US$ 0.005 per judged answer).
 
-Reading: the stronger model is not clearly better here (8/10 vs 7/10, inside the noise; the Claude judge even scores it lower, 4.0 vs 4.3, because of one S09 answer) and costs 2.3× more with about 4× the latency. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
+Reading: the stronger model is not clearly better here (8/10 vs 7/10, inside the noise; both judges score it about the same or slightly lower) and costs 2.3× more with about 4× the latency. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
 
 What changed from the leaky-prompt pass^3 (7/10 with S06 0/3): S06 now passes 11 of 12 runs because the router writes the help pages' wording ("antecipação de **vendas**", not "de recebíveis"; the right page went from 6th to 1st in an offline retrieval check). The Knowledge prompt now answers a yes/no question from what the passages show; S04 still fails most runs (the answer names Get Conta but misses expected facts). Both fixes were diagnosed on the 10 challenge scenarios, so these scenarios are a tuning set for them; the sealed set and the held-out retrieval set were not used and were not re-run.
 
@@ -339,33 +339,22 @@ Per scenario: S01 2/3 (verifier rejected twice → handoff once), S04 0/3 (refus
 
 ### LLM judge on the 10 challenge scenarios
 
-**Main judge: `claude-sonnet-5-5`, another model family than the generator** (`JUDGE_PROVIDER=anthropic uv run python -m evals.judge --run FILE`; same prompt [`evals/judge.md`](evals/judge.md), structured output through the official SDK). It graded run 1 of both `pass3v3` recordings and run 3 (the run the human labels are for), next to the Gemini judge. Measured cost: 15.8k–21.0k input and 1.2k–1.4k output tokens per 10 answers, **about US$ 0.005 per judged answer** (US$ 2 / US$ 10 per 1M tokens).
+**Main judge: `claude-sonnet-5-5`, another model family than the generator** (`JUDGE_PROVIDER=anthropic uv run python -m evals.judge --run FILE`; same prompt [`evals/judge.md`](evals/judge.md) for both judges, structured output through the official SDK). Measured cost: about **US$ 0.005 per judged answer** (US$ 2 / US$ 10 per 1M tokens; [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)).
 
-| Scenario | lite: Claude | lite: Gemini | 3.8 Flash: Claude | 3.8 Flash: Gemini | Where they differ |
+**What the judge sees matters.** The first protocol showed the judge excerpts of the pages an answer cited. Claims that came from tools (the merchant's seeded sales and machines, weather, exchange rate) then looked unsupported, and the two judges disagreed on groundedness (10–30% exact). [`evals/judge_evidence.py`](evals/judge_evidence.py) replays run 1 of a recording offline and rebuilds, per answer, what the assistant was given: the retrieved passages and the tool results. Both judges graded run 1 of both `pass3v3` recordings under two protocols, judge prompt `judge-v2`:
+
+| Judged run | Protocol | Claude: correctness / groundedness | Gemini: correctness / groundedness | Judges agree, correctness: exact · ±1 | Judges agree, groundedness: exact · ±1 |
 |---|---|---|---|---|---|
-| S01 Clássica vs Smart | 2 / 3 | 3 / 5 | 3 / 3 | 3 / 5 | Claude: Smart features cite a page whose excerpt does not show them |
-| S02 weather | 5 / 4 | 5 / 5 | 5 / 4 | 5 / 5 | Claude: values not verifiable against an excerpt (tool data) |
-| S03 deposits | 5 / 4 | 5 / 5 | 5 / 4 | 5 / 5 | Claude: per-sale breakdown comes from seeded data it does not see |
-| S04 Pix without a bank account | 3 / 4 | 3 / 5 | 3 / 4 | 5 / 5 | Gemini gives the 3.8 Flash answer 5 (its own family); Claude 3: link of a receiving account missing |
-| S05 machine offline | 4 / 4 | 5 / 5 | 4 / 4 | 5 / 5 | Claude: date and "via 4G" not in the reference |
-| S06 receivables advance | 4 / 5 | 4 / 5 | 4 / 4 | 4 / 5 | Same correctness |
-| S07 EUR/BRL | 5 / 5 | 5 / 1 | 5 / 5 | 5 / 1 | Gemini's groundedness 1 is the judge error above; Claude applies the time-varying rule |
-| S08 declined sale | 5 / 4 | 5 / 5 | 5 / 4 | 5 / 5 | Claude: date not in the reference |
-| S09 crediário | 5 / 5 | 5 / 5 | **1 / 2** | 2 / 5 | That 3.8 Flash answer says the sources give no maximum although the page says 48x; Claude also marks it ungrounded |
-| S10 WhatsApp | 5 / 5 | 5 / 5 | 5 / 5 | 5 / 5 | — |
-| **Mean** | **4.3 / 4.3** | 4.5 / 4.6 | **4.0 / 3.9** | 4.4 / 4.6 | |
+| `pass3v3` lite | judge sees passages only | 4.3 / 4.1 | 4.1 / 4.2 | 70% · 90% | 30% · 80% |
+| `pass3v3` lite | **judge sees passages + tool results** | **4.4 / 4.8** | 4.5 / 5.0 | **90% · 100%** | **80% · 100%** |
+| `pass3v3` 3.8 Flash | judge sees passages only | 4.2 / 3.9 | 4.4 / 4.2 | 80% · 100% | 30% · 60% |
+| `pass3v3` 3.8 Flash | **judge sees passages + tool results** | **4.3 / 4.6** | 4.4 / 5.0 | **90% · 100%** | **60% · 100%** |
 
-Scores are correctness / groundedness. **Agreement between the two judges** (`uv run python -m evals.judge_compare A.json B.json`):
+In one sentence: with only passages, the judges marked true claims from tool data as unsupported (S02, S03, S05, S07, S08) and disagreed; given the tool results too, the judges give the same correctness on 9 of 10 scenarios and the same groundedness on 6–8, never more than 1 point apart, and what is left are real gaps in the answers. With the full evidence, the scenarios with correctness below 5 are the same for both judges: S01 (Claude 2–3: rental prices missing), S04 (3–4: Get Conta or the account link missing), S06 (4: one channel not mentioned), and S09 on 3.8 Flash (2–3: "the sources give no maximum" although the page says 48x). Files: `judge-e2e-pass3v3*-by-*-passages*-2026-12-14.json`, `judge-agreement-*-passages*-2026-12-14.json`, evidence `evidence-pass3v3*-run1.json` in [`evals/results/`](evals/results/).
 
-| Judged run | Correctness: exact · within ±1 · MAE | Groundedness: exact · within ±1 · MAE |
-|---|---|---|
-| `pass3v3` lite, run 1 | 80% · 100% · 0.2 | 30% · 80% · 1.1 |
-| `pass3v3` 3.8 Flash, run 1 | 70% · 90% · 0.4 | 10% · 70% · 1.5 |
-| run 3 (the labeled run) | 80% · 100% · 0.2 | 20% · 100% · 0.8 |
+History, first protocol (judge sees cited page excerpts, `judge-v1`): Claude 4.3 / 4.3 (lite) and 4.0 / 3.9 (3.8 Flash), Gemini 4.5 / 4.6 and 4.4 / 4.6; Claude also graded run 3, the run the human labels are for (3.8 / 4.2; Gemini 3.8 / 5.0). Run 3 has no recording, so its evidence cannot be rebuilt and it stays on the first protocol. Files `judge-e2e-*-by-claude-sonnet-5-5-2026-12-14.json` and `judge-agreement-*-gemini-vs-claude-2026-12-14.json`.
 
-Reading: the judges agree on what is correct (the same low scenarios: S01, S04, S06, S09 on 3.8 Flash) and disagree on groundedness. The Gemini judge gives 5 almost everywhere; Claude takes a point off when a claim comes from tool data or seeded data that is not among the page excerpts it is shown. That is a limit of the judge input (it sees page excerpts, not tool results), not evidence of invented facts in the answers. Files: `judge-e2e-*-by-claude-sonnet-5-5-2026-12-14.json` and `judge-agreement-*-gemini-vs-claude-2026-12-14.json` in [`evals/results/`](evals/results/).
-
-**Gemini judge** (judge of run 1 of `pass3v3`, current prompts; [`judge-e2e-pass3v3-gemini-3.5-flash-lite.json`](evals/results/)): **mean correctness 4.5 / 5, groundedness 4.6 / 5**. Below 5: S01 = 3 (rental prices missing), S04 = 3 (misses expected facts), S06 = 4 (one channel not mentioned), S07 groundedness 1 (judge error: the rate comes from the tool, not from an excerpt). Earlier judges (`pass3v2`: 4.4 / 4.8; `abl-with`: 4.4 / 5.0; run 3 below) are kept as history.
+**Gemini judge, first protocol** (judge of run 1 of `pass3v3`, current prompts; [`judge-e2e-pass3v3-gemini-3.5-flash-lite.json`](evals/results/)): **mean correctness 4.5 / 5, groundedness 4.6 / 5**. Below 5: S01 = 3 (rental prices missing), S04 = 3 (misses expected facts), S06 = 4 (one channel not mentioned), S07 groundedness 1 (judge error: the rate comes from the tool, not from an excerpt). Earlier judges (`pass3v2`: 4.4 / 4.8; `abl-with`: 4.4 / 5.0; run 3 below) are kept as history.
 
 **Judge × code-graded check (S06)**: in `abl-with` the judge gives S06 correctness 5 while the code-graded check fails it on citation. The answer cites `get-ajuda/antecipacao-de-vendas/como-habilitar-antecipacao-automatica-pelo-app`, an official advance help page that is not in S06's expected URLs (only the advance index and the "how to advance in the app" page are). The expected set is narrower than the content that answers the question; it was not widened after seeing results on purpose (the dataset changed only once, for S10).
 
