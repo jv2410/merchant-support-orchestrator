@@ -85,6 +85,11 @@ def create_app(
     deps = Deps(llm=llm, retriever=retriever, db_path=db_path, settings=settings)
     graph = build_graph(deps)
     metrics = Metrics()
+    warnings: list[str] = []
+    if llm and settings.log_hmac_secret == "change-me":
+        # merchant_ref is reversible by enumeration with the public default secret.
+        warnings.append("default_hmac_secret")
+        log.warning("security_event", extra={"event": "default_hmac_secret"})
     limiter = RateLimiter(int(os.getenv("RATE_LIMIT_PER_MIN", "120")))
 
     def auth(api_key: str | None, role: str = "merchant"):
@@ -117,6 +122,7 @@ def create_app(
             "status": "ready",
             "mode": "full" if llm else "degraded",
             "knowledge_chunks": len(getattr(retriever, "chunks", [])),
+            "warnings": warnings,
         }
 
     @app.post("/chat", response_model=ChatResponse)

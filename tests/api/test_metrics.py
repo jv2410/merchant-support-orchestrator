@@ -38,3 +38,23 @@ def test_metrics_count_requests_blocks_handoffs_fallbacks_and_tools(db_path):
     assert 'getnet_tool_calls_total{tool="get_transactions"} 1' in text
     assert 'getnet_requests_total{mode="full"} 2' in text
     assert 'getnet_requests_total{mode="degraded"} 1' in text
+
+
+def test_default_hmac_secret_is_flagged_in_full_mode(db_path, monkeypatch, caplog):
+    import logging
+
+    from app.config import ProviderConfig, Settings
+
+    full = Settings(providers=[ProviderConfig("gemini", "k", "m")], log_hmac_secret="change-me")
+    with caplog.at_level(logging.WARNING):
+        client = TestClient(
+            create_app(llm=FakeLLM(), db_path=db_path, retriever=StubRetriever([]), settings=full)
+        )
+    assert "default_hmac_secret" in client.get("/ready").json()["warnings"]
+    assert any(getattr(r, "event", "") == "default_hmac_secret" for r in caplog.records)
+
+    safe = Settings(providers=[ProviderConfig("gemini", "k", "m")], log_hmac_secret="s3cr3t")
+    client = TestClient(
+        create_app(llm=FakeLLM(), db_path=db_path, retriever=StubRetriever([]), settings=safe)
+    )
+    assert client.get("/ready").json()["warnings"] == []
