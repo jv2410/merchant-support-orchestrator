@@ -15,7 +15,7 @@ Weather and exchange-rate values change: correct if plausible, dated and attribu
 Then run:
 
 ```bash
-uv run python -m evals.judge --agreement evals/results/judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2.json
+make agreement
 ```
 
-It prints, per score, exact agreement, agreement within ±1 and the mean absolute error between the judge and the human labels.
+It prints, for each judge of run 3 (Gemini and Claude), per score, exact agreement, agreement within ±1 and the mean absolute error between the judge and the human labels. Partially filled rows are skipped.

@@ -385,7 +385,7 @@ Result ([`evals/results/judge-…json`](evals/results/)): **mean correctness 3.8
 
 Reading: the system does not invent (groundedness 5.0 everywhere, the verifier's job); where it loses is **completeness**: refusing when facts exist (S01, S04) and dropping the official steps after Support's account answer (S08).
 
-**Calibration with human labels**: [`evals/manual_labels.csv`](evals/manual_labels.csv) has one row per scenario with the question, the reference, the run-3 answer and its cited pages, and blank 1–5 score columns (judge scores left out so labeling is blind; guide in [`evals/LABELING.md`](evals/LABELING.md)). After filling it, `uv run python -m evals.judge --agreement evals/results/judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2.json` prints exact agreement, agreement within ±1 and mean absolute error per score. _Human labels pending._
+**Calibration with human labels**: [`evals/manual_labels.csv`](evals/manual_labels.csv) has one row per scenario with the question, the reference, the run-3 answer and its cited pages, and blank 1–5 score columns (judge scores left out so labeling is blind; guide in [`evals/LABELING.md`](evals/LABELING.md)). After filling it, `make agreement` prints, for both judges of run 3 (Gemini and Claude), exact agreement, agreement within ±1 and mean absolute error per score. _Human labels pending._
 
 ### Black-box run against the container
 
