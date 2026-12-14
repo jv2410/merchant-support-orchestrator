@@ -13,8 +13,9 @@ README = Path(__file__).resolve().parents[1] / "README.md"
 def main() -> None:
     collected = subprocess.run(["uv", "run", "pytest", "--co"], capture_output=True, text=True)
     n = re.search(r"^(\d+) tests? collected", collected.stdout, re.M).group(1)
-    timeline = subprocess.run(["python3", "scripts/sdd_timeline.py"], capture_output=True,
-                              text=True, check=True).stdout.strip()
+    timeline = subprocess.run(
+        ["python3", "scripts/sdd_timeline.py"], capture_output=True, text=True, check=True
+    ).stdout.strip()
     text = README.read_text(encoding="utf-8")
     text = re.sub(r"\b\d{2,3} tests, offline, in CI", f"{n} tests, offline, in CI", text)
     text = re.sub(r"`uv run pytest` runs \d{2,3} tests", f"`uv run pytest` runs {n} tests", text)
