@@ -36,10 +36,10 @@ def test_pass_hat_3_matches_the_recorded_results():
     assert claim in README
 
 
-def test_run5_and_sealed2_match_their_result_files():
-    run5 = _result("e2e-run5-gemini-3.5-flash-lite.json")
+def test_run6_and_sealed3_match_their_result_files():
+    run5 = _result("e2e-run6-gemini-3.5-flash-lite.json")
     assert f"{run5['passed']}/{run5['total']} = {run5['pass_at_1']:.3f}" in README
-    sealed = _result("e2e-sealed2-gemini-3.5-flash-lite.json")
+    sealed = _result("e2e-sealed3-gemini-3.5-flash-lite.json")
     assert f"pass@1 {sealed['passed']}/{sealed['total']} = {sealed['pass_at_1']:.2f}" in README
 
 

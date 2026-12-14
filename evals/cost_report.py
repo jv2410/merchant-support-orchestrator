@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PRICES = {  # model: (input, output) USD per 1M tokens, paid tier
     "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-3.8-flash": (0.75, 3.75),  # through 2026-12-31; 1.50 / 7.50 from 2027-01-01
+    "gemini-4-hydrogen": (1.50, 7.50),  # Standard tier; free tier available
     "claude-sonnet-5-5": (2.00, 10.00),
 }
 
@@ -43,9 +44,9 @@ def report(name: str) -> dict:
     ]
     calls = [c for c in calls if isinstance(c, dict) and "input_tokens" in c]
     meta = json.loads((ROOT / f"evals/recordings/{name}.meta.json").read_text())
-    results = sorted((ROOT / "evals/results").glob(f"e2e-{name}-*.json"))
-    run = json.loads(results[-1].read_text())
     model = meta["model"]
+    # exact name: a glob on e2e-{name}-* also matches e2e-{name}-flash38-… and picked the wrong run
+    run = json.loads((ROOT / f"evals/results/e2e-{name}-{model}.json").read_text())
     price_in, price_out = next(v for k, v in PRICES.items() if model.startswith(k))
     tin = sum(c["input_tokens"] or 0 for c in calls)
     tout = sum(c["output_tokens"] or 0 for c in calls)

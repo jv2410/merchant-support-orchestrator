@@ -17,8 +17,8 @@ Demo video: _link added on submission_.
 
 ### Goals not met
 
-- **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (10/10 on `gemini-3.8-flash`); identical recordings differ by about ±2, so one recording is not proof. The weakest answer is S04 (Pix without a bank account): it passes the code checks in 6 of 6 knowledge-v6 runs, but omits that the merchant links a receiving account of their choice (Claude judge correctness 3/5) — [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), replayed in CI.
-- **Prompt examples leaked evaluation questions:** fixed in two passes: router/support examples in `3518cdf`, synthesizer/knowledge examples in `4e21a9b` (invented products, values, codes and terminals; `tests/unit/test_prompt_leakage.py` now checks the whole text of every prompt against evaluation questions and seeded values). Every result before the next recording (pending: the Gemini key returns HTTP 402 since 2026-12-14 13:00), including `pass3v4`, used leaky examples.
+- **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (10/10 on `gemini-3.8-flash`); identical recordings differ by about ±2, so one recording is not proof. The weakest answer is S04 (Pix without a bank account): with the leak-free prompts it passes 1 of 3 runs on the default model and 3 of 3 on 3.8 Flash, and the Claude judge gives it correctness 2/5 on the default model — [`e2e-pass3v6-gemini-3.5-flash-lite.json`](evals/results/), replayed in CI.
+- **Prompt examples leaked evaluation questions:** fixed in two passes: router/support examples in `3518cdf`, synthesizer/knowledge examples in `4e21a9b` (invented products, values, codes and terminals; `tests/unit/test_prompt_leakage.py` now checks the whole text of every prompt against evaluation questions and seeded values). Every result before `pass3v6`, `run6` and `sealed3` (recorded after that fix) used leaky examples, including `pass3v4`, `run5`, `sealed2` and the human check below; they are kept as history.
 - **Human check is small and not blind:** Human check: 10 answers labelled from an AI-drafted (Claude) pre-fill, reviewed and corrected by the author against the cited sources; single labeller; not a blind label. Agreement: Claude judge 7/10 (correctness) and 8/10 (groundedness) exact, Gemini judge 8/10 and 10/10, all within ±1.
 - **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in `sealed1`).
 - **Retrieval has no effective relevance threshold:** 5/5 off-topic queries return passages; the router's `out_of_scope`, Knowledge's refusal and the degraded-mode vocabulary rule stop them.
@@ -35,7 +35,7 @@ Demo video: _link added on submission_.
 | Security and guardrails | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), **32-attack suite + 8 benign controls (all pass), compromised-model suite (8 cases)**, gitleaks in pre-push and CI | `uv run pytest tests/security tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
 | Conversation memory | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
 | Human handoff | Persistent idempotent ticket, paused conversation, operator endpoints (list, ticket detail with the masked conversation, **atomic claim and reply: a second claim or reply gets 409**), reply shown to the merchant once as `operator_reply` on their next message, conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause (no LangGraph interrupt) |
-| Evaluation | 37-case code-graded eval, 5 runs (run 5 on the clean prompts: 35/37, recorded), sealed 10-case test set (9/10 on the clean prompts), pass^3 9/10 on the 10 scenarios (10/10 paid model; 7–9/10 with the previous prompt), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3v4` (offline) | Human check is small and not blind (10 answers, one labeller); main judge from another family (Claude), second judge Gemini |
+| Evaluation | 37-case code-graded eval, 6 runs (run 6, leak-free prompts: 34/37, recorded), sealed 10-case test set (9/10, leak-free prompts), pass^3 9/10 on the 10 scenarios (10/10 paid model, 9/10 Gemini 4 Hydrogen), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3v6` (offline) | Human check is small and not blind (10 answers, one labeller); main judge from another family (Claude), second judge Gemini |
 | Observability | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 counters, a request-latency histogram and seconds per graph node | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
 | Production readiness (Docker, CI) | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo`. Clean clone, 2026-12-14, Apple Silicon, Colima 4 CPU / 4 GB: build without cache 212 s, `/ready` after 38 s, first product question 0.48 s | 1.6 GB image; SQLite, single instance |
 | Engineering decisions | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
@@ -119,7 +119,7 @@ Response:
 
 Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 
-Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without any key: `uv run python -m evals.run_eval --replay pass3v4` — it must print `0 misses, 0 diffs` (the recording CI replays).
+Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without any key: `uv run python -m evals.run_eval --replay pass3v6` — it must print `0 misses, 0 diffs` (the recording CI replays).
 
 ## Requirements → evidence
 
@@ -127,7 +127,7 @@ Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without a
 |---|---|---|
 | ≥ 3 distinct agents + clear communication | Router, Knowledge, Support, Escalation as LangGraph nodes over a typed state ([`app/graph.py`](app/graph.py), [`app/state.py`](app/state.py)) | [`tests/integration/test_graph.py`](tests/integration/test_graph.py) |
 | Router decides agent or sequence, manages data flow | Structured output (`RouterDecision`) with a plan of ≤ 2 specialists **in the router's order**, enforced in code ([`app/agents/router.py`](app/agents/router.py), [`app/graph.py`](app/graph.py)); Support → Knowledge and Knowledge → Support as the plan's second step | `test_router_normalizes_the_plan`, `test_router_plan_knowledge_then_support_runs_both_in_that_order`, `test_router_plan_support_then_knowledge_runs_knowledge_without_a_data_followup`, `test_two_intents_run_support_then_knowledge…` |
-| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 35/37 = 0.946 (run 5, clean prompts, knowledge-v5) and pass^3 9/10 (`pass3v4`, current code) |
+| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 34/37 = 0.919 (run 6, leak-free prompts) and pass^3 9/10 (`pass3v6`, current code) |
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
@@ -283,9 +283,10 @@ Results with `gemini-3.5-flash-lite` (free tier), pass@1, files in [`evals/resul
 | 1 · baseline | **30/37 = 0.811** | 5/10 | 12/12 | 28/29 | 10/12 | 5.8 s / 27.3 s |
 | 2 · after eval-driven fixes | **32/37 = 0.865** | 7/10 | 12/12 | 29/29 | 12/12 | 3.1 s / 34.4 s |
 | 3 · verifier-v2 (fewer false rejections) | **34/37 = 0.919** | 7/10 | 12/12 | 29/29 | 12/12 | 3.4 s / 24.7 s |
-| 5 · clean prompts, knowledge-v5 (recorded `run5`) | **35/37 = 0.946** | 9/10 | 12/12 | 29/29 | 12/12 | 2.3 s / 5.4 s |
+| 5 · first leak fix, knowledge-v5 (recorded `run5`) | 35/37 = 0.946 | 9/10 | 12/12 | 29/29 | 12/12 | 2.3 s / 5.4 s |
+| 6 · **current code, leak-free prompts** (recorded `run6`) | **34/37 = 0.919** | 9/10 | 12/12 | 29/29 | 12/12 | 2.4 s / 6.9 s |
 
-Runs 1–3 (and run 4, 32/37) used the leaky prompts and are history. Run 5 ([`e2e-run5-…json`](evals/results/)) is the latest 37-case run (clean prompts, knowledge-v5; not re-run after knowledge-v6); its failures are S04 ("regardless of which bank", no mention of Get Conta) and P03 (right steps, the expected error page not cited). One run: pass^3 on the challenge scenarios is the better measure of variance.
+Runs 1–5 used prompts with leaked examples and are history. Run 6 ([`e2e-run6-…json`](evals/results/)) is the current number; its failures are S04 ("the sources do not state whether a bank account is required", no Get Conta), P01 (the crediário answer says each issuer sets the limit but not "48x") and N01 (correct refusal for Bitcoin without the exact phrase the grader checks). One run: pass^3 on the challenge scenarios is the better measure of variance.
 
 Retrieval (offline, glossary query):
 
@@ -317,12 +318,14 @@ Failures, read one by one:
 
 S01 is the case whose answer varies between runs; S08's run-3 failure was the deterministic bug above, not variance.
 
-**pass^3 on the 10 challenge scenarios, free vs paid model** — current code (router-v6, **knowledge-v6**, leak-free prompts, deterministic retrieval), 30 answers per model, all in full mode, **recorded and replayable without a key on any machine** (the cassettes also store the query embeddings; CI replays `pass3v4`):
+**pass^3 on the 10 challenge scenarios, free vs paid model** — current code (router-v7, knowledge-v8, synthesizer-v4, support-v6: leak-free examples; deterministic retrieval), 30 answers per model, all in full mode, **recorded and replayable without a key on any machine** (the cassettes also store the query embeddings; CI replays `pass3v6`):
 
 | Model | Tier | pass^3 | pass@1 per run | Judge correctness / groundedness (run 1, judge sees passages + tool results): Claude · Gemini | p50 / p95 | Measured tokens (in / out, 30 questions) | USD per question at paid-tier price |
 |---|---|---|---|---|---|---|---|
-| **`gemini-3.5-flash-lite`** (default) | free (500 requests/day) | **9/10** (S01 2/3) | 0.9 · 1.0 · 1.0 | **4.3 / 4.8** · 4.6 / 5.0 | 3.6 s / 5.4 s | 216,616 / 8,405 | **US$ 0.0029** (0 on the free tier) |
-| `gemini-3.8-flash` | paid | **10/10** | 1.0 · 1.0 · 1.0 | **4.4 / 4.5** · 4.8 / 5.0 | 18.8 s / 43.8 s | 217,628 / 10,175 | US$ 0.0067 |
+| **`gemini-3.5-flash-lite`** (default) | free (500 requests/day) | **9/10** (S04 1/3) | 0.9 · 1.0 · 0.9 | **4.4 / 4.7** · 4.5 / 5.0 | 3.6 s / 7.2 s | 228,685 / 9,071 | **US$ 0.0030** (0 on the free tier) |
+| `gemini-3.8-flash` | paid | **10/10** | 1.0 · 1.0 · 1.0 | **4.3 / 4.1** · 4.7 / 5.0 | 16.2 s / 67.5 s | 229,104 / 10,184 | US$ 0.0070 |
+| `gemini-4-hydrogen` | free tier or paid | **9/10** (S09 2/3) | 1.0 · 1.0 · 0.9 | **4.6 / 4.3** · 4.8 / 5.0 | 21.9 s / 42.1 s | 240,237 / 13,122 | US$ 0.0153 |
+| before the second leak fix (knowledge-v6, `pass3v4`): flash-lite · 3.8 Flash | | 9/10 · 10/10 | 0.9 · 1.0 · 1.0 / 1.0 · 1.0 · 1.0 | 4.3 / 4.8 · 4.6 / 5.0 / 4.4 / 4.5 · 4.8 / 5.0 | 3.6 s · 18.8 s (p50) | | 0.0029 · 0.0067 |
 | previous prompt (knowledge-v5, `pass3v3`): flash-lite · 3.8 Flash | | 7/10 · 8/10 | 0.8 · 0.8 · 0.8 / 0.8 · 0.9 · 0.9 | 4.4 / 4.8 · 4.5 / 5.0 / 4.3 / 4.6 · 4.4 / 5.0 | 3.6 s · 14.6 s (p50) | | 0.0029 · 0.0067 |
 | `claude-sonnet-5-5` | paid | not run | — | — | — | — | — |
 
@@ -332,31 +335,31 @@ Files: [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), [`e2e-pass3v4
 
 **The same prompts recorded twice give different pass^3.** An earlier pair of recordings with identical prompts (`pass3v2`, before retrieval was made deterministic) gave **9/10** on both models ([`e2e-pass3v2-…json`](evals/results/)); for S01 the passages were the same in both recordings (checked), so the 9 → 7 swing is model variance. With 10 scenarios × 3 runs, pass^3 moves by about ±2 between identical recordings; read it as a range, not a point. Per scenario across the recordings since the leak fix (v2 and v3: knowledge-v5; v4: knowledge-v6, current):
 
-| Scenario | v2 lite | v2 3.8 | v3 lite | v3 3.8 | v4 lite | v4 3.8 | Total |
-|---|---|---|---|---|---|---|---|
-| S06 receivables advance (fixed by router-v6) | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | **17/18** (was 0/3 before) |
-| S04 Pix without a bank account | 1/3 | 2/3 | 0/3 | 0/3 | 3/3 | 3/3 | **9/18**: 3/12 with knowledge-v5, 6/6 with knowledge-v6 |
-| S01 Get Clássica vs Get Smart | 3/3 | 3/3 | 1/3 | 3/3 | 2/3 | 3/3 | 15/18 |
-| S09 crediário installments | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 17/18 |
-| S02, S03, S05, S07, S08, S10 | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 18/18 each |
+| Scenario | v2 lite | v2 3.8 | v3 lite | v3 3.8 | v4 lite | v4 3.8 | v6 lite | v6 3.8 | Total |
+|---|---|---|---|---|---|---|---|---|---|
+| S06 receivables advance (fixed by router-v6) | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | **23/24** (was 0/3 before) |
+| S04 Pix without a bank account | 1/3 | 2/3 | 0/3 | 0/3 | 3/3 | 3/3 | 1/3 | 3/3 | **13/24**: 3/12 knowledge-v5, 6/6 knowledge-v6, 4/6 leak-free |
+| S01 Get Clássica vs Get Smart | 3/3 | 3/3 | 1/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 21/24 |
+| S09 crediário installments | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 23/24 |
+| S02, S03, S05, S07, S08, S10 | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 24/24 each |
 
 ### Model choice
 
-Measured on the same 10 challenge scenarios × 3 runs, current code (knowledge-v6), judge `claude-sonnet-5-5` seeing passages + tool results; costs from the tokens each provider reported ([`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)):
+Measured on the same 10 challenge scenarios × 3 runs, current code (leak-free examples, `pass3v6*`), judge `claude-sonnet-5-5` seeing passages + tool results; costs from the tokens each provider reported ([`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)):
 
 | Model | pass^3 | Claude judge correctness / groundedness | p50 / p95 | USD per question (paid-tier price) | Status |
 |---|---|---|---|---|---|
-| **`gemini-3.5-flash-lite`** | **9/10** | 4.3 / 4.8 | 3.6 s / 5.4 s | 0.0029 | **default** (free tier: 500 requests/day) |
-| `gemini-3.8-flash` | 10/10 | 4.4 / 4.5 | 18.8 s / 43.8 s | 0.0067 | measured, not default |
-| `gemini-4-hydrogen` | — | — | — | — | **not measured**: every Gemini call with this key returned HTTP 402 (billing) from about 13:00 on 2026-12-14, for every model |
+| **`gemini-3.5-flash-lite`** | **9/10** | 4.4 / 4.7 | 3.6 s / 7.2 s | 0.0030 | **default** (free tier: 500 requests/day) |
+| `gemini-3.8-flash` | 10/10 | 4.3 / 4.1 | 16.2 s / 67.5 s | 0.0070 | measured, not default |
+| `gemini-4-hydrogen` | 9/10 | 4.6 / 4.3 | 21.9 s / 42.1 s | 0.0153 (US$ 1.50 / 7.50 per 1M tokens; free tier available) | measured, **not default**: same pass^3, but 6× the p50 latency and 5× the cost of the default, so by the rule it stays a column |
 | `claude-sonnet-5-5` as the answering model | — | — | — | — | **not measured**: the app's OpenAI-compatible client sends `temperature=0` and `response_format: json_object`, and Anthropic's compatible endpoint rejects both (HTTP 400, one call each). Claude is used only as the judge (official SDK, about US$ 0.009 per judged answer with passages + tool results) |
 
 Rule written before measuring a new model: it becomes the default only if it is not worse than `gemini-3.5-flash-lite` on pass^3, p50 latency and cost per question **at the same time**; otherwise it stays a column. When to switch: set `LLM_MODEL=gemini-3.8-flash` when a wrong or incomplete answer costs more than waiting about 5× longer and paying about 2.3× more per question; keep the default for chat-speed answers and the free tier.
 
 
-Reading: the stronger model passes one more scenario (10/10 vs 9/10, inside the ±2 noise), its Claude-judge scores are mixed (correctness 4.4 vs 4.3, groundedness 4.5 vs 4.8), and it costs 2.3× more with about 5× the p50 latency. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
+Reading: 3.8 Flash passes one more scenario (10/10 vs 9/10, inside the ±2 noise), its Claude-judge scores are lower (correctness 4.3 vs 4.4, groundedness 4.1 vs 4.7), and it costs 2.3× more with about 4.5× the p50 latency. Hydrogen has the best Claude-judge correctness (4.6) but the same pass^3 at 6× the latency and 5× the cost. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
 
-What changed from the leaky-prompt pass^3 (7/10 with S06 0/3): S06 now passes 17 of 18 runs (4 recordings with knowledge-v5 and 2 with knowledge-v6) because the router writes the help pages' wording ("antecipação de **vendas**", not "de recebíveis"; the right page went from 6th to 1st in an offline retrieval check). The Knowledge prompt now answers a yes/no question from what the passages show; S04 still failed most knowledge-v5 runs; with knowledge-v6 (direct answer first) it passes the code checks in 6 of 6. Both fixes were diagnosed on the 10 challenge scenarios, so these scenarios are a tuning set for them; the sealed set and the held-out retrieval set were not used and were not re-run.
+What changed from the leaky-prompt pass^3 (7/10 with S06 0/3): S06 now passes 23 of 24 runs (4 recordings with knowledge-v5, 2 with knowledge-v6, 2 leak-free) because the router writes the help pages' wording ("antecipação de **vendas**", not "de recebíveis"; the right page went from 6th to 1st in an offline retrieval check). The Knowledge prompt now answers a yes/no question from what the passages show; S04 still failed most knowledge-v5 runs; with knowledge-v6 (direct answer first) it passes the code checks in 6 of 6. Both fixes were diagnosed on the 10 challenge scenarios, so these scenarios are a tuning set for them; the sealed set and the held-out retrieval set were not used and were not re-run.
 
 History — previous pass^3 with the leaky prompts (`pass3`, replayable at commits up to `05a1c1a`):
 
@@ -383,8 +386,11 @@ Per scenario: S01 2/3 (verifier rejected twice → handoff once), S04 0/3 (refus
 | `pass3v3` lite | **judge sees passages + tool results** | **4.4 / 4.8** | 4.5 / 5.0 | **90% · 100%** | **80% · 100%** |
 | `pass3v3` 3.8 Flash | judge sees passages only | 4.2 / 3.9 | 4.4 / 4.2 | 80% · 100% | 30% · 60% |
 | `pass3v3` 3.8 Flash | **judge sees passages + tool results** | **4.3 / 4.6** | 4.4 / 5.0 | **90% · 100%** | **60% · 100%** |
-| **`pass3v4` lite (current)** | passages + tool results | **4.3 / 4.8** | 4.6 / 5.0 | 70% · 100% | 80% · 100% |
-| **`pass3v4` 3.8 Flash (current)** | passages + tool results | **4.4 / 4.5** | 4.8 / 5.0 | 70% · 90% | 60% · 90% |
+| `pass3v4` lite | passages + tool results | 4.3 / 4.8 | 4.6 / 5.0 | 70% · 100% | 80% · 100% |
+| `pass3v4` 3.8 Flash | passages + tool results | 4.4 / 4.5 | 4.8 / 5.0 | 70% · 90% | 60% · 90% |
+| **`pass3v6` lite (current, leak-free)** | passages + tool results | **4.4 / 4.7** | 4.5 / 5.0 | 90% · 100% | 80% · 90% |
+| **`pass3v6` 3.8 Flash (current)** | passages + tool results | **4.3 / 4.1** | 4.7 / 5.0 | 70% · 90% | 50% · 70% |
+| **`pass3v6` Hydrogen (current)** | passages + tool results | **4.6 / 4.3** | 4.8 / 5.0 | 80% · 100% | 30% · 100% |
 
 In one sentence: with only passages, the judges marked true claims from tool data as unsupported (S02, S03, S05, S07, S08) and disagreed; given the tool results too, on `pass3v3` the judges give the same correctness on 9 of 10 scenarios and the same groundedness on 6–8, never more than 1 point apart, and what is left are real gaps in the answers. On the current `pass3v4` they agree less (correctness 7 of 10; on 3.8 Flash one scenario differs by 2). With the full evidence, the scenarios with correctness below 5 are the same for both judges: S01 (Claude 2–3: rental prices missing), S04 (3–4: Get Conta or the account link missing), S06 (4: one channel not mentioned), and S09 on 3.8 Flash (2–3: "the sources give no maximum" although the page says 48x). Files: `judge-e2e-pass3v3*-by-*-passages*-2026-12-14.json`, `judge-agreement-*-passages*-2026-12-14.json`, evidence `evidence-pass3v3*-run1.json` in [`evals/results/`](evals/results/).
 
@@ -474,7 +480,7 @@ Honest reading: executing the plan's second step is what makes multi-part questi
 
 [`evals/sealed_test.jsonl`](evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `a6370e6` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable at commit `f5ae2a3` only): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
 
-**Recorded again with the clean prompts** (`sealed2`, knowledge-v5, replayable at commit `aa0dc8d` on any machine): **pass@1 9/10 = 0.90** ([`e2e-sealed2-…json`](evals/results/)). T02 fails again, differently: this time the answer is a handoff to a human ("I'm forwarding your request…") instead of the answer without citation. Not tuned on: the sealed set stays a test set, and T02 is reported, not fixed from it.
+**Recorded again with the clean prompts** (`sealed2`, knowledge-v5, replayable at commit `aa0dc8d` on any machine): **pass@1 9/10 = 0.90** ([`e2e-sealed2-…json`](evals/results/)). T02 fails again, differently: this time the answer is a handoff to a human ("I'm forwarding your request…") instead of the answer without citation. **With the leak-free prompts** (`sealed3`, replayable at HEAD): **pass@1 9/10 = 0.90** ([`e2e-sealed3-…json`](evals/results/)), and T02 is again a handoff. Not tuned on: the sealed set stays a test set, and T02 is reported, not fixed from it.
 
 ### Reproducing the real-model run without a key (record / replay)
 
@@ -486,7 +492,7 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 |---|---|---|
 | `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls, leaky prompts | **replayable at commit `41b47c2` only** (0 misses, 0 diffs there); on later commits it misses, because the write action changed the Support prompt |
 | `sealed1` | sealed set, 9/10, 35 calls, leaky prompts | **replayable at commit `f5ae2a3` only** (0 misses, 0 diffs there; `--dataset evals/sealed_test.jsonl`) |
-| `run5` | 37 cases, clean prompts (knowledge-v5), pass@1 35/37 = 0.946, 126 entries | replayable at commit `aa0dc8d` on any machine (0 misses, 0 diffs there) |
+| `run5` | 37 cases, first leak fix (knowledge-v5), pass@1 35/37 = 0.946, 126 entries | replayable at commit `aa0dc8d` on any machine (0 misses, 0 diffs there) |
 | `sealed2` | sealed set, clean prompts (knowledge-v5), 9/10, 36 entries | replayable at commit `aa0dc8d` on any machine (0 misses, 0 diffs there; `--dataset evals/sealed_test.jsonl`) |
 | `abl-with`, `abl-noverifier`, `abl-noreplan` | ablations | replayable at commits `670f069`–`05a1c1a` (same prompts and tools; 0 misses, 0 diffs checked at `18ffee7`) |
 | `pass3` | 10 scenarios × 3, pass^3 7/10, 117 calls, leaky prompts | replayable at commits up to `05a1c1a` (0 misses, 0 diffs there) |
@@ -494,8 +500,12 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 | `pass3v3-flash38` | same, `gemini-3.8-flash`, pass^3 8/10, 144 entries | replayable at commit `aa0dc8d` on any machine |
 | `pass3v3` | 10 scenarios × 3, knowledge-v5, pass^3 7/10, 146 entries, `gemini-3.5-flash-lite` | replayable at commit `aa0dc8d` on any machine (0 misses, 0 diffs there) |
 | `pass3v5` | 10 scenarios × 3, knowledge-v7 (reverted), pass^3 9/10, 142 entries | replayable at commit `3066c67` |
-| `pass3v4-flash38` | same, knowledge-v6, `gemini-3.8-flash`, pass^3 10/10, 141 entries | replayable at HEAD on any machine (0 misses, 0 diffs) |
-| **`pass3v4`** | 10 scenarios × 3, knowledge-v6, pass^3 9/10, 142 entries (LLM calls, web tools, query embeddings), `gemini-3.5-flash-lite` | **replayable at HEAD on any machine** (0 misses, 0 diffs); CI replays it on every push, and `test_ci_recording_matches_the_current_prompts_and_tools` fails if a prompt, a tool schema or the dataset changes without recording again (`make record`) |
+| `pass3v4-flash38` | same, knowledge-v6, `gemini-3.8-flash`, pass^3 10/10, 141 entries | replayable at commit `7f43bce` on any machine |
+| `pass3v4` | 10 scenarios × 3, knowledge-v6, pass^3 9/10, 142 entries, `gemini-3.5-flash-lite` | replayable at commit `7f43bce` on any machine |
+| `run6` | 37 cases, leak-free prompts, pass@1 34/37 = 0.919, 127 entries | replayable at HEAD on any machine (0 misses, 0 diffs) |
+| `sealed3` | sealed set, leak-free prompts, 9/10, 37 entries | replayable at HEAD on any machine (0 misses, 0 diffs; `--dataset evals/sealed_test.jsonl`) |
+| `pass3v6-flash38`, `pass3v6-hydrogen` | same scenarios, `gemini-3.8-flash` (10/10) and `gemini-4-hydrogen` (9/10), 150 entries each | replayable at HEAD on any machine (0 misses, 0 diffs) |
+| **`pass3v6`** | 10 scenarios × 3, leak-free prompts, pass^3 9/10, 150 entries (LLM calls, web tools, query embeddings), `gemini-3.5-flash-lite` | **replayable at HEAD on any machine** (0 misses, 0 diffs); CI replays it on every push, and `test_ci_recording_matches_the_current_prompts_and_tools` fails if a prompt, a tool schema or the dataset changes without recording again (`make record`) |
 
 ## Failure analysis
 
@@ -507,15 +517,15 @@ Every case that failed in an evaluation run, plus the judge's low scores and the
 | S08 decline error | 1, 3, J=3 | Run 1: wrong tool. Run 3: account facts right, then "could not confirm" for the code. Judge: official steps missing | Run 1: Support picked `get_terminal_status`. Run 3: **bug in `followup_for`**: results were indexed by tool name, so the second `get_transactions` call (today, empty) overwrote the first (yesterday, ADQ 1-50); the follow-up lost the code and Knowledge never searched for the error page | Run 1 **fixed** (support-v2). Run 3 **fixed**: results are read in order across every call; two regression tests reproduce the two-call case |
 | M02 decline (PT) | 1 | Cited other error codes' pages | **Bug**: with account + product intents the follow-up used the generic product query instead of the error code found in the data | **Fixed** (follow-up prefers facts from the data; unit test) |
 | S01 Clássica vs Smart | 2, J=1 | Run 2: verifier rejected a correct answer twice → handoff. Run 3 judge: "claims the sources do not contain prices or features" | No page compares the two machines; facts are spread over a blog post, the PJ terms and a help page. Run 2 rejection was a cross-language false negative of the verifier | Verifier false negative **fixed** (verifier-v2). Remaining: retrieve the PJ terms chunk (prices) more reliably, e.g. a reranker or one retrieval per product name; the answer still varies between runs |
-| S04 Pix without a bank account | 1, 2, 3, J=1; pass3 0/3; pass3v2 1/3 (3.8-flash 2/3); **pass3v3 0/3** (3.8-flash 0/3): 3/12 with knowledge-v5; **pass3v4 3/3 (3.8-flash 3/3)** with knowledge-v6 | Partial or "could not confirm"; now names Get Conta but omits that an account of the merchant's choice can also be linked | No sentence states the requirement plainly; the model refused when no sentence repeated the question | Partly fixed: knowledge-v5 answers yes/no questions from what the passages show, and the router adds Getnet's account product to the query. With knowledge-v6 (direct answer first) the code checks pass 6 of 6; the Claude judge still gives correctness 3/5 (the answer does not say that an account of the merchant's choice can be linked) |
-| S06 / P02 receivables advance | 1, 2, 3 (S06), J=3 (run 3); pass3 0/3; pass3v2 3/3; pass3v3 2/3 (3.8-flash 3/3); pass3v4 3/3 (3.8-flash 3/3): **17/18** since router-v6 | Cited a blog post or the fees page | The router wrote "antecipação de recebíveis" while the help pages say "antecipação de vendas"; the right page ranked 6th | **Fixed** in router-v6 (help-page wording; the page ranks 1st). S06's expected URL set was not widened |
+| S04 Pix without a bank account | 1, 2, 3, J=1; pass3 0/3; pass3v2 1/3 (3.8-flash 2/3); **pass3v3 0/3** (3.8-flash 0/3): 3/12 with knowledge-v5; **pass3v4 3/3 (3.8-flash 3/3)** with knowledge-v6; **pass3v6 1/3 (3.8-flash 3/3)** with the leak-free prompts | Partial or "could not confirm"; now names Get Conta but omits that an account of the merchant's choice can also be linked | No sentence states the requirement plainly; the model refused when no sentence repeated the question | Partly fixed: knowledge-v5 answers yes/no questions from what the passages show, and the router adds Getnet's account product to the query. With knowledge-v6 the code checks passed 6 of 6; with the leak-free prompts 4 of 6 (1/3 on the default model), and the Claude judge gives correctness 2/5 on the default model (the answer does not say that an account of the merchant's choice can be linked) |
+| S06 / P02 receivables advance | 1, 2, 3 (S06), J=3 (run 3); pass3 0/3; pass3v2 3/3; pass3v3 2/3 (3.8-flash 3/3); pass3v4 3/3 (3.8-flash 3/3); pass3v6 3/3 (3.8-flash 3/3): **23/24** since router-v6 | Cited a blog post or the fees page | The router wrote "antecipação de recebíveis" while the help pages say "antecipação de vendas"; the right page ranked 6th | **Fixed** in router-v6 (help-page wording; the page ranks 1st). S06's expected URL set was not widened |
 | S10 WhatsApp + Payment Link | 1 | "citation" failed | Grader: the official discontinuation notice (WhatsApp sales moved to the Payment Link) answers the question but was not in the expected URLs | **Grader fixed** (the only dataset change after seeing results) |
 | N01 Bitcoin | 2 | "contains" failed | Grader: correct answer ("the sources do not mention Bitcoin") without the exact phrase checked | Grader limitation, passes in run 3; the judge covers this kind of case better |
 | H06 tourists' currency (held-out) | H | English global-site tourism pages ranked first | Glossary path has no term for "own currency"; `/en` pages match the English query better than Portuguese ones | Not tuned on purpose. In full mode the router's rewrite adds "conversor de moedas"; for the degraded path, a glossary term or a small penalty for `/en` pages on Brazilian merchant questions |
 | H09 reconciliation (held-out) | H | English global-site pages and generic sales-status pages ranked first | "reconcile my card sales" shares no term with "conciliador" in the glossary path | Not tuned (held-out). Candidate fix, to be measured on the tuning set first: map "reconcile/reconciliation" to "conciliação/conciliador" |
 | H15 anti-fraud (held-out) | H | `/en` online-payments pages ranked first | The English query matches the global site better than the Brazilian anti-fraud page | Not tuned. Candidate fix: a small penalty for `/en` pages on Brazilian merchant questions, measured on the tuning set |
 
-Patterns: the system **does not invent** (Gemini-judge groundedness 5.0 everywhere; Claude judge 4.8 on the default model, 4.5 on 3.8 Flash in `pass3v4`); it fails by **under-answering** (refusing or dropping a part) and by **retrieval ranking** on two topics. Both are measurable with the existing evals, and pass^3 would show how much is variance.
+Patterns: the system **does not invent** (Gemini-judge groundedness 5.0 everywhere; Claude judge 4.7 on the default model, 4.1 on 3.8 Flash and 4.3 on Hydrogen in `pass3v6`); it fails by **under-answering** (refusing or dropping a part) and by **retrieval ranking** on two topics. Both are measurable with the existing evals, and pass^3 would show how much is variance.
 
 ## Observability and production monitoring
 
@@ -551,7 +561,7 @@ Plus OpenTelemetry export of the node spans to the company's tracing stack, a we
 |---|---|---|
 | `LLM_PROVIDER` | empty (`gemini` in `.env.example`) | `gemini` (tested), `openai`, `groq`, `openrouter` (OpenAI-compatible endpoints, not run); `anthropic` is listed but rejected by current Claude models (see the pass^3 table) |
 | `LLM_API_KEY` | empty | If any of the three LLM variables is empty the service runs in degraded mode (`/ready` and every response say so) |
-| `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash`: pass^3 9/10 vs 10/10, p50 3.6 s vs 18.8 s, US$ 0.0029 vs 0.0067 per question (`pass3v4`; see [Model choice](#model-choice)) |
+| `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash` and `gemini-4-hydrogen`: pass^3 9/10 vs 10/10 and 9/10, p50 3.6 s vs 16.2 s and 21.9 s, US$ 0.0030 vs 0.0070 and 0.0153 per question (`pass3v6`; see [Model choice](#model-choice)) |
 | `LLM_FALLBACK_PROVIDER` / `_API_KEY` / `_MODEL` | empty | Second provider tried before degraded mode |
 | `RATE_LIMIT_PER_MIN` | `120` | Requests per minute per API key on `/chat`, operator endpoints and `/metrics` (token bucket, in memory; 429 with `Retry-After`); `0` disables. Operators share one key and therefore one bucket |
 | `AUTH_FAIL_PER_MIN` | `20` | Failed authentications (401) per minute per client IP before 429; `0` disables. Known limits: behind a proxy all clients share its IP and would be blocked together (production would read a trusted `X-Forwarded-For`); a blocked IP gets 429 even with a valid key |
@@ -686,6 +696,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 117 | 13:26 | 995 | docs | `184bad7` docs(readme): clean-clone Docker timings measured on Apple Silicon (build 212 s, ready 38 s, first answer 0.48 s) |
 | 118 | 13:31 | 999 | docs | `7f43bce` docs(readme): shorter goals not met; the remaining prompt leak stated; S06 17/18; 61 min from spec to core-end |
 | 119 | 13:32 | 1001 | fix | `4e21a9b` fix(prompts): second leak pass: synthesizer, knowledge and support examples use invented products, values, codes and terminals |
+| 120 | 13:32 | 1001 | docs | `f47e94a` docs(readme): the prompt leak was fixed in two passes; results before the next recording used leaky examples |
 
 This README commit and later ones follow the table; run the script for the full list.
 

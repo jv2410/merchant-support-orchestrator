@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T14:01:39",
+  "judged_run": "e2e-pass3v6-flash38-gemini-3.8-flash.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": false,
+  "input_tokens": 38999,
+  "output_tokens": 1159,
+  "mean_correctness": 4.3,
+  "mean_groundedness": 4.1,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 2,
+      "reason": "The answer omits the key rental prices (R$ 79,90 vs R$ 129,90) and wrongly claims the sources lack Clássica pricing, and its tier claims are partly misstated: the source lists Clássica at >20k and Clássica or Smart at >40k, so Smart zero-cost at 40k is roughly right, but the answer adds unsupported framing and cites [1] and [4] for the rental threshold.",
+      "input_tokens": 4959,
+      "output_tokens": 162
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports the date, summary, min/max temperatures, precipitation chance and source exactly as returned by the weather tool, with no invented values.",
+      "input_tokens": 1140,
+      "output_tokens": 70
+    },
+    {
+      "id": "S03",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "The answer matches the seeded data (R$ 494,23 total, R$ 32,90 Pix paid, R$ 461,33 scheduled 12/15) and cites the plan rule, but it omits the '2 business days' framing for the card sales. It also adds the unsupported claim that standard credit sales take 31 days or follow installment deadlines, and it blurs the plan options with the merchant's own schedule.",
+      "input_tokens": 5703,
+      "output_tokens": 157
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 3,
+      "reason": "The answer correctly names Get Conta as a free digital account that receives Pix sales and notes the sources are silent on third-party banks, but it opens with a flat \"No, you do not need an external bank account\", which the sources do not plainly state, and it omits that the merchant links a receiving account in the app.",
+      "input_tokens": 4816,
+      "output_tokens": 119
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers all key facts (Get Smart T-1988-A offline since 18:40, ADQ 1-84, the Function 25 / password / Function 46 / test sale steps, and Wi-Fi setup), but it says the error was 'caused by signal fluctuations', which the source supports, and it slightly misorders the steps by placing 'wait for green' before the password, which is minor and consistent with the source.",
+      "input_tokens": 3424,
+      "output_tokens": 156
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "Covers receiving credit sales earlier (one-off or installment), the app route, the R$50 minimum and that a fee applies; omits the portal and automatic advance option (passage [3] lists them) and slightly overstates fee factors by attributing MDR factors to the advance fee.",
+      "input_tokens": 4308,
+      "output_tokens": 114
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate, timestamp and source exactly as returned by the get_exchange_rate tool, with no invented values.",
+      "input_tokens": 1036,
+      "output_tokens": 71
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, official steps: Function, 38, Inicialização, test sale), and every claim is supported by the tool results and retrieved passages.",
+      "input_tokens": 3757,
+      "output_tokens": 101
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate depend on the card issuer, matching both key facts; the MDR consultation via the app or Portal do Cliente is supported by passage [2].",
+      "input_tokens": 4785,
+      "output_tokens": 90
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer says yes, the Payment Link can be sent via WhatsApp, matching the reference's key facts. Every claim (app/portal creation, no website or card machine, secure checkout) is supported by the passages; it omits the WhatsApp Business discontinuation context, which is a minor omission.",
+      "input_tokens": 5071,
+      "output_tokens": 119
+    }
+  ]
+}

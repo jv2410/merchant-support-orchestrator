@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T14:00:41",
+  "judged_run": "e2e-pass3v6-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 39181,
+  "output_tokens": 1109,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 4.7,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "Correctly describes Get Smart features (touch screen, 4G/WiFi/Bluetooth, apps) and notes there is no direct comparison page, but omits the rental prices (R$ 79,90 vs R$ 129,90) and says pricing is not available, and gives no real Clássica characterization; all claims are supported by the passages.",
+      "input_tokens": 4688,
+      "output_tokens": 134
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports the date, summary, min/max temperatures, precipitation probability and source exactly as returned by the weather tool, with no invented values.",
+      "input_tokens": 1141,
+      "output_tokens": 70
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives the correct net total (R$ 494,23), the Pix amount already paid, the card amounts (44,88 + 116,22 + 300,23 = 461,33) scheduled for 15/12, and the receiving plan rule, matching all key facts; the only slight issue is that 'Reduzido plan with same day' is cited accurately but the 'not applicable to e-commerce' caveat is omitted, and 'up to 9:00 PM' covers credit/voucher only, not debit, a minor imprecision.",
+      "input_tokens": 5607,
+      "output_tokens": 193
+    },
+    {
+      "id": "S04",
+      "correctness": 2,
+      "groundedness": 3,
+      "reason": "The answer doesn't address the bank account question: it omits that a receiving account must be linked (passage [3]) and that Get Conta is a free digital account (passage [6]), and it doesn't say the sources don't state plainly whether no bank account is needed; it also hints that any bank works, which is a weak, ambiguous reading of passage [4].",
+      "input_tokens": 5282,
+      "output_tokens": 134
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches the reference: Get Smart T-1988-A offline since 13/12 18:40 with ADQ 1-84, the other machine online, the Function 25 / password / Function 46 / test sale steps, and the Wi-Fi setup; all of it is supported by the tool data and the retrieved passages.",
+      "input_tokens": 3378,
+      "output_tokens": 125
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers early receipt of credit sales, the fee, the app steps and the R$50 minimum, all supported by the sources; it omits the portal and the one-off versus automatic advance options.",
+      "input_tokens": 4551,
+      "output_tokens": 85
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate, timestamp, and source exactly as returned by the get_exchange_rate tool, with no invented values.",
+      "input_tokens": 1031,
+      "output_tokens": 72
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches all key facts (R$ 89,90 at 15:12 on T-1988-A, ADQ 1-50 card read error, and the Function, 38, Inicialização, test sale steps), and each claim is supported by the tool results and passage [1].",
+      "input_tokens": 3699,
+      "output_tokens": 108
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate vary by card issuer, matching the reference and passage [1] exactly.",
+      "input_tokens": 4819,
+      "output_tokens": 68
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes, the Payment Link can be created in the Getnet Brasil app or Portal do Cliente and shared via WhatsApp, matching the key facts; every claim is supported by passage [1], though it omits the WhatsApp Business discontinuation context, which is a minor point.",
+      "input_tokens": 4985,
+      "output_tokens": 120
+    }
+  ]
+}

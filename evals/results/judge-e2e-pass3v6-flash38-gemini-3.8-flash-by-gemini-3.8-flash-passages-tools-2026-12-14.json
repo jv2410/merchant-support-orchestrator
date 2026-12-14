@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T14:02:19",
+  "judged_run": "e2e-pass3v6-flash38-gemini-3.8-flash.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": true,
+  "input_tokens": 22896,
+  "output_tokens": 498,
+  "mean_correctness": 4.7,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately describes the differences supported by the retrieved passages, including hardware features and revenue tiers, but omits the standard rental prices.",
+      "input_tokens": 2849,
+      "output_tokens": 48
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately conveys all the weather forecast details directly from the tool output, including the date, temperatures, conditions, and source attribution.",
+      "input_tokens": 572,
+      "output_tokens": 48
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all key facts regarding the merchant's net sales and scheduled deposit dates, as well as the official receiving plan rules, fully supported by the provided data and retrieved documents.",
+      "input_tokens": 3591,
+      "output_tokens": 58
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant provides an accurate and well-grounded answer based on the provided passages, clearly explaining Get Conta and how Pix accounts are managed in the app, with only minor variance from the reference answer's framing.",
+      "input_tokens": 2762,
+      "output_tokens": 63
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately identifies the offline terminal and its specific error code from the merchant's data, providing the exact official troubleshooting steps and Wi-Fi configuration instructions supported by the evidence.",
+      "input_tokens": 2127,
+      "output_tokens": 56
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer is fully grounded in the provided passages and covers most key facts, omitting only the distinction between one-off and automatic anticipation.",
+      "input_tokens": 2453,
+      "output_tokens": 47
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the exchange rate, timestamp, and source directly from the tool results.",
+      "input_tokens": 507,
+      "output_tokens": 38
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the declined transaction and provides the exact official troubleshooting steps supported by the evidence.",
+      "input_tokens": 2400,
+      "output_tokens": 39
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately states that sales can be split into up to 48 installments depending on the card issuer, fully covering the key facts and supported by the retrieved passages.",
+      "input_tokens": 2821,
+      "output_tokens": 53
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately confirms that sales can be made via WhatsApp using the Payment Link and provides well-grounded details from the retrieved sources.",
+      "input_tokens": 2814,
+      "output_tokens": 48
+    }
+  ]
+}

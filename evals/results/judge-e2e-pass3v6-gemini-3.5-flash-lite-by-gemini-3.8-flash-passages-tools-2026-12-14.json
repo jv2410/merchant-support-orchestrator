@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T14:01:15",
+  "judged_run": "e2e-pass3v6-gemini-3.5-flash-lite.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": true,
+  "input_tokens": 22958,
+  "output_tokens": 445,
+  "mean_correctness": 4.5,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately details the Get Smart features based on the provided text, but misses key comparative facts such as the rental pricing and basic characteristics of the Get Clássica.",
+      "input_tokens": 2741,
+      "output_tokens": 54
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately provides tomorrow's forecast details, temperatures, date, and source directly from the tool output.",
+      "input_tokens": 570,
+      "output_tokens": 42
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the total net sales, the breakdown of payment dates for Pix and card transactions, and explains the official settlement plan rules.",
+      "input_tokens": 3540,
+      "output_tokens": 48
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer mentions that any bank can be linked to receive Pix sales, but fails to mention Get Conta or clarify that an account of some kind is still needed to receive payments.",
+      "input_tokens": 2976,
+      "output_tokens": 55
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline terminal and its specific error code, and provides the exact official troubleshooting steps supported by the evidence.",
+      "input_tokens": 2092,
+      "output_tokens": 45
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately explains how receivables advance works, citing the app procedure, fee, and minimum amount, but omits the portal and automatic advance options.",
+      "input_tokens": 2592,
+      "output_tokens": 50
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provided the exchange rate, timestamp, and source directly based on the tool results.",
+      "input_tokens": 504,
+      "output_tokens": 39
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the declined transaction and provides the correct official troubleshooting steps based on the retrieved evidence.",
+      "input_tokens": 2357,
+      "output_tokens": 40
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately states both key facts and is fully supported by the provided text.",
+      "input_tokens": 2831,
+      "output_tokens": 36
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and correctly answers the question, fully supported by the provided text.",
+      "input_tokens": 2755,
+      "output_tokens": 36
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T14:02:52",
+  "judged_run": "e2e-pass3v6-hydrogen-gemini-4-hydrogen.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-4-hydrogen",
+  "same_family_as_generator": false,
+  "input_tokens": 39797,
+  "output_tokens": 1391,
+  "mean_correctness": 4.6,
+  "mean_groundedness": 4.3,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 4,
+      "reason": "The answer omits the key rental prices (R$ 79,90 vs R$ 129,90) and never says that the Clássica is the classic machine with a printer, so it gives no real comparison; the Smart features it lists are correct and supported, and the currency-converter claim is accurate but is not a meaningful difference. It does say the sources lack Clássica specs, which is grounded; the 'Get Clássica' bullet only restates the shared converter feature, and the 'cashback on each transaction' claim is supported by passage [2].",
+      "input_tokens": 4665,
+      "output_tokens": 193
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports the date, summary, min/max temperatures, rain probability and source exactly as returned by the get_weather tool, with no invented values.",
+      "input_tokens": 1144,
+      "output_tokens": 70
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches all key facts (R$ 494,23 total, Pix R$ 32,90 paid, R$ 461,33 scheduled for Dec 15, receiving plan rule cited); the R$ 461,33 sum is correct, and the plan details come from the passages, though the claim that the 3x credit amount is all paid on Dec 15 is straight from tool data, and the 'Pix funds transferred once QR completed' is slightly paraphrased but supported.",
+      "input_tokens": 5853,
+      "output_tokens": 176
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "Covers linking a registered account in the app, Get Conta as a free digital account, and says the sources don't specify external bank accounts; it doesn't state outright that the sources don't plainly say no bank account is needed, and 'bank of their choice' is only implied. Minor unsupported leaps: 'it depends', and citing [3] for 'registered account' and [1] for Pix QR codes is acceptable but slightly stretched.",
+      "input_tokens": 4889,
+      "output_tokens": 161
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches all key facts: Get Smart T-1988-A offline since 13 Dec 18:40 (yesterday), error ADQ 1-84, the other terminal online, and the official steps (Function, 25, operator password, 46, test sale) plus Wi-Fi configuration; all claims are supported by the tool data and the passages, and the extra error codes are accurately sourced.",
+      "input_tokens": 3639,
+      "output_tokens": 149
+    },
+    {
+      "id": "S06",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers all key facts (early receipt of one-off or installment credit sales, app or portal, manual or automatic, R$ 50 minimum, fee), and its steps match the passages; the one slight overreach is saying the fee is discounted from the final amount received, which is only implied by the sources (the user sees the final value after simulation), and the claim that the portal tracking path appears in [6] is correct.",
+      "input_tokens": 4549,
+      "output_tokens": 152
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate, timestamp, and named source exactly as returned by the get_exchange_rate tool, with no invented values.",
+      "input_tokens": 1036,
+      "output_tokens": 73
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches all key facts (R$ 89,90 at 15:12 on T-1988-A, ADQ 1-50 card read error, and the official steps of Function, 38, Inicialização, test sale); the one slight unsupported point is the claim that official pages do not list a 'declined' status, which is an inference but harmless and consistent with the evidence.",
+      "input_tokens": 3836,
+      "output_tokens": 138
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate depend on the card issuer, matching both key facts. Its extra details on enabling crediário and checking the MDR come from the passages, but it adds a claim that the sources do not say how to check specific interest rates; the passage's question on this is truncated, so that claim is slightly uncertain.",
+      "input_tokens": 5075,
+      "output_tokens": 135
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer correctly says yes, the Payment Link can be shared on WhatsApp, and the passages support its details on creation channels, payment methods and checkout. It omits the WhatsApp Business discontinuation, a minor gap. It cites 'Portal Minha Conta' as a creation channel, which comes from [2] but is not in [1], so the citation is slightly off.",
+      "input_tokens": 5111,
+      "output_tokens": 144
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T14:03:25",
+  "judged_run": "e2e-pass3v6-hydrogen-gemini-4-hydrogen.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-4-hydrogen",
+  "same_family_as_generator": true,
+  "input_tokens": 23599,
+  "output_tokens": 475,
+  "mean_correctness": 4.8,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer is fully grounded in the retrieved passages, but misses the rental pricing and key hardware differences of the Get Clássica found in the reference.",
+      "input_tokens": 2726,
+      "output_tokens": 50
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the weather forecast for tomorrow using the tool data, including the date, temperatures, conditions, and the source.",
+      "input_tokens": 568,
+      "output_tokens": 46
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately provides all key facts, breaking down the specific receivables and citing the official receipt plan rules, fully supported by the tools and sources.",
+      "input_tokens": 3706,
+      "output_tokens": 49
+    },
+    {
+      "id": "S04",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately addresses the question based on the provided sources, noting the requirement for a registered account, detailing Get Conta as an option, and correctly pointing out what the sources do not state.",
+      "input_tokens": 2800,
+      "output_tokens": 58
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline terminal and its specific error code, details the other terminal's status, and provides the exact official troubleshooting steps supported by the evidence.",
+      "input_tokens": 2288,
+      "output_tokens": 53
+    },
+    {
+      "id": "S06",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant fully and accurately covers all key facts, providing clear step-by-step details based strictly on the retrieved sources.",
+      "input_tokens": 2659,
+      "output_tokens": 45
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provided the exchange rate, timestamp, and source directly from the tool results.",
+      "input_tokens": 508,
+      "output_tokens": 38
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "All key facts regarding the transaction details, error code, and official resolution steps are accurately covered and fully grounded in the provided sources.",
+      "input_tokens": 2467,
+      "output_tokens": 46
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately states that sales can be split into up to 48 installments depending on the card issuer, fully answering the question with support from the provided sources.",
+      "input_tokens": 3041,
+      "output_tokens": 53
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and accurately answers the question and supports all details using the provided passages.",
+      "input_tokens": 2836,
+      "output_tokens": 37
+    }
+  ]
+}
