@@ -1,5 +1,7 @@
 """Retriever over the committed index with a fake embedder (no model download)."""
 
+import hashlib
+
 import numpy as np
 import pytest
 
@@ -12,7 +14,8 @@ class FakeEmbedder:
 
     def embed(self, texts):
         for t in texts:
-            rng = np.random.default_rng(abs(hash(t)) % 2**32)
+            seed = int.from_bytes(hashlib.sha256(t.encode()).digest()[:4], "big")
+            rng = np.random.default_rng(seed)  # stable across processes (hash() is not)
             yield rng.standard_normal(384).astype(np.float32)
 
 
