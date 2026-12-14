@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from app.agents.common import TEMPLATES_PT, Deps
+from app.agents.common import TEMPLATES, TEMPLATES_PT, Deps
 from app.data.seed import seed
 from app.graph import build_graph
 from app.llm.base import LLMResponse, ToolCall
@@ -275,3 +275,72 @@ def test_ablation_switches_remove_the_verifier_and_the_second_specialist(db, mon
     )
     state, _ = run(db, llm, "Installments?")
     assert state["route"] == ["guard", "router", "knowledge", "synthesizer"]
+
+
+def _declined_sale_followup(knowledge_script, verifier_script, passages=(HELP,)):
+    return FakeLLM(
+        {
+            "router": [decision(intents=["account"], plan=["support"])],
+            "support": [
+                LLMResponse(
+                    tool_calls=[
+                        ToolCall(
+                            "1", "get_transactions", {"date": "yesterday", "status": "declined"}
+                        )
+                    ]
+                ),
+                "Yesterday at 15:12 a sale of R$ 89,90 was declined with code ADQ 1-50.",
+            ],
+            "knowledge": knowledge_script,
+            "verifier": verifier_script,
+        }
+    )
+
+
+def test_unverified_explanation_of_a_tool_fact_keeps_the_account_answer_without_notice(db):
+    llm = _declined_sale_followup(
+        ["Invented A [1].", "Invented B [1]."],
+        [
+            Verdict(grounded=False, unsupported_claims=["A"]),
+            Verdict(grounded=False, unsupported_claims=["B"]),
+        ],
+    )
+    state, _ = run(db, llm, "Did I have a declined sale yesterday?")
+    assert (
+        state["answer"] == "Yesterday at 15:12 a sale of R$ 89,90 was declined with code ADQ 1-50."
+    )
+    assert "escalation" not in state["route"] and not state.get("handoff")
+    assert TEMPLATES["not_found"] not in state["answer"] and state["sources"] == []
+
+
+def test_no_page_for_a_tool_fact_adds_no_could_not_confirm(db):
+    llm = _declined_sale_followup([], [], passages=())
+    state, _ = run(db, llm, "Did I have a declined sale yesterday?", passages=())
+    assert state["answer"].startswith("Yesterday at 15:12")
+    assert "could not confirm" not in state["answer"].lower()
+
+
+def test_a_product_question_the_merchant_asked_still_reports_the_gap(db):
+    llm = FakeLLM(
+        {
+            "router": [
+                decision(
+                    intents=["account", "product"],
+                    plan=["support", "knowledge"],
+                    search_query_pt="taxa",
+                )
+            ],
+            "support": [
+                LLMResponse(tool_calls=[ToolCall("1", "get_receivables", {})]),
+                "R$ 10,00.",
+            ],
+            "knowledge": ["Invented A [1].", "Invented B [1]."],
+            "verifier": [
+                Verdict(grounded=False, unsupported_claims=["A"]),
+                Verdict(grounded=False, unsupported_claims=["B"]),
+            ],
+            "synthesizer": ["R$ 10,00. The fee could not be confirmed; a human agent can help."],
+        }
+    )
+    state, _ = run(db, llm, "How much will I receive and what is the fee?")
+    assert "escalation" in state["route"]  # an asked product question left unanswered

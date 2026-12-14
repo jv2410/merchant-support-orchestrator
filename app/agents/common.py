@@ -50,6 +50,14 @@ REFUSALS = (
 )
 
 
+def tool_fact_followup(state: GraphState) -> bool:
+    """Knowledge runs only to explain a fact found in the merchant's data (an error code, an
+    offline machine, deposit rules), not because the merchant asked a product question. The
+    account facts stand on their own then: a missing official page is not a gap to report."""
+    decision = state.get("decision")
+    return bool(state.get("followup_query")) and not (decision and "product" in decision.intents)
+
+
 def template(name: str, state: GraphState) -> str:
     """A fixed answer in the language of the message (the router's, or detected from the text
     when the guard stopped the message before the router)."""

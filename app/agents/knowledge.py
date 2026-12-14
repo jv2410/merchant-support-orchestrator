@@ -3,7 +3,14 @@
 import json
 import re
 
-from app.agents.common import TEMPLATES, Deps, history_messages, language_rule, track
+from app.agents.common import (
+    TEMPLATES,
+    Deps,
+    history_messages,
+    language_rule,
+    tool_fact_followup,
+    track,
+)
 from app.agents.guard import normalize
 from app.llm import degraded
 from app.prompts import load_prompt
@@ -57,6 +64,8 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
     query_pt = followup or decision.search_query_pt
     passages: list[Passage] = deps.retriever.search(followup or question, query_pt, k=6)
     if not passages:
+        if tool_fact_followup(state):  # nothing to add to the account answer
+            return {"passages": []}
         return {"passages": [], "drafts": [*state.get("drafts", []), TEMPLATES["not_found"]]}
     if deps.llm is None:
         return {
@@ -92,6 +101,8 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
         agent="knowledge",
     )
     if any(r in normalize(resp.text) for r in REFUSALS):
+        if tool_fact_followup(state):  # the account answer stands alone
+            return {"passages": [], "refused": True, "usage": track(state, resp)}
         # The model found nothing usable: reply with the template that offers a human (AC-G2).
         return {
             "passages": passages,
