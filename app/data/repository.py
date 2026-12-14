@@ -246,12 +246,12 @@ def claim_ticket(db_path: str, ticket_id: str, operator: str) -> bool:
         return cur.rowcount == 1
 
 
-def _insert_operator_message(conn, conversation_id: str, text: str, now: str) -> None:
-    conn.execute(
+def _insert_operator_message(conn, conversation_id: str, text: str, now: str) -> int:
+    return conn.execute(
         "INSERT INTO messages (conversation_id, role, content, created_at)"
         " VALUES (?, 'operator', ?, ?)",
         (conversation_id, text, now),
-    )
+    ).lastrowid
 
 
 def answer_ticket(
@@ -267,7 +267,10 @@ def answer_ticket(
         )
         if cur.rowcount != 1:
             return False
-        _insert_operator_message(conn, conversation_id, text, now)
+        message_id = _insert_operator_message(conn, conversation_id, text, now)
+        conn.execute(
+            "UPDATE tickets SET reply_message_id = ? WHERE ticket_id = ?", (message_id, ticket_id)
+        )
         conn.execute(
             "UPDATE conversations SET status = 'open' WHERE conversation_id = ?",
             (conversation_id,),
@@ -279,7 +282,8 @@ def take_undelivered_reply(db_path: str, conversation_id: str, now: str) -> dict
     """The operator's latest reply not yet shown to the merchant; marks it delivered (once)."""
     with connect(db_path) as conn:
         ticket = conn.execute(
-            "SELECT ticket_id FROM tickets WHERE conversation_id = ? AND status = 'answered'"
+            "SELECT ticket_id, reply_message_id FROM tickets WHERE conversation_id = ?"
+            " AND status = 'answered'"
             " AND reply_delivered_at IS NULL ORDER BY created_at DESC LIMIT 1",
             (conversation_id,),
         ).fetchone()
@@ -293,8 +297,7 @@ def take_undelivered_reply(db_path: str, conversation_id: str, now: str) -> dict
         if cur.rowcount != 1:
             return None
         msg = conn.execute(
-            "SELECT content, created_at FROM messages WHERE conversation_id = ?"
-            " AND role = 'operator' ORDER BY id DESC LIMIT 1",
-            (conversation_id,),
+            "SELECT content, created_at FROM messages WHERE id = ?",
+            (ticket["reply_message_id"],),
         ).fetchone()
     return {"text": msg["content"], "at": msg["created_at"]} if msg else None

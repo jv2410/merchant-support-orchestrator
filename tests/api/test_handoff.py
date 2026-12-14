@@ -55,7 +55,7 @@ def test_handoff_pauses_and_operator_reply_resumes_the_conversation(db_path):
     r = client.post(
         f"/operator/tickets/{handoff['ticket_id']}/reply",
         headers=OPERATOR,
-        json={"message": "Abrimos a contestação, protocolo 123."},
+        json={"message": "Abrimos a contestação, protocolo 123.", "operator": "ana"},
     )
     assert r.json()["status"] == "answered"
 
@@ -139,10 +139,14 @@ def test_two_replies_to_the_same_ticket_one_wins(db_path):
     client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
     tid, cid = _ticket(client, llm)
     first = client.post(
-        f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "Resolvido."}
+        f"/operator/tickets/{tid}/reply",
+        headers=OPERATOR,
+        json={"message": "Resolvido.", "operator": "ana"},
     )
     second = client.post(
-        f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "Resposta duplicada."}
+        f"/operator/tickets/{tid}/reply",
+        headers=OPERATOR,
+        json={"message": "Resposta duplicada.", "operator": "bia"},
     )
     assert sorted([first.status_code, second.status_code]) == [200, 409]
     messages = client.get(f"/conversations/{cid}", headers=MERCHANT).json()["messages"]
@@ -156,7 +160,7 @@ def test_operator_reply_is_delivered_once_on_the_next_chat(db_path):
     client.post(
         f"/operator/tickets/{tid}/reply",
         headers=OPERATOR,
-        json={"message": "Protocolo 777 aberto."},
+        json={"message": "Protocolo 777 aberto.", "operator": "ana"},
     )
 
     def ask():
@@ -203,9 +207,83 @@ def test_reply_records_who_answered_and_is_one_transaction(db_path, monkeypatch)
         lambda *a, **k: (_ for _ in ()).throw(RuntimeError("disk full")),
     )
     try:
-        client.post(f"/operator/tickets/{tid2}/reply", headers=OPERATOR, json={"message": "Feito."})
+        client.post(
+            f"/operator/tickets/{tid2}/reply",
+            headers=OPERATOR,
+            json={"message": "Feito.", "operator": "ana"},
+        )
     except RuntimeError:
         pass
     with sqlite3.connect(db_path) as conn:
         status = conn.execute("select status from tickets where ticket_id=?", (tid2,)).fetchone()
     assert status[0] == "awaiting_operator"
+
+
+def test_reply_requires_an_operator_id(db_path):
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, _ = _ticket(client, llm)
+    r = client.post(f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "x"})
+    assert r.status_code == 422
+
+
+def test_eight_simultaneous_replies_one_wins(db_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.data import repository
+
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, cid = _ticket(client, llm)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(
+            pool.map(
+                lambda i: repository.answer_ticket(
+                    db_path, tid, f"op{i}", cid, f"reply {i}", "now"
+                ),
+                range(8),
+            )
+        )
+    assert results.count(True) == 1 and results.count(False) == 7
+    messages = client.get(f"/conversations/{cid}", headers=MERCHANT).json()["messages"]
+    assert len([m for m in messages if m["role"] == "operator"]) == 1
+
+
+def test_delivered_reply_is_the_one_linked_to_the_ticket(db_path):
+    from app.data import repository
+
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, cid = _ticket(client, llm)
+    client.post(
+        f"/operator/tickets/{tid}/reply",
+        headers=OPERATOR,
+        json={"message": "Resposta do ticket.", "operator": "ana"},
+    )
+    # Another operator message lands later in the conversation (not this ticket's reply).
+    repository.add_message(db_path, cid, "operator", "Outra mensagem.", "later")
+    got = repository.take_undelivered_reply(db_path, cid, "now")
+    assert got["text"] == "Resposta do ticket."
+
+
+def test_migration_adds_columns_to_an_old_database_without_losing_rows(tmp_path):
+    import sqlite3
+
+    from app.data.db import init_db
+
+    path = str(tmp_path / "old.sqlite")
+    with sqlite3.connect(path) as conn:
+        conn.executescript(
+            "CREATE TABLE tickets (ticket_id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL,"
+            " merchant_id TEXT NOT NULL, turn_key TEXT NOT NULL UNIQUE, reason TEXT NOT NULL,"
+            " summary TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'awaiting_operator',"
+            " created_at TEXT NOT NULL);"
+            "INSERT INTO tickets VALUES ('T1','c1','m1','k1','r','s','answered','2026-12-01');"
+        )
+    init_db(path)
+    init_db(path)  # idempotent
+    with sqlite3.connect(path) as conn:
+        columns = {r[1] for r in conn.execute("PRAGMA table_info(tickets)")}
+        row = conn.execute("SELECT ticket_id, status FROM tickets").fetchall()
+    assert {"claimed_by", "answered_by", "reply_delivered_at", "reply_message_id"} <= columns
+    assert row == [("T1", "answered")]

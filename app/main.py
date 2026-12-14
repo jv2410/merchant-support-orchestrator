@@ -41,7 +41,7 @@ OPERATOR_ID = r"^[A-Za-z0-9._-]{1,40}$"
 
 class OperatorReply(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
-    operator: str | None = Field(default=None, pattern=OPERATOR_ID)
+    operator: str = Field(pattern=OPERATOR_ID)  # who answered, recorded on the ticket
 
 
 class OperatorClaim(BaseModel):
