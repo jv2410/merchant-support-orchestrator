@@ -115,3 +115,25 @@ def test_no_seeded_value_appears_in_a_prompt(tmp_path):
         if re.search(rf"(?<![\w,.:-]){re.escape(v)}(?![\w,:-])", text)
     ]
     assert not found, found
+
+
+def _corpus_product_names() -> set[str]:
+    names = set()
+    for line in (ROOT / "data/raw/pages.jsonl").open(encoding="utf-8"):
+        page = json.loads(line)
+        names |= set(re.findall(r"\bGet [A-ZÀ-Ú][\wà-ú]+", f"{page['title']} {page['text']}"))
+    return names - {"Get Ajuda"}  # the help centre, not a product
+
+
+def test_writer_examples_use_no_real_product_name():
+    """Examples in the prompts that write to the merchant (knowledge, support, synthesizer)
+    carry invented facts; with a real product name they would teach the model false facts
+    about it. The router's examples only classify messages, so they may name products."""
+    names = _corpus_product_names()
+    assert {"Get Smart", "Get Lite", "Get Tap"} <= names  # the probe works
+    found = []
+    for agent in ("knowledge", "support", "synthesizer"):
+        text = (ROOT / f"app/prompts/{agent}.md").read_text(encoding="utf-8")
+        examples = text[text.index("## Example") :] if "## Example" in text else ""
+        found += [(agent, n) for n in names if n in examples]
+    assert not found, found
