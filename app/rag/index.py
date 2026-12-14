@@ -24,7 +24,8 @@ def embedder(cache_dir: str | None = None):
     from fastembed import TextEmbedding
 
     cache_dir = cache_dir or os.getenv("FASTEMBED_CACHE_PATH")
-    return TextEmbedding(model_name=EMBED_MODEL, cache_dir=cache_dir)
+    offline = os.getenv("HF_HUB_OFFLINE", "").strip().lower() in {"1", "true", "yes", "on"}
+    return TextEmbedding(model_name=EMBED_MODEL, cache_dir=cache_dir, local_files_only=offline)
 
 
 def embed(texts: list[str], model) -> np.ndarray:

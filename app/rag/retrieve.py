@@ -2,6 +2,8 @@
 
 import json
 import re
+import threading
+import time
 from pathlib import Path
 
 import bm25s
@@ -29,14 +31,26 @@ class Retriever:
         self.bm25 = bm25s.BM25.load(str(index / "bm25"))
         self.vectors = np.load(index / "embeddings.npy")
         self._model = model
+        self._lock = threading.Lock()
+        self.ready = threading.Event()
 
     @property
     def model(self):
-        if self._model is None:
-            from app.rag.index import embedder
+        with self._lock:  # the startup warm-up and a first request must not load it twice
+            if self._model is None:
+                from app.rag.index import embedder
 
-            self._model = embedder()
+                self._model = embedder()
         return self._model
+
+    def warm_up(self) -> float:
+        """Loads the embedding model and runs one query, so the first request is not slow."""
+        started = time.perf_counter()
+        try:  # the model itself, not app.rag.index.embed, which a replay records and serves
+            list(self.model.embed(["maquininha"]))
+        finally:
+            self.ready.set()
+        return time.perf_counter() - started
 
     def search(self, query: str, query_pt: str = "", k: int = 5) -> list[Passage]:
         """Top-k passages for `query`; `query_pt` is the Portuguese rewrite from the router."""

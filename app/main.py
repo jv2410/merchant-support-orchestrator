@@ -82,6 +82,15 @@ def create_app(
 
         retriever = Retriever(settings.index_dir)
 
+    if hasattr(retriever, "warm_up"):  # load the embedder now, not on the first request
+        import threading
+
+        def warm_up() -> None:
+            seconds = retriever.warm_up()
+            log.info("warm_up_done", extra={"event": "warm_up_done", "ms": int(seconds * 1000)})
+
+        threading.Thread(target=warm_up, name="retriever-warm-up", daemon=True).start()
+
     deps = Deps(llm=llm, retriever=retriever, db_path=db_path, settings=settings)
     metrics = Metrics()
     graph = build_graph(deps, on_node=metrics.add_node_seconds)
@@ -142,6 +151,9 @@ def create_app(
 
     @app.get("/ready")
     def ready():
+        warming = getattr(retriever, "ready", None)
+        if warming is not None and not warming.is_set():
+            return JSONResponse({"status": "warming_up"}, status_code=503)
         return {
             "status": "ready",
             "mode": "full" if llm else "degraded",

@@ -38,7 +38,7 @@ def main() -> None:
             data=body,
             headers={"Content-Type": "application/json", "X-API-Key": args.key},
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
+        with urllib.request.urlopen(req, timeout=180) as resp:
             body = json.load(resp)
         if out:
             out.write(

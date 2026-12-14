@@ -48,6 +48,33 @@ jobs:
             -d '{"message": "My card machine is showing a transaction decline error.", "user_id": "cliente1988"}' \
             | tee /dev/stderr | grep -q 'ADQ 1-50'
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/chat -H 'Content-Type: application/json' -d '{"message":"hi","user_id":"cliente1988"}')" = 401
+      - name: cold start without network (first product question after /ready under 10 s)
+        run: |
+          docker run -d --name cold --network none getnet-multi-agent:ci
+          docker exec -i cold python - <<'PY'
+          import json, time, urllib.request
+          start = time.time()
+          while True:
+              try:
+                  urllib.request.urlopen("http://127.0.0.1:8000/ready", timeout=2)
+                  break
+              except Exception:
+                  assert time.time() - start < 180, "not ready after 180 s"
+                  time.sleep(1)
+          print(f"ready after {time.time() - start:.1f} s (no network)")
+          req = urllib.request.Request(
+              "http://127.0.0.1:8000/chat",
+              data=json.dumps({"message": "Como faço para antecipar minhas vendas?", "user_id": "cliente1988"}).encode(),
+              headers={"Content-Type": "application/json", "X-API-Key": "demo-key-cliente1988"},
+          )
+          t = time.time()
+          body = json.load(urllib.request.urlopen(req, timeout=60))
+          seconds = time.time() - t
+          print(f"first /chat {seconds:.2f} s, route {body['route']}")
+          assert "knowledge" in body["route"] and seconds < 10, seconds
+          PY
+      - if: failure()
+        run: docker logs cold || true
       - name: eval gate (37 cases, degraded mode; fails on routing or security regressions)
         run: python3 evals/gate.py --url http://localhost:8000
       - if: failure()
