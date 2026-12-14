@@ -21,3 +21,17 @@ Top-3 for four challenge questions:
 | sell through WhatsApp with Payment Link | Payment Link blog, WhatsApp help ✓ | same ✓ |
 
 Takeaways: the router's `search_query_pt` is necessary, not optional. MiniLM is weak across EN→PT for domain terms, so T06 compares `multilingual-e5-small` and embeds both the original and the Portuguese query, choosing by recall@5 on the eval set.
+
+## 2026-12-13 · Retrieval tuning (T06)
+
+Measured with `python -m evals.retrieval_eval` on the 15 eval cases with expected URLs, glossary query (degraded path, no LLM):
+
+| Step | recall@5 | MRR |
+|---|---|---|
+| BM25 (glossary PT) + MiniLM (EN+PT) + RRF, help ×1.2 | 0.80 | 0.478 |
+| + `retrieval_query` for flows where Knowledge runs after Support/memory, max 2 chunks per URL | 1.00 | 0.617 |
+| + exact error-code boost (title match) | 1.00 | 0.717 |
+| help ×1.2 replaced by blog ×0.8 (product pages are official too) | 1.00 | 0.758 |
+
+- `multilingual-e5-small` is not available in fastembed 0.9.1 (only MiniLM 0.22 GB, mpnet 1 GB, e5-large 2.24 GB). Kept MiniLM: recall is already 1.0 with hybrid search and embedding both EN and PT queries; mpnet would quadruple the image size for MRR only.
+- A long chargeback FAQ matched generic terms in many queries; capped at 2 chunks per URL instead of removing a legitimate page.

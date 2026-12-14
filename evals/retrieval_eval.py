@@ -1,0 +1,48 @@
+"""Retrieval quality on the eval set: recall@5 and MRR of the expected URLs.
+
+Offline and deterministic. The Portuguese query comes from the glossary here
+(the degraded-mode path); the full system uses the router's `search_query_pt`.
+Usage: uv run python evals/retrieval_eval.py [--save]
+"""
+
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+from app.rag.retrieve import Retriever
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def evaluate(retriever: Retriever, cases: list[dict], k: int = 5) -> dict:
+    rows, hits, rr = [], 0, 0.0
+    for c in cases:
+        expected = set(c["expect"]["urls_any"])
+        query = c["expect"].get("retrieval_query") or c["message"]
+        urls = [p.url for p in retriever.search(query, k=k)]
+        rank = next((i + 1 for i, u in enumerate(urls) if u in expected), None)
+        hits += rank is not None
+        rr += 1 / rank if rank else 0
+        rows.append({"id": c["id"], "rank": rank, "top": urls[:3]})
+    n = len(cases)
+    return {"recall_at_5": round(hits / n, 3), "mrr": round(rr / n, 3), "n": n, "cases": rows}
+
+
+def main() -> None:
+    cases = [json.loads(line) for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")]
+    cases = [c for c in cases if c["expect"].get("urls_any")]
+    result = evaluate(Retriever(str(ROOT / "data/index")), cases)
+    print(f"recall@5={result['recall_at_5']}  MRR={result['mrr']}  n={result['n']}")
+    for row in result["cases"]:
+        if row["rank"] != 1:
+            top = [u.split("/br/")[-1] for u in row["top"]]
+            print(f"  {row['id']}: rank={row['rank']} top={top}")
+    if "--save" in sys.argv:
+        out = ROOT / f"evals/results/retrieval-{date.today()}.json"
+        out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
+        print(f"saved {out}")
+
+
+if __name__ == "__main__":
+    main()

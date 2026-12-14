@@ -1,0 +1,142 @@
+{
+  "recall_at_5": 1.0,
+  "mrr": 0.758,
+  "n": 15,
+  "cases": [
+    {
+      "id": "S01",
+      "rank": 2,
+      "top": [
+        "https://www.getnet.net/br/boas-vindas/ativar-maquininhas",
+        "https://www.getnet.net/br/get-ajuda/maquininha/solucoes-get-smart",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas"
+      ]
+    },
+    {
+      "id": "S03",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido",
+        "https://www.getnet.net/br/get-ajuda/receba-ja",
+        "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido"
+      ]
+    },
+    {
+      "id": "S04",
+      "rank": 2,
+      "top": [
+        "https://www.getnet.net/br/recursos/institucional/blog/pagamentos-por-biometria-via-pix",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/get-tap"
+      ]
+    },
+    {
+      "id": "S05",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-84",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha",
+        "https://www.getnet.net/br/get-ajuda/configuracoes/como-configurar-o-wi-fi-na-sua-maquininha-getnet"
+      ]
+    },
+    {
+      "id": "S06",
+      "rank": 5,
+      "top": [
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas",
+        "https://www.getnet.net/br/get-ajuda/taxas/taxas-por-transacao"
+      ]
+    },
+    {
+      "id": "S08",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23"
+      ]
+    },
+    {
+      "id": "S09",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario",
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario",
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-para-crescer/split"
+      ]
+    },
+    {
+      "id": "S10",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/whatsapp-business/descontinuacao-whatsapp-business",
+        "https://www.getnet.net/en/our-solutions/online-payments",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/link-de-pagamento"
+      ]
+    },
+    {
+      "id": "P01",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario",
+        "https://www.getnet.net/br/get-ajuda/chargeback/sobre-o-chargeback",
+        "https://www.getnet.net/br/get-ajuda/chargeback/sobre-o-chargeback"
+      ]
+    },
+    {
+      "id": "P02",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+        "https://www.getnet.net/br/get-ajuda/antecipacao-de-vendas"
+      ]
+    },
+    {
+      "id": "P03",
+      "rank": 2,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/configuracoes",
+        "https://www.getnet.net/br/get-ajuda/configuracoes/como-configurar-o-wi-fi-na-sua-maquininha-getnet",
+        "https://www.getnet.net/br/get-ajuda/recarga-de-celular-desligamento"
+      ]
+    },
+    {
+      "id": "P05",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta",
+        "https://www.getnet.net/br/get-ajuda/pix/como-habilitar-pix-pelo-portal",
+        "https://www.getnet.net/br/get-ajuda/pix/como-desabilitar-o-recebimento-de-vendas-via-pix-no-aplicativo-getnet-brasil"
+      ]
+    },
+    {
+      "id": "M01",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/antecipacao-de-vendas/como-antecipar-sua-vendas-pelo-app",
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1"
+      ]
+    },
+    {
+      "id": "M02",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23"
+      ]
+    },
+    {
+      "id": "F01",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/antecipacao-de-vendas/como-antecipar-sua-vendas-pelo-app",
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1"
+      ]
+    }
+  ]
+}

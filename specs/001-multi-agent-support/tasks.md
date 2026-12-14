@@ -21,7 +21,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T02 Tests for AC-S1, AC-S2 (no identity param on the wire), AC-S4, AC-S5 (red)
 
 ## Phase 2: core (tag `core-start` … `core-end`)
-- [ ] T06 Retrieval (BM25 on `search_query_pt` + embeddings + RRF) with unit tests
+- [x] T06 Retrieval (BM25 on `search_query_pt` + embeddings + RRF) with unit tests
 - [ ] T07 Seed SQLite + support tools (receivables, transactions, terminal_status)
 - [ ] T08 Web tools (weather, fx, search) with fallbacks
 - [ ] T09 Router, Knowledge, Support, Synthesizer + prompts with contracts
