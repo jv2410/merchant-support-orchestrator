@@ -130,6 +130,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 122 | 14:42 | 1070 | tests | `a9e5a22` test(security): attack-suite content check ignores random trace and conversation ids |
 | 123 | 14:42 | 1070 | docs | `b026be4` docs: concise README (current results, 4 goals not met, areas) with details moved to docs/ |
 | 124 | 14:42 | 1070 | tests | `29e91dd` test(evals): 15 more off-topic retrieval queries (20 in total), committed before measuring a threshold |
+| 125 | 14:43 | 1071 | tests | `7bc8376` test(evals): relevance threshold measured on 20 held-out and 20 off-topic queries, not enabled |
 
 This commit and later ones follow the table; run the script for the full list.
 

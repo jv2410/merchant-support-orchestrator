@@ -267,6 +267,14 @@ def execute_pending(db_path: str, action: dict, merchant_id: str) -> str:
         datetime.now(UTC).isoformat(timespec="seconds"),
     )
     log.info("write_action_executed", extra={"action": action["action"], "action_id": action["id"]})
+    repository.audit(
+        db_path,
+        actor=merchant_id,
+        action="write_executed",
+        now=datetime.now(UTC).isoformat(timespec="seconds"),
+        conversation_id=action.get("conversation_id"),
+        detail=f"{action['action']} #{action['id']} sale_date={args['sale_date']}",
+    )
     return (
         f"Done: the advance of {_brl(args['net'])} of card sales from {args['sale_date']} "
         "was requested. The fee and the credit date follow your contract."

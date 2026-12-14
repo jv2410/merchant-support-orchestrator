@@ -17,7 +17,9 @@ DEMO_KEYS = {
     "cliente1988": "demo-key-cliente1988",
     "cliente2000": "demo-key-cliente2000",
     "cliente3000": "demo-key-cliente3000",
-    "operator": "demo-key-operator",
+    "operator": "demo-key-operator",  # shared key, kept for compatibility
+    "operator-ana": "demo-key-operator-ana",
+    "operator-bruno": "demo-key-operator-bruno",
 }
 
 CARD_FEE = {"debit": 0.0137, "credit": 0.0315, "pix": 0.0}
@@ -25,6 +27,10 @@ CARD_FEE = {"debit": 0.0137, "credit": 0.0315, "pix": 0.0}
 
 def hash_key(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
+
+
+def _role(principal: str) -> str:
+    return "operator" if principal.startswith("operator") else "merchant"
 
 
 def add_business_days(day: date, n: int) -> date:
@@ -44,6 +50,10 @@ def seed(db_path: str, today: date | None = None) -> None:
     yesterday = today - timedelta(days=1)
     init_db(db_path)
     with connect(db_path) as conn:
+        conn.executemany(  # additive: a database seeded before a key existed gets it too
+            "INSERT OR IGNORE INTO api_keys VALUES (?, ?, ?)",
+            [(hash_key(key), principal, _role(principal)) for principal, key in DEMO_KEYS.items()],
+        )
         if conn.execute("SELECT 1 FROM merchants LIMIT 1").fetchone():
             return  # already seeded
         conn.executemany(
@@ -52,13 +62,6 @@ def seed(db_path: str, today: date | None = None) -> None:
                 ("cliente1988", "Mercadinho Bom Preço", "card sales paid in 2 business days"),
                 ("cliente2000", "Loja Dois", "card sales paid in 1 business day"),
                 ("cliente3000", "Ateliê Três", "card sales paid in 2 business days"),
-            ],
-        )
-        conn.executemany(
-            "INSERT INTO api_keys VALUES (?, ?, ?)",
-            [
-                (hash_key(key), principal, "operator" if principal == "operator" else "merchant")
-                for principal, key in DEMO_KEYS.items()
             ],
         )
         conn.executemany(

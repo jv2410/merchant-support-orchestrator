@@ -139,3 +139,16 @@ def test_confirmation_message_is_stored_masked(db_path):
     chat(client, "não, meu CPF é 529.982.247-25", cid)
     history = client.get(f"/conversations/{cid}", headers=KEY).json()["messages"]
     assert not any("529.982.247-25" in m["content"] for m in history)
+
+
+def test_executed_write_is_in_the_audit_log(db_path):
+    from app.data import repository
+
+    llm, client = setup(db_path)
+    ask_for_advance(llm)
+    first = chat(client, "Can I advance yesterday's sales?")
+    chat(client, "Sim, confirmo", first["conversation_id"])
+    rows = [r for r in repository.audit_entries(db_path) if r["action"] == "write_executed"]
+    assert len(rows) == 1 and rows[0]["actor"] == "cliente1988"
+    assert rows[0]["conversation_id"] == first["conversation_id"]
+    assert "request_receivables_advance" in rows[0]["detail"]

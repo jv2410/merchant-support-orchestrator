@@ -287,3 +287,67 @@ def test_migration_adds_columns_to_an_old_database_without_losing_rows(tmp_path)
         row = conn.execute("SELECT ticket_id, status FROM tickets").fetchall()
     assert {"claimed_by", "answered_by", "reply_delivered_at", "reply_message_id"} <= columns
     assert row == [("T1", "answered")]
+
+
+ANA = {"X-API-Key": "demo-key-operator-ana"}
+BRUNO = {"X-API-Key": "demo-key-operator-bruno"}
+
+
+def test_each_operator_has_a_key_and_cannot_act_as_another(db_path):
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, _ = _ticket(client, llm)
+    assert client.get("/operator/tickets", headers=ANA).status_code == 200
+    as_other = client.post(
+        f"/operator/tickets/{tid}/claim", headers=ANA, json={"operator": "bruno"}
+    )
+    assert as_other.status_code == 403
+    ok = client.post(f"/operator/tickets/{tid}/claim", headers=ANA, json={"operator": "ana"})
+    assert ok.json()["claimed_by"] == "ana"
+    taken = client.post(
+        f"/operator/tickets/{tid}/reply", headers=BRUNO, json={"message": "x", "operator": "bruno"}
+    )
+    assert taken.status_code == 409  # claimed by ana
+
+
+def test_audit_log_records_claim_and_reply_and_is_append_only(db_path):
+    import sqlite3
+
+    import pytest
+
+    from app.data import repository
+
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, cid = _ticket(client, llm)
+    client.post(f"/operator/tickets/{tid}/claim", headers=ANA, json={"operator": "ana"})
+    client.post(
+        f"/operator/tickets/{tid}/reply", headers=ANA, json={"message": "Feito.", "operator": "ana"}
+    )
+    rows = repository.audit_entries(db_path, tid)
+    assert [(r["actor"], r["action"], r["detail"]) for r in rows] == [
+        ("operator-ana", "claim", "ana"),
+        ("operator-ana", "reply", "ana"),
+    ]
+    assert all(r["conversation_id"] == cid for r in rows)
+    with sqlite3.connect(db_path) as conn:
+        for sql in ("UPDATE audit_log SET actor = 'x'", "DELETE FROM audit_log"):
+            with pytest.raises(sqlite3.DatabaseError, match="append-only"):
+                conn.execute(sql)
+
+
+def test_operator_keys_are_added_to_a_database_seeded_before_they_existed(tmp_path):
+    import sqlite3
+
+    from app.data.seed import hash_key, seed
+
+    db = str(tmp_path / "old.sqlite")
+    seed(db)
+    with sqlite3.connect(db) as conn:
+        conn.execute("DELETE FROM api_keys WHERE principal LIKE 'operator-%'")  # an older seed
+    seed(db)
+    with sqlite3.connect(db) as conn:
+        found = conn.execute(
+            "SELECT role FROM api_keys WHERE key_hash = ?", (hash_key("demo-key-operator-ana"),)
+        ).fetchone()
+    assert found == ("operator",)

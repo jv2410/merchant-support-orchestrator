@@ -326,31 +326,47 @@ def create_app(
             raise HTTPException(status_code=404, detail="ticket_not_found")
         return {**found, "messages": repository.messages(db_path, found["conversation_id"])}
 
+    def operator_name(principal, claimed: str) -> str:
+        """A personal operator key fixes who acts; the shared key keeps the name in the body."""
+        if principal.id != "operator" and claimed != principal.id.removeprefix("operator-"):
+            raise HTTPException(status_code=403, detail="operator_mismatch")
+        return claimed
+
     @app.post("/operator/tickets/{ticket_id}/reply")
     def reply(
         ticket_id: str, body: OperatorReply, x_api_key: str | None = Security(api_key_header)
     ):
-        auth(x_api_key, role="operator")
+        principal = auth(x_api_key, role="operator")
+        name = operator_name(principal, body.operator)
         found = repository.ticket(db_path, ticket_id)
         if not found:
             raise HTTPException(status_code=404, detail="ticket_not_found")
         # One transaction; a second reply, or one by someone other than the claimer, gets 409.
         now = datetime.now(UTC).isoformat(timespec="seconds")
         if not repository.answer_ticket(
-            db_path, ticket_id, body.operator, found["conversation_id"], body.message, now
+            db_path, ticket_id, name, found["conversation_id"], body.message, now
         ):
             raise HTTPException(status_code=409, detail="ticket_not_answerable")
+        repository.audit(
+            db_path, principal.id, "reply", now, ticket_id, found["conversation_id"], name
+        )
         return {"ticket_id": ticket_id, "status": "answered"}
 
     @app.post("/operator/tickets/{ticket_id}/claim")
     def claim(
         ticket_id: str, body: OperatorClaim, x_api_key: str | None = Security(api_key_header)
     ):
-        auth(x_api_key, role="operator")
-        if not repository.ticket(db_path, ticket_id):
+        principal = auth(x_api_key, role="operator")
+        name = operator_name(principal, body.operator)
+        found = repository.ticket(db_path, ticket_id)
+        if not found:
             raise HTTPException(status_code=404, detail="ticket_not_found")
-        if not repository.claim_ticket(db_path, ticket_id, body.operator):
+        if not repository.claim_ticket(db_path, ticket_id, name):
             raise HTTPException(status_code=409, detail="ticket_already_claimed_or_closed")
-        return {"ticket_id": ticket_id, "claimed_by": body.operator}
+        now = datetime.now(UTC).isoformat(timespec="seconds")
+        repository.audit(
+            db_path, principal.id, "claim", now, ticket_id, found["conversation_id"], name
+        )
+        return {"ticket_id": ticket_id, "claimed_by": name}
 
     return app

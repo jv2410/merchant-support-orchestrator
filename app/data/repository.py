@@ -188,7 +188,8 @@ def propose_action(
 def pending_action(db_path: str, conversation_id: str, merchant_id: str) -> dict | None:
     with connect(db_path) as conn:
         row = conn.execute(
-            "SELECT id, action, args, summary FROM pending_actions WHERE conversation_id = ?"
+            "SELECT id, conversation_id, action, args, summary FROM pending_actions"
+            " WHERE conversation_id = ?"
             " AND merchant_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1",
             (conversation_id, merchant_id),
         ).fetchone()
@@ -301,3 +302,31 @@ def take_undelivered_reply(db_path: str, conversation_id: str, now: str) -> dict
             (ticket["reply_message_id"],),
         ).fetchone()
     return {"text": msg["content"], "at": msg["created_at"]} if msg else None
+
+
+def audit(
+    db_path: str,
+    actor: str,
+    action: str,
+    now: str,
+    ticket_id: str | None = None,
+    conversation_id: str | None = None,
+    detail: str = "",
+) -> None:
+    """Appends one row to the audit log (the table rejects UPDATE and DELETE)."""
+    with connect(db_path) as conn:
+        conn.execute(
+            "INSERT INTO audit_log (at, actor, action, ticket_id, conversation_id, detail)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (now, actor, action, ticket_id, conversation_id, detail),
+        )
+
+
+def audit_entries(db_path: str, ticket_id: str | None = None) -> list[dict]:
+    with connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT at, actor, action, ticket_id, conversation_id, detail FROM audit_log"
+            " WHERE ? IS NULL OR ticket_id = ? ORDER BY id",
+            (ticket_id, ticket_id),
+        ).fetchall()
+    return [dict(r) for r in rows]
