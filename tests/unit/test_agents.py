@@ -395,3 +395,38 @@ def test_followup_uses_only_the_machine_the_question_names():
     assert "ADQ 9-01" in followup_for(asked_broken, [terminals])
     none_named = {**state, "message_masked": "Are my machines working?"}
     assert "ADQ 9-01" in followup_for(none_named, [terminals])
+
+
+def _account_state(message="How much will I receive tomorrow?"):
+    return {
+        "decision": decision(intents=["account"], plan=["support"]),
+        "message_masked": message,
+        "merchant_id": "cliente1988",
+        "route": [],
+    }
+
+
+def test_support_without_a_tool_call_is_asked_once_more_and_then_answers_from_data(db):
+    llm = FakeLLM(
+        {
+            "support": [
+                "I can't access accounts.",  # no tool call
+                LLMResponse(tool_calls=[ToolCall("1", "get_receivables", {})]),
+                "R$ 461,33 will be deposited.",
+            ]
+        }
+    )
+    out = support.resolve(_account_state(), deps(llm, db_path=db))
+    assert out["tools_used"] == ["get_receivables"]
+    assert out["drafts"][-1] == "R$ 461,33 will be deposited."
+    sent = llm.calls[1]["messages"]  # the same list, appended to later in the loop
+    assert any("call the tools" in (m.get("content") or "") for m in sent)
+
+
+def test_support_that_still_reads_no_data_says_so_and_offers_a_human(db):
+    from app.llm.degraded import TEXT
+
+    llm = FakeLLM({"support": ["Your deposit is on Friday.", "It is on Friday."]})
+    out = support.resolve(_account_state(), deps(llm, db_path=db))
+    assert out["tools_used"] == [] and len(llm.calls) == 2
+    assert out["drafts"][-1] == TEXT["en"]["no_account_data"]  # never an account answer sans data

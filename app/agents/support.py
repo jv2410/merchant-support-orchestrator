@@ -29,10 +29,15 @@ def resolve(state: GraphState, deps: Deps) -> dict:
         list(state.get("tool_results", [])),
         list(state.get("tools_used", [])),
     )
-    calls, usage_state = 0, dict(state)
+    calls, usage_state, reminded = 0, dict(state), False
     while True:
         resp = deps.llm.complete(messages, agent="support", tools=SUPPORT_TOOLS)
         usage_state["usage"] = track(usage_state, resp)
+        if not resp.tool_calls and calls == 0 and _asks_about_account(state) and not reminded:
+            # An account question answered without reading any data: ask once more.
+            reminded = True
+            messages += [{"role": "assistant", "content": resp.text}, NEEDS_DATA]
+            continue
         if not resp.tool_calls or calls >= MAX_TOOL_CALLS:
             break
         messages.append(resp.assistant_message or _assistant_message(resp))
@@ -60,8 +65,11 @@ def resolve(state: GraphState, deps: Deps) -> dict:
                     "content": json.dumps(result, ensure_ascii=False),
                 }
             )
+    text = resp.text.strip()
+    if calls == 0 and _asks_about_account(state):
+        text = degraded.TEXT[_lang(state)]["no_account_data"]  # never an account answer sans data
     return {
-        "drafts": [*state.get("drafts", []), _own_data_note(state) + resp.text.strip()],
+        "drafts": [*state.get("drafts", []), _own_data_note(state) + text],
         "tool_results": tool_results,
         "tools_used": tools_used,
         "followup_query": followup_for(state, tool_results),
@@ -91,6 +99,19 @@ def _resolve_degraded(state: GraphState, deps: Deps) -> dict:
         "followup_query": followup_for(state, results),
         "route": [*state.get("route", []), "support"],
     }
+
+
+NEEDS_DATA = {
+    "role": "user",
+    "content": "(Note from the system, not the merchant.) This is a question about the "
+    "merchant's own account: call the tools that read their data before answering, and answer "
+    "only from what they return.",
+}
+
+
+def _asks_about_account(state: GraphState) -> bool:
+    decision = state.get("decision")
+    return bool(decision and "account" in decision.intents)
 
 
 def _lang(state: GraphState) -> str:
