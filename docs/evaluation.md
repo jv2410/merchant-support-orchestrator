@@ -239,6 +239,19 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 | `pass3v6-flash38`, `pass3v6-hydrogen` | same scenarios, `gemini-3.8-flash` (10/10) and `gemini-4-hydrogen` (9/10), 150 entries each | replayable at HEAD on any machine (0 misses, 0 diffs) |
 | **`pass3v6`** | 10 scenarios × 3, leak-free prompts, pass^3 9/10, 150 entries (LLM calls, web tools, query embeddings), `gemini-3.5-flash-lite` | **replayable at HEAD on any machine** (0 misses, 0 diffs); CI replays it on every push, and `test_ci_recording_matches_the_current_prompts_and_tools` fails if a prompt, a tool schema or the dataset changes without recording again (`make record`) |
 
+### Relevance threshold: measured, not enabled
+
+Off-topic questions still get passages: the embedding cutoff (`MIN_COSINE = 0.35`) applies only to chunks that BM25 did not also hit, and BM25 hits almost any query through common words. [`evals/threshold_eval.py`](../evals/threshold_eval.py) measures, offline, the best dense similarity and the best raw BM25 score of the 20 held-out queries (legitimate, never tuned on) and of 20 off-topic queries (15 of them added in `29e91dd`, committed before measuring). Result: [`relevance-threshold-2026-12-14.json`](../evals/results/relevance-threshold-2026-12-14.json).
+
+| Signal | Legitimate: min · median | Off-topic: median · max | Separable | Threshold that drops every off-topic query | Legitimate queries it would also drop | Off-topic kept at the threshold that keeps every legitimate query |
+|---|---|---|---|---|---|---|
+| Max cosine | 0.352 · 0.646 | 0.237 · 0.626 | no | 0.626 | **7 of 20** | **1 of 20** (X10, Brazilian passport: 0.626) |
+| Max BM25 | 2.70 · 5.05 | 3.07 · 5.73 | no | 5.73 | 14 of 20 | 13 of 20 |
+
+Reading: BM25 does not separate the two sets at all. The dense signal nearly does: a cutoff at about 0.35 would keep all 20 legitimate queries and drop 19 of 20 off-topic ones, but with no margin (the lowest legitimate query is 0.352, two off-topic queries are 0.326 and 0.343), and one off-topic question about passports scores higher than a third of the legitimate ones.
+
+**Decision: not enabled.** The margin is too thin to set from 40 queries, the threshold would be tuned on the same sets that measure it, and it would change the passages sent to the model, so `pass3v6` and every judge result would have to be recorded again. In full mode the router's `out_of_scope` intent and Knowledge's refusal sentence already stop off-topic questions; in degraded mode the vocabulary rule does (`test_off_topic_questions_are_out_of_scope_in_degraded_mode`). Next step: a dense-only gate on a larger, separately collected set of real merchant questions.
+
 ## Failure analysis
 
 Every case that failed in an evaluation run, plus the judge's low scores and the held-out retrieval miss. Runs: 1 = baseline, 2 = after eval-driven fixes, 3 = verifier-v2; J = LLM judge on run 3 (correctness ≤ 3); H = held-out retrieval.

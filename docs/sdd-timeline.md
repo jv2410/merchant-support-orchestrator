@@ -127,6 +127,9 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 119 | 13:32 | 1001 | fix | `4e21a9b` fix(prompts): second leak pass: synthesizer, knowledge and support examples use invented products, values, codes and terminals |
 | 120 | 13:32 | 1001 | docs | `f47e94a` docs(readme): the prompt leak was fixed in two passes; results before the next recording used leaky examples |
 | 121 | 14:08 | 1036 | tests | `57c10b6` test(evals): re-record with leak-free prompts: pass^3 9/10 free, 10/10 paid, 9/10 Gemini 4 Hydrogen; run6 34/37; sealed3 9/10 |
+| 122 | 14:42 | 1070 | tests | `a9e5a22` test(security): attack-suite content check ignores random trace and conversation ids |
+| 123 | 14:42 | 1070 | docs | `b026be4` docs: concise README (current results, 4 goals not met, areas) with details moved to docs/ |
+| 124 | 14:42 | 1070 | tests | `29e91dd` test(evals): 15 more off-topic retrieval queries (20 in total), committed before measuring a threshold |
 
 This commit and later ones follow the table; run the script for the full list.
 

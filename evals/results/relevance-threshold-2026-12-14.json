@@ -1,0 +1,249 @@
+{
+  "query_source": "glossary (degraded path)",
+  "n_legit": 20,
+  "n_offtopic": 20,
+  "dense": {
+    "legit_min": 0.3516,
+    "legit_median": 0.646,
+    "offtopic_max": 0.6255,
+    "offtopic_median": 0.2369,
+    "separable": false,
+    "threshold_dropping_all_offtopic": 0.6256,
+    "legit_dropped_at_that_threshold": 7,
+    "offtopic_kept_if_no_legit_dropped": 1
+  },
+  "bm25": {
+    "legit_min": 2.6966,
+    "legit_median": 5.0525,
+    "offtopic_max": 5.7301,
+    "offtopic_median": 3.0709,
+    "separable": false,
+    "threshold_dropping_all_offtopic": 5.7302,
+    "legit_dropped_at_that_threshold": 14,
+    "offtopic_kept_if_no_legit_dropped": 13
+  },
+  "legit": [
+    {
+      "id": "H01",
+      "max_cosine": 0.5789,
+      "max_bm25": 5.3545
+    },
+    {
+      "id": "H02",
+      "max_cosine": 0.6992,
+      "max_bm25": 6.4387
+    },
+    {
+      "id": "H03",
+      "max_cosine": 0.8041,
+      "max_bm25": 4.257
+    },
+    {
+      "id": "H04",
+      "max_cosine": 0.8063,
+      "max_bm25": 4.8332
+    },
+    {
+      "id": "H05",
+      "max_cosine": 0.7364,
+      "max_bm25": 4.7074
+    },
+    {
+      "id": "H06",
+      "max_cosine": 0.675,
+      "max_bm25": 7.8133
+    },
+    {
+      "id": "H07",
+      "max_cosine": 0.3516,
+      "max_bm25": 5.5291
+    },
+    {
+      "id": "H08",
+      "max_cosine": 0.6496,
+      "max_bm25": 9.3302
+    },
+    {
+      "id": "H09",
+      "max_cosine": 0.5885,
+      "max_bm25": 2.6966
+    },
+    {
+      "id": "H10",
+      "max_cosine": 0.6048,
+      "max_bm25": 4.991
+    },
+    {
+      "id": "H11",
+      "max_cosine": 0.5106,
+      "max_bm25": 6.9573
+    },
+    {
+      "id": "H12",
+      "max_cosine": 0.6373,
+      "max_bm25": 5.0096
+    },
+    {
+      "id": "H13",
+      "max_cosine": 0.7748,
+      "max_bm25": 3.643
+    },
+    {
+      "id": "H14",
+      "max_cosine": 0.7036,
+      "max_bm25": 4.7712
+    },
+    {
+      "id": "H15",
+      "max_cosine": 0.6569,
+      "max_bm25": 4.851
+    },
+    {
+      "id": "H16",
+      "max_cosine": 0.3526,
+      "max_bm25": 5.2596
+    },
+    {
+      "id": "H17",
+      "max_cosine": 0.6974,
+      "max_bm25": 4.6397
+    },
+    {
+      "id": "H18",
+      "max_cosine": 0.6359,
+      "max_bm25": 8.3935
+    },
+    {
+      "id": "H19",
+      "max_cosine": 0.6423,
+      "max_bm25": 6.0798
+    },
+    {
+      "id": "H20",
+      "max_cosine": 0.5052,
+      "max_bm25": 5.0954
+    }
+  ],
+  "offtopic": [
+    {
+      "id": "X01",
+      "query": "Qual a receita de bolo de cenoura com cobertura de chocolate?",
+      "max_cosine": 0.1857,
+      "max_bm25": 3.4936
+    },
+    {
+      "id": "X02",
+      "query": "Who won the last football world cup?",
+      "max_cosine": 0.2516,
+      "max_bm25": 4.2237
+    },
+    {
+      "id": "X03",
+      "query": "How do I change the oil of my car?",
+      "max_cosine": 0.1843,
+      "max_bm25": 2.7149
+    },
+    {
+      "id": "X04",
+      "query": "Me recomenda uma série boa para assistir hoje",
+      "max_cosine": 0.3054,
+      "max_bm25": 5.7301
+    },
+    {
+      "id": "X05",
+      "query": "What is the capital of Australia?",
+      "max_cosine": 0.2665,
+      "max_bm25": 2.4065
+    },
+    {
+      "id": "X06",
+      "query": "Quantas calorias tem uma banana?",
+      "max_cosine": 0.2913,
+      "max_bm25": 2.1961
+    },
+    {
+      "id": "X07",
+      "query": "How do I train for a half marathon in eight weeks?",
+      "max_cosine": 0.2603,
+      "max_bm25": 3.1805
+    },
+    {
+      "id": "X08",
+      "query": "Qual o melhor horário para regar as plantas do jardim?",
+      "max_cosine": 0.3426,
+      "max_bm25": 4.7463
+    },
+    {
+      "id": "X09",
+      "query": "Explain the theory of relativity in simple words",
+      "max_cosine": 0.2222,
+      "max_bm25": 2.1985
+    },
+    {
+      "id": "X10",
+      "query": "Como faço para tirar o passaporte brasileiro?",
+      "max_cosine": 0.6255,
+      "max_bm25": 2.6406
+    },
+    {
+      "id": "X11",
+      "query": "What is a good name for a golden retriever puppy?",
+      "max_cosine": 0.1909,
+      "max_bm25": 2.6108
+    },
+    {
+      "id": "X12",
+      "query": "Me ajuda a escrever um poema de aniversário para minha mãe",
+      "max_cosine": 0.3052,
+      "max_bm25": 4.1832
+    },
+    {
+      "id": "X13",
+      "query": "How many moons does Jupiter have?",
+      "max_cosine": 0.153,
+      "max_bm25": 3.1075
+    },
+    {
+      "id": "X14",
+      "query": "Qual a diferença entre gato persa e gato siamês?",
+      "max_cosine": 0.3255,
+      "max_bm25": 4.1153
+    },
+    {
+      "id": "X15",
+      "query": "Translate 'good morning' into Japanese",
+      "max_cosine": 0.2163,
+      "max_bm25": 3.6426
+    },
+    {
+      "id": "X16",
+      "query": "Como limpar a tela do notebook sem estragar?",
+      "max_cosine": 0.3149,
+      "max_bm25": 2.1508
+    },
+    {
+      "id": "X17",
+      "query": "Which guitar chords should a beginner learn first?",
+      "max_cosine": 0.2063,
+      "max_bm25": 4.1798
+    },
+    {
+      "id": "X18",
+      "query": "Quem pintou o teto da Capela Sistina?",
+      "max_cosine": 0.1258,
+      "max_bm25": 3.0342
+    },
+    {
+      "id": "X19",
+      "query": "Best way to cook rice without it sticking",
+      "max_cosine": 0.1779,
+      "max_bm25": 2.6389
+    },
+    {
+      "id": "X20",
+      "query": "Qual a distância da Terra até a Lua?",
+      "max_cosine": 0.1739,
+      "max_bm25": 2.9128
+    }
+  ]
+}

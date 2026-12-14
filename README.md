@@ -36,7 +36,7 @@ Leak-free prompts, current code, `gemini-3.5-flash-lite` (the default) unless st
 - **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (10/10 on `gemini-3.8-flash`); identical recordings differ by about ±2. S04 (Pix without a bank account) passes 1 of 3 runs and the Claude judge gives it correctness 2/5.
 - **Prompt examples leaked evaluation questions until `4e21a9b`** (fixed in two passes: `3518cdf` and `4e21a9b`); every result above was recorded after both; earlier results are history in [docs/evaluation.md](docs/evaluation.md).
 - **Human check is small and not blind:** Human check: 10 answers labelled from an AI-drafted (Claude) pre-fill, reviewed and corrected by the author against the cited sources; single labeller; not a blind label. The labelled answers are from `pass3v4`, recorded before the second leak fix.
-- **Retrieval has no effective relevance threshold:** off-topic questions still get passages; the router's `out_of_scope`, Knowledge's refusal and the degraded-mode vocabulary rule stop them ([docs/evaluation.md](docs/evaluation.md)).
+- **Retrieval has no effective relevance threshold:** off-topic questions still get passages. Measured on 20 + 20 queries, a dense cutoff would keep every legitimate query and drop 19 of 20 off-topic ones, but with almost no margin, so it is not enabled; the router's `out_of_scope`, Knowledge's refusal and the degraded-mode vocabulary rule stop them ([measurement](docs/evaluation.md#relevance-threshold-measured-not-enabled)).
 
 ## Evaluator guide
 
