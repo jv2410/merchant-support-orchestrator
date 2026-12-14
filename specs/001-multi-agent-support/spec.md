@@ -40,7 +40,7 @@ Four agents, plus three non-agent nodes in the graph.
 |---|---|
 | Router | Entry point after the guard. Returns intents (`product`, `general_web`, `account`, `human`, `out_of_scope`), confidence, a plan of specialists, `search_query_pt`, entities (city, currency, error code) and `is_injection`. |
 | Knowledge | Answers product questions from the Getnet knowledge base (RAG) with citations. Answers general questions by calling the matching web tool (weather, exchange rate, web search) once, chosen from the router's intent and entities. |
-| Support | Resolves account questions with a bounded tool loop (max 4 calls) over the merchant's data. It does not call Knowledge itself: when a tool result needs explaining (e.g. an error code), it sets `followup_query` and the graph runs Knowledge once with it. |
+| Support | Resolves account questions with a bounded tool loop (max 4 executed calls). It does not call Knowledge itself: when a tool result needs explaining (e.g. an error code), it sets `followup_query` and the graph runs Knowledge once with it. |
 | Escalation (bonus) | Creates a persistent ticket, pauses the conversation and resumes it when the operator replies. |
 
 | Node | Role |
@@ -49,7 +49,7 @@ Four agents, plus three non-agent nodes in the graph.
 | Verifier | Checks that a Knowledge draft is supported by its passages. |
 | Synthesizer | Merges up to 2 specialist outputs into one answer in the user's language. Calls the LLM only when there are 2. |
 
-**Collaboration rule:** at most 2 specialist runs per request. The only Support→Knowledge path is the `followup_query` edge. The router never plans Knowledge after Support.
+**Collaboration rule:** at most 2 specialists per request, each at most once, in the order the router planned. Support → Knowledge when Support's data needs an official explanation (`followup_query`, decided in code) or the router planned Knowledge second. Knowledge → Support (one hop, decided in code) when the question also needs the merchant's data and Support has not run.
 
 ## Acceptance criteria
 
@@ -142,4 +142,5 @@ Changes made during implementation. The spec was updated here before the code th
 | Escalation triggers | explicit request, low confidence, verifier rejection, fraud/chargeback | same, with low confidence = router confidence < 0.4 | — | `app/graph.py` (`LOW_CONFIDENCE`) |
 | Embedding model | `multilingual-e5-small` as an option | MiniLM multilingual only (e5-small is not in fastembed 0.9.1) | availability | `research.md` |
 | SQL injection | not blocked by the guard (just text) | explicit SQL payloads are blocked by the deterministic guard; queries stay parameterized | defense in depth for a payments context | `app/agents/guard.py` |
+| Router plan | plan cut to one specialist; Knowledge never after Support except by follow-up | plan of up to two specialists kept in the router's order; Knowledge → Support hop added | review found the router's plan was decorative | `app/agents/router.py`, `app/graph.py`, `tests/integration/test_graph.py` |
 | Router output | no `language` field | `language` added (en/pt) | English questions were answered in Portuguese | `app/state.py`, `research.md` |
