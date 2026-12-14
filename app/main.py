@@ -46,8 +46,13 @@ class ChatResponse(BaseModel):
     tools_used: list[str]
     sources: list[Source]
     handoff: Handoff | None
+    pending_action: dict | None = None
     trace_id: str
     latency_ms: int
+
+
+def _pending_view(action: dict | None) -> dict | None:
+    return {"action": action["action"], "summary": action["summary"]} if action else None
 
 
 def create_app(
@@ -105,6 +110,32 @@ def create_app(
         elif owner != principal.id:
             raise HTTPException(status_code=404, detail="conversation_not_found")
         history = repository.messages(db_path, conversation_id, limit=MEMORY_TURNS * 2)
+        proposal = repository.pending_action(db_path, conversation_id, principal.id)
+        if proposal:
+            # A write action proposed in the previous turn: only an explicit yes executes it;
+            # no cancels it; anything else lets it expire and the message is handled normally.
+            from app.tools.support_tools import confirmation_of, execute_pending
+
+            verdict = confirmation_of(req.message)
+            if verdict == "confirm":
+                answer, route = execute_pending(db_path, proposal, principal.id), "confirmed_action"
+            else:
+                repository.close_action(db_path, proposal["id"], "cancelled")
+                answer, route = "Ok, I cancelled that request.", "cancelled_action"
+            if verdict:
+                repository.add_message(db_path, conversation_id, "user", req.message, now)
+                repository.add_message(db_path, conversation_id, "assistant", answer, now)
+                return ChatResponse(
+                    answer=answer,
+                    conversation_id=conversation_id,
+                    mode="full" if llm else "degraded",
+                    route=[route],
+                    tools_used=[],
+                    sources=[],
+                    handoff=None,
+                    trace_id=trace_id,
+                    latency_ms=int((time.perf_counter() - started) * 1000),
+                )
         pending = repository.open_ticket_for(db_path, conversation_id)
         if pending:  # paused for a human: no agent runs, the message joins the ticket
             from app.agents.guard import mask_pii
@@ -175,6 +206,9 @@ def create_app(
             answer=answer,
             conversation_id=conversation_id,
             mode=mode,
+            pending_action=_pending_view(
+                repository.pending_action(db_path, conversation_id, principal.id)
+            ),
             route=result.get("route", []),
             tools_used=result.get("tools_used", []),
             sources=result.get("sources", []),

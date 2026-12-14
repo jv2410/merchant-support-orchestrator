@@ -48,6 +48,7 @@ def resolve(state: GraphState, deps: Deps) -> dict:
                     merchant_id=state["merchant_id"],
                     db_path=deps.db_path,
                     today=deps.today,
+                    conversation_id=state.get("conversation_id"),
                 )
                 tool_results.append({"tool": tc.name, "result": result})
                 tools_used.append(tc.name)

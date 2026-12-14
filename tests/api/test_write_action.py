@@ -1,0 +1,97 @@
+"""Write action behind explicit confirmation in the next turn (request a receivables advance)."""
+
+import sqlite3
+
+from fastapi.testclient import TestClient
+
+from app.llm.base import LLMResponse, ToolCall
+from app.llm.fake import FakeLLM
+from app.main import create_app
+from app.state import RouterDecision
+from tests.stubs import StubRetriever
+
+KEY = {"X-API-Key": "demo-key-cliente1988"}
+
+
+def account():
+    return RouterDecision(intents=["account"], confidence=0.9, plan=["support"])
+
+
+def ask_for_advance(llm):
+    llm.add("router", account())
+    llm.add(
+        "support",
+        LLMResponse(
+            tool_calls=[ToolCall("c1", "request_receivables_advance", {"sale_date": "yesterday"})]
+        ),
+        "I can request the advance of R$ 461,33. Reply 'yes' to confirm.",
+    )
+
+
+def setup(db_path):
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    return llm, client
+
+
+def chat(client, message, cid=None):
+    return client.post(
+        "/chat",
+        headers=KEY,
+        json={"message": message, "user_id": "cliente1988", "conversation_id": cid},
+    ).json()
+
+
+def advances(db_path):
+    with sqlite3.connect(db_path) as conn:
+        return conn.execute("select count(*) from advance_requests").fetchone()[0]
+
+
+def test_tool_call_only_proposes_and_confirmation_executes_once(db_path):
+    llm, client = setup(db_path)
+    ask_for_advance(llm)
+    first = chat(client, "Can I advance yesterday's sales?")
+    assert first["pending_action"]["action"] == "request_receivables_advance"
+    assert advances(db_path) == 0  # nothing executed on the model's call
+
+    done = chat(client, "Sim, confirmo", first["conversation_id"])
+    assert done["route"] == ["confirmed_action"] and "R$" in done["answer"]
+    assert advances(db_path) == 1
+    assert [c["agent"] for c in llm.calls] == ["router", "support", "support"]  # no LLM on confirm
+
+    again = chat(client, "yes", first["conversation_id"])  # nothing pending any more
+    assert again["route"] != ["confirmed_action"] or advances(db_path) == 1
+    assert advances(db_path) == 1
+
+
+def test_no_or_any_other_message_cancels_the_pending_action(db_path):
+    llm, client = setup(db_path)
+    ask_for_advance(llm)
+    cid = chat(client, "Can I advance yesterday's sales?")["conversation_id"]
+    cancelled = chat(client, "não, deixa", cid)
+    assert cancelled["route"] == ["cancelled_action"] and advances(db_path) == 0
+
+    ask_for_advance(llm)
+    cid = chat(client, "Can I advance yesterday's sales?")["conversation_id"]
+    llm.add("router", RouterDecision(intents=["out_of_scope"], confidence=0.9, plan=["knowledge"]))
+    chat(client, "Write me a poem", cid)  # not a confirmation: the proposal expires
+    llm.add("router", RouterDecision(intents=["out_of_scope"], confidence=0.9, plan=["knowledge"]))
+    late = chat(client, "yes", cid)
+    assert late["route"] != ["confirmed_action"] and advances(db_path) == 0
+
+
+def test_the_write_tool_has_no_identity_or_amount_parameter():
+    from app.tools.support_tools import SUPPORT_TOOLS
+
+    tool = next(t for t in SUPPORT_TOOLS if t["function"]["name"] == "request_receivables_advance")
+    assert set(tool["function"]["parameters"]["properties"]) == {"sale_date"}
+
+
+def test_only_explicit_words_confirm():
+    from app.tools.support_tools import confirmation_of
+
+    assert confirmation_of("Sim, confirmo.") == "confirm"
+    assert confirmation_of("yes") == "confirm"
+    assert confirmation_of("Não, cancela") == "deny"
+    for vague in ("ok, e quando cai?", "pode ser depois", "hmm", "quanto custa a taxa?"):
+        assert confirmation_of(vague) is None, vague

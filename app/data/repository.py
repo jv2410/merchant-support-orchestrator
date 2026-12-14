@@ -159,3 +159,58 @@ def ticket(db_path: str, ticket_id: str) -> dict | None:
 def set_ticket_status(db_path: str, ticket_id: str, status: str) -> None:
     with connect(db_path) as conn:
         conn.execute("UPDATE tickets SET status = ? WHERE ticket_id = ?", (status, ticket_id))
+
+
+def propose_action(
+    db_path: str,
+    conversation_id: str,
+    merchant_id: str,
+    action: str,
+    args: str,
+    summary: str,
+    now: str,
+) -> int:
+    """Stores a write action awaiting the merchant's confirmation (one pending per conversation)."""
+    with connect(db_path) as conn:
+        conn.execute(
+            "UPDATE pending_actions SET status = 'cancelled' WHERE conversation_id = ?"
+            " AND status = 'pending'",
+            (conversation_id,),
+        )
+        cur = conn.execute(
+            "INSERT INTO pending_actions (conversation_id, merchant_id, action, args, summary,"
+            " created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (conversation_id, merchant_id, action, args, summary, now),
+        )
+        return cur.lastrowid
+
+
+def pending_action(db_path: str, conversation_id: str, merchant_id: str) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT id, action, args, summary FROM pending_actions WHERE conversation_id = ?"
+            " AND merchant_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1",
+            (conversation_id, merchant_id),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def close_action(db_path: str, action_id: int, status: str) -> bool:
+    """Moves a pending action to executed/cancelled; False if it was no longer pending."""
+    with connect(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE pending_actions SET status = ? WHERE id = ? AND status = 'pending'",
+            (status, action_id),
+        )
+        return cur.rowcount == 1
+
+
+def record_advance(
+    db_path: str, merchant_id: str, sale_date: str, net: float, action_id: int, now: str
+) -> None:
+    with connect(db_path) as conn:
+        conn.execute(
+            "INSERT INTO advance_requests (merchant_id, sale_date, net_amount, pending_action_id,"
+            " created_at) VALUES (?, ?, ?, ?, ?)",
+            (merchant_id, sale_date, net, action_id, now),
+        )

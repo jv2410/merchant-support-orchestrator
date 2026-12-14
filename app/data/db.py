@@ -69,6 +69,24 @@ CREATE TABLE IF NOT EXISTS tickets (
     status TEXT NOT NULL DEFAULT 'awaiting_operator',
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS pending_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id TEXT NOT NULL,
+    merchant_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    args TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'executed', 'cancelled')),
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS advance_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    merchant_id TEXT NOT NULL,
+    sale_date TEXT NOT NULL,
+    net_amount REAL NOT NULL,
+    pending_action_id INTEGER NOT NULL UNIQUE REFERENCES pending_actions(id),
+    created_at TEXT NOT NULL
+);
 """
 
 
