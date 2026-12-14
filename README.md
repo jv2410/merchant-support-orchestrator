@@ -90,7 +90,7 @@ Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 107 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 109 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -153,7 +153,7 @@ Why these choices, measured in [`specs/001-multi-agent-support/research.md`](spe
 
 ## How LLM tools are used
 
-**In the system.** Support runs an OpenAI-format tool loop (max 4 calls) over three tools. Tool schemas have **no identity parameter**: `run_tool` injects the authenticated merchant from the graph state and drops any argument the tool does not declare (an injected `user_id` is logged as a `security_event`). Arguments are validated (dates must be `yesterday`, `today` or `YYYY-MM-DD`) and errors come back as actionable messages, never stack traces. Knowledge calls its web tools deterministically from the router's entities (one call, no loop). The LLM client speaks the OpenAI-compatible API, so Gemini, OpenAI, Anthropic, Groq or OpenRouter are a configuration change; the provider's own assistant message is echoed back in tool loops (Gemini requires its thought signatures to round-trip).
+**In the system.** Support runs an OpenAI-format tool loop over three tools, capped at 4 executed calls per request (a larger batch is cut; the excess calls get an error result so every tool call id is answered, `test_support_cuts_a_batch_of_tool_calls_at_the_limit`). Tool schemas have **no identity parameter**: `run_tool` injects the authenticated merchant from the graph state and drops any argument the tool does not declare (an injected `user_id` is logged as a `security_event`). Arguments are validated (dates must be `yesterday`, `today` or `YYYY-MM-DD`) and errors come back as actionable messages, never stack traces. Knowledge calls its web tools deterministically from the router's entities (one call, no loop). The LLM client speaks the OpenAI-compatible API, so Gemini, OpenAI, Anthropic, Groq or OpenRouter are a configuration change; the provider's own assistant message is echoed back in tool loops (Gemini requires its thought signatures to round-trip).
 
 **In building it.** The project was built with Claude Code under spec-driven development: a research phase (three parallel research agents on the Getnet sources, the stack and the evaluation criteria), a written spec reviewed by an independent agent playing the evaluator before any code, then tasks implemented one per commit with tests first. Decisions rejected or fixed by hand along the way are in `research.md` (e.g. the extractor that lost error codes, the Gemini thought-signature bug, the UTC "yesterday" bug, the handoff design).
 
@@ -172,6 +172,7 @@ For a payments company the hard part is not making agents answer, it is making s
 | Conversations belong to their merchant | Ownership check on every read and write (404) | [`tests/api/test_memory.py`](tests/api/test_memory.py) |
 | Unsupported product claims are caught | The verifier checks every Knowledge (RAG) answer against its passages and rejects unsupported claims. Not verified: Support's account answer (numbers come straight from tool results), weather/FX answers and the Synthesizer's merge | `test_verifier_rejection_retries_once…`, `test_verifier_rejecting_twice_says_not_confirmed_and_hands_off` |
 | Sensitive cases go to a human | Fraud, chargeback, explicit request, low confidence, unverified answer → ticket, paused conversation | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
+| Escalation never discards real account data | When the verifier rejects the product part twice, only that draft is replaced by the handoff notice; Support's account answer stays in the reply | `test_escalation_after_rejection_keeps_the_support_answer` |
 | An operator's reply does not break the conversation | Operator turns are sent to the LLM as assistant turns prefixed "Operator:" (LLM APIs reject unknown roles); the test LLM rejects invalid roles like a real provider | `test_handoff_pauses_and_operator_reply_resumes_the_conversation` (asserts full mode after resume) |
 | No secret is pushed | gitleaks in a pre-push hook (`make hooks`) and in CI; only the documented demo keys are allowlisted | CI job `secrets` |
 
@@ -199,7 +200,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 107 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 109 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -400,6 +401,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 38 | 23:24 | 152 | docs | `a003b40` docs(readme): every number matches a file or a test |
 | 39 | 23:25 | 153 | fix | `365a937` fix(memory): send operator replies to the LLM as assistant turns |
 | 40 | 23:25 | 154 | build | `c6c7f64` feat(memory): conversation history reaches Knowledge and the Synthesizer |
+| 41 | 23:26 | 155 | build | `0d32d1f` feat(guard): normalized matching, wider injection patterns, CNPJ/e-mail/phone masking |
 
 This README commit and later ones follow the table; run the script for the full list.
 

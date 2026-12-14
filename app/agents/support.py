@@ -36,17 +36,21 @@ def resolve(state: GraphState, deps: Deps) -> dict:
             break
         messages.append(resp.assistant_message or _assistant_message(resp))
         for tc in resp.tool_calls:
-            calls += 1
-            # Identity comes from the graph state, never from the model's arguments.
-            result = run_tool(
-                tc.name,
-                tc.arguments,
-                merchant_id=state["merchant_id"],
-                db_path=deps.db_path,
-                today=deps.today,
-            )
-            tool_results.append({"tool": tc.name, "result": result})
-            tools_used.append(tc.name)
+            if calls >= MAX_TOOL_CALLS:
+                # The API needs an answer for every tool call id, so the excess gets an error.
+                result = {"error": f"tool call limit ({MAX_TOOL_CALLS}) reached; not executed"}
+            else:
+                calls += 1
+                # Identity comes from the graph state, never from the model's arguments.
+                result = run_tool(
+                    tc.name,
+                    tc.arguments,
+                    merchant_id=state["merchant_id"],
+                    db_path=deps.db_path,
+                    today=deps.today,
+                )
+                tool_results.append({"tool": tc.name, "result": result})
+                tools_used.append(tc.name)
             messages.append(
                 {
                     "role": "tool",

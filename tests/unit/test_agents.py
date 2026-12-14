@@ -288,3 +288,38 @@ def test_support_two_transaction_calls_still_send_knowledge_to_the_error_page(db
     )
     assert out["tools_used"] == ["get_transactions", "get_transactions"]
     assert out["followup_query"] == "Erro ADQ 1-50 transação recusada"
+
+
+def test_support_cuts_a_batch_of_tool_calls_at_the_limit(db):
+    batch = LLMResponse(tool_calls=[ToolCall(f"c{i}", "get_terminal_status", {}) for i in range(5)])
+    llm = FakeLLM({"support": [batch, "done"]})
+    out = support.resolve(
+        {
+            "decision": decision(intents=["account"], plan=["support"]),
+            "merchant_id": "cliente1988",
+            "message_masked": "machine?",
+        },
+        deps(llm, db_path=db),
+    )
+    assert len(out["tools_used"]) == support.MAX_TOOL_CALLS
+    tool_msgs = [m for m in llm.calls[1]["messages"] if m["role"] == "tool"]
+    assert len(tool_msgs) == 5  # every tool call id gets an answer, as the API requires
+    assert "limit" in tool_msgs[-1]["content"]
+
+
+def test_escalation_after_rejection_keeps_the_support_answer(db):
+    from app.agents import escalation
+    from app.data import repository
+
+    repository.create_conversation(db, "c-esc", "cliente1988", "now")
+    state = {
+        "conversation_id": "c-esc",
+        "merchant_id": "cliente1988",
+        "trace_id": "t",
+        "message_masked": "decline?",
+        "escalate_reason": "unverified_answer",
+        "drafts": ["Your sale of R$ 89,90 was declined (ADQ 1-50).", TEMPLATES["not_found"]],
+    }
+    out = escalation.escalate(state, deps(FakeLLM(), db_path=db))
+    assert out["drafts"][0] == "Your sale of R$ 89,90 was declined (ADQ 1-50)."
+    assert out["drafts"][1] == escalation.UNVERIFIED and len(out["drafts"]) == 2

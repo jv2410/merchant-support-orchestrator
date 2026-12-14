@@ -46,9 +46,13 @@ def escalate(state: GraphState, deps) -> dict:
         now=now,
     )
     repository.set_conversation_status(deps.db_path, state["conversation_id"], "awaiting_operator")
-    text = UNVERIFIED if reason == "unverified_answer" else FORWARDED
+    if reason == "unverified_answer":
+        # Replace only the unverified product draft; an account answer from Support stays.
+        drafts = [*state.get("drafts", [])[:-1], UNVERIFIED]
+    else:
+        drafts = [FORWARDED]
     return {
-        "drafts": [text],  # one final message: replaces any unverified draft
+        "drafts": drafts,
         "handoff": Handoff(ticket_id=ticket_id, reason=reason),
         "route": [*state.get("route", []), "escalation"],
     }
