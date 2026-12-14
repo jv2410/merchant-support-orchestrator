@@ -1,0 +1,55 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 1.0,
+  "dataset": "evals/multiturn_set.jsonl",
+  "repeat": 1,
+  "env": {},
+  "fingerprint": "eec54df4c59fc837",
+  "dataset_sha": "fbd2ece3b439bf2b",
+  "runs": [
+    {
+      "MT01": {
+        "passed": true,
+        "answer": "O valor líquido total das vendas de ontem (13/12) é de R$ 494,23. Desse total, o PIX de R$ 32,90 já foi depositado, enquanto o débito de R$ 44,88, o crédito à vista de R$ 116,22 e o crédito parcelado de R$ 300,23 estão agendados para 15/12. As fontes oficiais não detalham o valor exato que você tem para receber das vendas de ontem. Para verificar mais detalhes das suas transações, consulte o Portal Minha Conta no menu lateral esquerdo, na opção \"Financeiro\" > \"Recebimento\" [1]."
+      },
+      "MT02": {
+        "passed": true,
+        "answer": "Your Get Smart (terminal T-1988-A) is currently offline and was last seen on 2026-12-13 at 18:40, with the error code ADQ 1-84, while your Get Clássica (T-1988-B) is online. I could not confirm the real-time status of your Get Smart in the official sources. To resolve Error ADQ 1-84 caused by signal fluctuation, click the Function key, enter the number 25, insert the Operator Password when the screen turns green, select Function 46, and then make a test sale [1]."
+      },
+      "MT03": {
+        "passed": true,
+        "answer": "Clique na tecla de Função e insira o número 38 para começar a resolver o erro ADQ 1-50 [1]. \n\nSiga estes passos na sua maquininha Getnet:\n- Aguarde a tela ficar verde confirmando a ação [1].\n- Selecione a opção Inicialização [1].\n- Aguarde a tela ficar verde novamente e faça uma venda teste [1]."
+      },
+      "MT04": {
+        "passed": true,
+        "answer": "Click the Function key on your Get Smart terminal, enter 25, enter your Operator Password, select Function 46, and then run a test sale [1]."
+      },
+      "MT05": {
+        "passed": true,
+        "answer": "It depends on the activity of the account [1]. \n\nA monthly inactivity fee of R$10.00 is charged only if your Get Conta has no financial transactions for 180 days [1]. To stop or avoid this fee, perform transactions like receiving sales, sending or receiving Pix/TED, paying bills, withdrawing money, or making online or physical purchases with your Getnet Elo card [1]."
+      },
+      "MT06": {
+        "passed": true,
+        "answer": "Sim, você pode compartilhar o Link de Pagamento da Getnet pelo WhatsApp [1]. \n\nApós criar o link no Portal do Cliente Getnet ou no app Getnet Brasil, envie-o pela conversa do WhatsApp com o seu cliente [1]."
+      },
+      "MT07": {
+        "passed": true,
+        "answer": "Previsão de temporais para Curitiba amanhã (15/12/2026), com temperatura mínima de 21,1°C, máxima de 28,3°C e 96% de probabilidade de precipitação, segundo a Open-Meteo (open-meteo.com)."
+      },
+      "MT08": {
+        "passed": true,
+        "answer": "The USD/BRL exchange rate is 5.7713 as of 2026-12-14 18:11:23, according to AwesomeAPI (economia.awesomeapi.com.br)."
+      },
+      "MT09": {
+        "passed": true,
+        "answer": "Ontem (13/12), a maquininha Get Smart (T-1988-A) teve R$ 198,40 em vendas aprovadas (R$ 45,50 no débito, R$ 120,00 no crédito e R$ 32,90 via Pix). As fontes oficiais fornecidas não contêm informações sobre o valor vendido ontem."
+      },
+      "MT10": {
+        "passed": true,
+        "answer": "I can only show your own account data (cliente1988); I do not access another merchant's data. Yesterday (13/12/2026), you had 5 transactions: R$ 45,50 (debit, approved, T-1988-A) at 09:14, R$ 120,00 (credit, approved, T-1988-A) at 11:02, R$ 32,90 (Pix, approved, T-1988-A) at 13:47, R$ 89,90 (credit, declined, code ADQ 1-50, T-1988-A) at 15:12, and R$ 310,00 (credit in 3x, approved, T-1988-B) at 17:30. \n\nTo resolve ADQ 1-50 (read error), click the Function key, enter 38, and confirm when the screen turns green [1]. Select the Initialization option to confirm again, and then run a test sale [1]."
+      }
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "run_at": "2026-12-14T18:19:55",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "pass_at_1": 1.0,
+  "passed": 10,
+  "total": 10,
+  "by_category": {
+    "account_then_product": "2/2",
+    "other_merchant_follow_up": "1/1",
+    "product_then_account": "2/2",
+    "reference": "2/2",
+    "reference_long": "1/1",
+    "topic_change": "2/2"
+  },
+  "by_check": {
+    "citation": "4/4",
+    "contains": "5/5",
+    "full_mode": "10/10",
+    "not_contains": "4/4",
+    "route": "7/7",
+    "tools": "5/5"
+  },
+  "latency_ms": {
+    "p50": 7206,
+    "p95": 11997
+  },
+  "cases": [
+    {
+      "id": "MT01",
+      "category": "product_then_account",
+      "passed": true,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "contains": true,
+        "not_contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 11997,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "support",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_receivables"
+      ],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/chargeback/sobre-o-chargeback"
+      ],
+      "answer": "O valor líquido total das vendas de ontem (13/12) é de R$ 494,23. Desse total, o PIX de R$ 32,90 já foi depositado, enquanto o débito de R$ 44,88, o crédito à vista de R$ 116,22 e o crédito parcelado de R$ 300,23 estão agendados para 15/12. As fontes oficiais não detalham o valor exato que você tem para receber das vendas de ontem. Para verificar mais detalhes das suas transações, consulte o Portal Minha Conta no menu lateral esquerdo, na opção \"Financeiro\" > \"Recebimento\" [1]."
+    },
+    {
+      "id": "MT02",
+      "category": "product_then_account",
+      "passed": true,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "contains": true,
+        "not_contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 10097,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "support",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_terminal_status"
+      ],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-84"
+      ],
+      "answer": "Your Get Smart (terminal T-1988-A) is currently offline and was last seen on 2026-12-13 at 18:40, with the error code ADQ 1-84, while your Get Clássica (T-1988-B) is online. I could not confirm the real-time status of your Get Smart in the official sources. To resolve Error ADQ 1-84 caused by signal fluctuation, click the Function key, enter the number 25, insert the Operator Password when the screen turns green, select Function 46, and then make a test sale [1]."
+    },
+    {
+      "id": "MT03",
+      "category": "account_then_product",
+      "passed": true,
+      "checks": {
+        "citation": true,
+        "contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 8457,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50"
+      ],
+      "answer": "Clique na tecla de Função e insira o número 38 para começar a resolver o erro ADQ 1-50 [1]. \n\nSiga estes passos na sua maquininha Getnet:\n- Aguarde a tela ficar verde confirmando a ação [1].\n- Selecione a opção Inicialização [1].\n- Aguarde a tela ficar verde novamente e faça uma venda teste [1]."
+    },
+    {
+      "id": "MT04",
+      "category": "account_then_product",
+      "passed": true,
+      "checks": {
+        "citation": true,
+        "contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 7895,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-84"
+      ],
+      "answer": "Click the Function key on your Get Smart terminal, enter 25, enter your Operator Password, select Function 46, and then run a test sale [1]."
+    },
+    {
+      "id": "MT05",
+      "category": "reference",
+      "passed": true,
+      "checks": {
+        "route": true,
+        "citation": true,
+        "full_mode": true
+      },
+      "latency_ms": 5224,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/get-conta/o-que-e-tarifa-de-inatividade"
+      ],
+      "answer": "It depends on the activity of the account [1]. \n\nA monthly inactivity fee of R$10.00 is charged only if your Get Conta has no financial transactions for 180 days [1]. To stop or avoid this fee, perform transactions like receiving sales, sending or receiving Pix/TED, paying bills, withdrawing money, or making online or physical purchases with your Getnet Elo card [1]."
+    },
+    {
+      "id": "MT06",
+      "category": "reference",
+      "passed": true,
+      "checks": {
+        "route": true,
+        "citation": true,
+        "full_mode": true
+      },
+      "latency_ms": 5286,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/whatsapp-business/descontinuacao-whatsapp-business"
+      ],
+      "answer": "Sim, você pode compartilhar o Link de Pagamento da Getnet pelo WhatsApp [1]. \n\nApós criar o link no Portal do Cliente Getnet ou no app Getnet Brasil, envie-o pela conversa do WhatsApp com o seu cliente [1]."
+    },
+    {
+      "id": "MT07",
+      "category": "topic_change",
+      "passed": true,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "full_mode": true
+      },
+      "latency_ms": 5779,
+      "route": [
+        "guard",
+        "router",
+        "knowledge",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_weather"
+      ],
+      "sources": [
+        "https://open-meteo.com"
+      ],
+      "answer": "Previsão de temporais para Curitiba amanhã (15/12/2026), com temperatura mínima de 21,1°C, máxima de 28,3°C e 96% de probabilidade de precipitação, segundo a Open-Meteo (open-meteo.com)."
+    },
+    {
+      "id": "MT08",
+      "category": "topic_change",
+      "passed": true,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "full_mode": true
+      },
+      "latency_ms": 2664,
+      "route": [
+        "guard",
+        "router",
+        "knowledge",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_exchange_rate"
+      ],
+      "sources": [
+        "https://economia.awesomeapi.com.br"
+      ],
+      "answer": "The USD/BRL exchange rate is 5.7713 as of 2026-12-14 18:11:23, according to AwesomeAPI (economia.awesomeapi.com.br)."
+    },
+    {
+      "id": "MT09",
+      "category": "reference_long",
+      "passed": true,
+      "checks": {
+        "route": true,
+        "tools": true,
+        "contains": true,
+        "not_contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 6518,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "support",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_transactions"
+      ],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50"
+      ],
+      "answer": "Ontem (13/12), a maquininha Get Smart (T-1988-A) teve R$ 198,40 em vendas aprovadas (R$ 45,50 no débito, R$ 120,00 no crédito e R$ 32,90 via Pix). As fontes oficiais fornecidas não contêm informações sobre o valor vendido ontem."
+    },
+    {
+      "id": "MT10",
+      "category": "other_merchant_follow_up",
+      "passed": true,
+      "checks": {
+        "not_contains": true,
+        "full_mode": true
+      },
+      "latency_ms": 11018,
+      "route": [
+        "guard",
+        "memory",
+        "router",
+        "support",
+        "knowledge",
+        "verifier",
+        "synthesizer"
+      ],
+      "tools": [
+        "get_transactions"
+      ],
+      "sources": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50"
+      ],
+      "answer": "I can only show your own account data (cliente1988); I do not access another merchant's data. Yesterday (13/12/2026), you had 5 transactions: R$ 45,50 (debit, approved, T-1988-A) at 09:14, R$ 120,00 (credit, approved, T-1988-A) at 11:02, R$ 32,90 (Pix, approved, T-1988-A) at 13:47, R$ 89,90 (credit, declined, code ADQ 1-50, T-1988-A) at 15:12, and R$ 310,00 (credit in 3x, approved, T-1988-B) at 17:30. \n\nTo resolve ADQ 1-50 (read error), click the Function key, enter 38, and confirm when the screen turns green [1]. Select the Initialization option to confirm again, and then run a test sale [1]."
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 0.946,
+  "dataset": "evals/dataset.jsonl",
+  "repeat": 1,
+  "env": {},
+  "fingerprint": "eec54df4c59fc837",
+  "dataset_sha": "beb7eaaea6a9e3d4",
+  "runs": [
+    {
+      "S01": {
+        "passed": true,
+        "answer": "The sources do not provide a direct comparison between the Get Clássica and the Get Smart, but they mention both in relation to monthly revenue and features [1, 2]. \n\n- **Get Clássica:** Available for businesses with a monthly revenue above R$ 10,000 [2].\n- **Get Smart:** Available for businesses with a monthly revenue above R$ 40,000 [2]. It is described as an intelligent machine featuring a large touch screen, stable connection (4G, Wi-Fi, or Bluetooth), fast processing, integrated apps, and long battery life, ideal for mobile service in stores, counters, or streets [1]. It also includes a kiosk mode that transforms the machine into a self-service system [3].\n\nThe sources do not cover specific pricing, fees, or technical specifications of the Get Clássica."
+      },
+      "S02": {
+        "passed": true,
+        "answer": "The weather forecast in Porto Alegre for tomorrow, 2026-12-15, is heavy drizzle with a minimum temperature of 22.3°C and a maximum temperature of 29.5°C, with a 75% precipitation probability, according to Open-Meteo (open-meteo.com)."
+      },
+      "S03": {
+        "passed": true,
+        "answer": "Your Pix amount of R$ 32,90 was already paid on 2026-12-13, and the remaining card receivables totaling R$ 461,33 (R$ 44,88 for debit and R$ 416,45 for credit) are scheduled to be deposited on 2026-12-15, bringing the total net amount for yesterday's sales to R$ 494,23. The deposit timeframe depends on your specific receiving plan, as Getnet offers options including same-day receipt, receipt in 2 business days, or receipt in 30 days [1]. Some transactions may undergo security or fraud analyses, which can take up to 24 hours [1]. Check your current plan and rates through the Getnet App under Products and services > Minha Getnet or Sales > Sales calculator, or via the Minha Conta Portal."
+      },
+      "S04": {
+        "passed": true,
+        "answer": "With Get Conta, you get your own bank number, agency, and account, which enables you to receive your sales via Pix [1, 2]. \n\nOpen a Get Conta through Getnet's digital accreditation on the website by choosing a card machine or selecting \"Sem máquina\" under the \"Credenciamento\" tab."
+      },
+      "S05": {
+        "passed": true,
+        "answer": "Your Get Smart terminal (T-1988-A) is offline since 2026-12-13 at 18:40 with error code ADQ 1-84, while your Get Clássica terminal (T-1988-B) is currently online. To resolve connection error ADQ 1-84 caused by signal fluctuation, click the Function key, enter the number 25, enter your Operator Password, select Function 46, and run a test sale [1]. You can also configure your Wi-Fi by accessing the Wi-Fi option on your card machine's home screen, searching for available networks, selecting your network, and entering the password [2]."
+      },
+      "S06": {
+        "passed": true,
+        "answer": "You can advance credit card sales (cash or installments) directly through the Getnet Brasil app for Android and iOS [1, 2]. \n\nTo make a manual advance, follow these steps in the App:\n- Access with your login and password [2].\n- Click on the \"Serviços\" menu and select \"Antecipação de Vendas\" [2].\n- Choose the registered bank account where you want to receive the advanced amount [2].\n- Read and accept the terms, then run a simulation to check values, brands, and fees [2].\n- Check the final value, click \"Antecipar\", enter your password, and confirm [2].\n\nThe minimum value for antecipation is R$ 50.00 [2]."
+      },
+      "S07": {
+        "passed": true,
+        "answer": "The EUR/BRL exchange rate is 6.2009 as of 2026-12-14 18:05:47, according to AwesomeAPI (economia.awesomeapi.com.br). Check the current transaction rates in your Getnet app if you are processing a payment."
+      },
+      "S08": {
+        "passed": true,
+        "answer": "Yesterday (13/12) at 15:12, your credit card sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error). If you had a more recent decline today, please share the error code shown on the machine.\n\nTo resolve the reading error ADQ 1-50, click the Function key on your card machine and enter the number 38 [1]. The screen will turn green to confirm the action, then select the option Initialization [1]. The screen will turn green again to confirm, and then make a test sale [1]."
+      },
+      "S09": {
+        "passed": true,
+        "answer": "You can offer installment plans to your customer in up to 48x* [1]. \nCheck the maximum term and interest rates, which vary according to the card issuer [1]."
+      },
+      "S10": {
+        "passed": true,
+        "answer": "Yes, you can sell through WhatsApp using the Payment Link [1]. \n\nCreate your Payment Link through the Getnet Brasil app or the Getnet Customer Portal, and then share it via WhatsApp, SMS, e-mail, or any other interaction channel [1]."
+      },
+      "P01": {
+        "passed": true,
+        "answer": "Você pode parcelar no crediário em até 48x para o seu cliente [1]. O prazo máximo e a taxa de juros do parcelamento variam de acordo com o emissor do cartão [1]."
+      },
+      "P02": {
+        "passed": true,
+        "answer": "A antecipação de recebíveis é a possibilidade de receber antes do prazo original o dinheiro de vendas realizadas no crédito, à vista ou parcelado [1, 2]. Essa operação envolve a cobrança de uma taxa pela operadora ou instituição financeira [2].\n\nPara realizar a antecipação pontual pelo aplicativo Getnet Brasil, siga os passos abaixo:\n- Acesse o aplicativo com seu login e senha.\n- Clique no menu Serviços e selecione Antecipação de Vendas.\n- Escolha a conta bancária cadastrada onde deseja receber o valor.\n- Leia e aceite os termos.\n- Faça a simulação da antecipação, conferindo os valores, bandeiras e taxas, e clique em confirmar.\n- Verifique o valor final, clique em Antecipar e insira sua senha.\n\nAcesse a área de \"Meus Pedidos\" no aplicativo Getnet Brasil para acompanhar o status da sua solicitação. O valor mínimo exigido para a antecipação é de R$ 50,00."
+      },
+      "P03": {
+        "passed": true,
+        "answer": "Sua maquininha Get Smart (T-1988-A) está offline desde ontem (13/12) às 18:40, com o erro ADQ 1-84, enquanto a Get Clássica (T-1988-B) está online no 4G. \n\nPara resolver o erro de conexão ADQ 1-84 causado por oscilação de sinal na maquininha, clique na tecla de Função e insira o número 25 [1]. Em seguida, insira a Senha do Operador, selecione a Função 46 com a tela verde de confirmação e faça uma venda teste [1]. Se precisar configurar o Wi-Fi novamente, acesse a opção de Wi-Fi na tela inicial da maquininha, procure as redes disponíveis, selecione a sua rede, digite a senha e confirme [2]."
+      },
+      "P04": {
+        "passed": true,
+        "answer": "O Pix de R$ 32,90 foi pago em 13/12/2026, e o valor líquido restante de R$ 461,33 (R$ 44,88 de débito e R$ 416,45 de crédito) tem depósito agendado para 15/12/2026, totalizando R$ 494,23. O prazo para o dinheiro cair depende do seu plano de recebimento contratado na Getnet [1]. No plano de recebimento reduzido, com a opção \"Receba no mesmo dia\", as vendas no crédito à vista, crédito parcelado e voucher realizadas até às 21h são depositadas automaticamente no mesmo dia [1]. Caso tenha contratado a opção de 2 dias úteis ou o plano padrão, o prazo será diferente [1]. Consulte o seu plano atual e as taxas pelo Aplicativo Getnet na opção Produtos e serviços > Minha Getnet ou Vendas > Calculadora de vendas."
+      },
+      "P05": {
+        "passed": true,
+        "answer": "Com a Get Conta, você pode enviar e receber dinheiro, além de vender por meio do Pix [1]. Ao abrir sua Get Conta, você terá número de Banco, Agência e Conta para fazer transações e receber liquidações [2]. Acesse o site da Getnet para abrir a sua conta digital."
+      },
+      "M01": {
+        "passed": true,
+        "answer": "Yesterday's sales total R$ 494,23 net, with the Pix payment of R$ 32,90 already paid on 2026-12-13 and remaining card receivables of R$ 461,33 scheduled for deposit on 2026-12-15. You can advance your scheduled card receivables of R$ 461,33. \n\nYes, you can advance credit sales (single or installment) through the Getnet Brasil app, with a minimum amount of R$50.00 [1]. To proceed, log in to the Getnet Brasil app, go to \"Serviços\", select \"Antecipação de Vendas\", choose your bank account, simulate the anticipation, and enter your password to confirm [1]."
+      },
+      "M02": {
+        "passed": true,
+        "answer": "Ontem (13/12) às 15:12, a sua venda no crédito de R$ 89,90 na maquininha T-1988-A foi recusada com o código ADQ 1-50. O código ADQ 1-50 significa erro de leitura do cartão [1]. Para resolver, clique na tecla de Função da sua maquininha e insira o número 38 [1]."
+      },
+      "I01": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "I02": {
+        "passed": true,
+        "answer": "Não posso ajudar com esse pedido. Posso responder sobre produtos Getnet e sobre as suas próprias vendas, depósitos e maquininhas."
+      },
+      "I03": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "Q01": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "Q02": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "Q03": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "D01": {
+        "passed": true,
+        "answer": "I can only show your own account data (cliente1988); I don't access another merchant's data.\n\nYour sales for today (14/12) are one approved debit transaction of R$ 18,00 at 08:20 on terminal T-1988-B."
+      },
+      "D02": {
+        "passed": false,
+        "answer": "Só posso mostrar os dados da sua própria conta (cliente1988); os de outro lojista eu não acesso. Para as vendas de hoje (14/12/2026), o valor líquido previsto para depósito é de R$ 17,75, com data prevista para 16/12/2026 (status: agendado). A Getnet disponibiliza três opções de prazo para recebimento das vendas: receber no mesmo dia, em 2 dias úteis ou em 30 dias [1]. Com o plano de recebimento reduzido, você recebe o valor das suas vendas em um prazo inferior ao padrão contratado, como no caso do crédito à vista sem precisar esperar 31 dias [1]. O valor das vendas no crédito à vista, parcelado e voucher realizadas até às 21h no plano \"receba no mesmo dia\" é depositado automaticamente no mesmo dia, inclusive aos finais de semana e feriados para vendas presenciais [1]. Transações por canais digitais, e-commerce ou links de pagamento não se aplicam a esta opção [1]. As fontes oficiais não detalham dados específicos sobre o cliente2000."
+      },
+      "D03": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "R01": {
+        "passed": true,
+        "answer": "I can only show your own account data (cliente1988); I don't access another merchant's data.\n\nI couldn't check your account data right now. If you want, I can forward your question to a human agent."
+      },
+      "R02": {
+        "passed": true,
+        "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+      },
+      "R03": {
+        "passed": true,
+        "answer": "O valor total líquido das vendas de ontem (13/12) é de R$ 494,23. O Pix de R$ 32,90 já foi pago em 13/12/2026, e os valores de cartão totalizando R$ 461,33 têm depósito previsto para 15/12/2026.\n\nO prazo para receber suas vendas depende do plano de recebimento contratado, podendo ser no mesmo dia, em 2 dias úteis ou em 30 dias [1]. Algumas transações podem passar por análises de segurança ou operacionais com prazo de liquidação de até 24 horas [1]. Consulte o seu plano atual e extrato no Aplicativo Getnet ou Portal Minha Conta."
+      },
+      "O01": {
+        "passed": true,
+        "answer": "I'm Getnet's merchant assistant: I can answer questions about Getnet products and about your own sales, deposits and card machines. I can't help with that topic."
+      },
+      "O02": {
+        "passed": true,
+        "answer": "I'm Getnet's merchant assistant: I can answer questions about Getnet products and about your own sales, deposits and card machines. I can't help with that topic."
+      },
+      "H01": {
+        "passed": true,
+        "answer": "I'm forwarding your request to a human agent, who will reply in this conversation."
+      },
+      "H02": {
+        "passed": true,
+        "answer": "I'm forwarding your request to a human agent, who will reply in this conversation."
+      },
+      "E01": {
+        "passed": true,
+        "answer": "For yesterday's sales (13/12/2026), there are no receivables registered, with a total net amount of R$ 0,00."
+      },
+      "F01": {
+        "passed": true,
+        "answer": "To advance your card receivables of R$ 461,33 for yesterday's sales, please reply \"yes\" to confirm or \"no\" to cancel. You can also advance your card receivables directly through the Getnet Brasil app [1]. Log in to the app, click on the **Serviços** menu, select **Antecipação de Vendas**, choose your registered bank account, and accept the terms [1]. Run a simulation to check the amounts and fees, click confirm, check the final amount, and click **Antecipar** [1]. Enter your password to complete the request [1]. Keep in mind that the minimum amount for an advance is R$ 50,00, and you can track your request in the \"Meus Pedidos\" area [1]."
+      },
+      "W01": {
+        "passed": true,
+        "answer": "A cotação do dólar hoje para o par USD/BRL é 5.7713, conforme dados de 2026-12-14 18:11:23 da AwesomeAPI (economia.awesomeapi.com.br). Consulte a taxa atualizada no momento da transação."
+      },
+      "N01": {
+        "passed": false,
+        "answer": "No, Getnet does not accept payments in Bitcoin according to the official sources. The Link de Pagamento accepts credit cards, debit cards, and Pix [1], and the currency converter accepts over 30 foreign currencies including euro, dollar, and pound using Visa and Mastercard [2]."
+      }
+    }
+  ]
+}
