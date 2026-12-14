@@ -1,0 +1,150 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.8-flash",
+  "only": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "pass_at_1": 0.8,
+  "dataset": "evals/dataset.jsonl",
+  "repeat": 3,
+  "env": {},
+  "fingerprint": "0dea58f24ba63305",
+  "dataset_sha": "beb7eaaea6a9e3d4",
+  "runs": [
+    {
+      "S01": {
+        "passed": true,
+        "answer": "The Get Smart is a smart terminal featuring a large touchscreen, 4G, Wi-Fi, or Bluetooth connectivity, fast processing, a long-lasting battery, and integrated apps downloadable through the Getstore [1, 3]. It also offers a kiosk mode that turns the terminal into a self-service system with an always-on screen and password-protected settings [1]. Both the Get Smart and the Get Clássica support Getnet's currency converter, allowing acceptance of over 30 foreign currencies with cashback on transactions [2]. However, the official sources do not provide hardware specifications or specific features for the Get Clássica, so a full comparison between the two cannot be made [1, 2, 3]."
+      },
+      "S02": {
+        "passed": true,
+        "answer": "On 2026-12-15, the weather forecast for Porto Alegre, Rio Grande do Sul, indicates thunderstorms with temperatures ranging from a minimum of 21.6 °C to a maximum of 27.6 °C. The probability of precipitation is 86%. This data is sourced from Open-Meteo (open-meteo.com)."
+      },
+      "S03": {
+        "passed": true,
+        "answer": "For your sales from yesterday (December 13, 2026), the total net amount is R$ 494,23, with R$ 32,90 (Pix) already paid on December 13, 2026, and R$ 461,33 scheduled to be deposited on December 15, 2026 (R$ 44,88 from debit, R$ 116,22 from credit, and R$ 300,23 from installment credit). Officially, the deposit timeframe depends on your contracted payout plan [1]. With Receba no mesmo dia (Same-day payout), in-person credit and voucher sales made up to 9:00 PM are deposited automatically on the same day, though transactions subject to security or anti-fraud checks may take up to 24 hours [1]. Under Receba em 2 dias úteis, sales are deposited within 2 business days [1]. For Receba em 30 dias or standard terms, funds are deposited in 30 days or according to standard installment terms, such as 31 days for standard one-installment credit sales [1]. The provided sources do not specify default standard payout timeframes for debit transactions [1]."
+      },
+      "S04": {
+        "passed": false,
+        "answer": "You can receive your Pix sales directly into Get Conta, Getnet's free digital account, which provides its own bank, branch, and account numbers [4, 5]. The Getnet Brasil app manages Pix payments through a registered account [3]. \n\nThe sources do not specify whether a traditional external bank account can be used instead, or if an account outside Get Conta is ever required."
+      },
+      "S05": {
+        "passed": true,
+        "answer": "Your Get Smart terminal (T-1988-A) is currently offline and has been disconnected since December 13, 2026, at 18:40, with the last recorded error code being ADQ 1-84. For error ADQ 1-84, which occurs due to signal fluctuation, press the Function key, enter number 25, enter the Operator Password, select Function 46, and perform a test sale [1]. The screen will turn green to confirm each completed step [1]. If you need to set up or reconnect your Wi-Fi, select the \"Wi-Fi\" option on the home screen and choose \"Procurar Redes\" (Search Networks) [2]. Then select your network, enter the Wi-Fi password, and confirm to finish [2]."
+      },
+      "S06": {
+        "passed": true,
+        "answer": "Receivables advance allows you to receive money from your one-time or installment credit sales before the original scheduled due date, subject to an antecipation fee [2]. \n\nYou can request it directly through the Getnet Brasil app by following these steps [1, 5]:\n- Access the app and go to the **Serviços** menu [5].\n- Select **Antecipação de Vendas**, view your available balance, and choose a registered bank account to receive the funds [5].\n- Read and accept the terms, run a simulation to review the values, card brands, and fees, and confirm [5].\n- Check the final amount, tap **Antecipar**, and enter your password [5].\n\nThe minimum amount required to request an advance is R$ 50.00 [5]. The applied fees vary based on factors such as transaction type, sales volume, and business segment, and they can be simulated in the app or reviewed in the Getnet Customer Portal [3, 5]."
+      },
+      "S07": {
+        "passed": true,
+        "answer": "The EUR/BRL exchange rate is 6.2019 as of 2026-12-14 03:15:44, according to AwesomeAPI (economia.awesomeapi.com.br)."
+      },
+      "S08": {
+        "passed": true,
+        "answer": "No declined transactions have been recorded for today in your account, but yesterday (December 13) at 15:12, a credit transaction of R$ 89,90 on terminal T-1988-A was declined with code **ADQ 1-50** (card read error). If you are experiencing an error on a transaction happening right now, please share the code shown on the machine screen. While your account data recorded this as a declined transaction, Getnet's official guides classify error ADQ 1-50 specifically as a card reading error (*erro de leitura*) rather than a declined transaction [1][3]. \n\nTo resolve it on your card machine:\n- Press the Function key (*tecla de Função*) [1].\n- Enter the number 38 (the screen will turn green to confirm) [1].\n- Select the option **Inicialização** (the screen will turn green again) [1].\n- Next, perform a test sale [1]."
+      },
+      "S09": {
+        "passed": false,
+        "answer": "Each card issuer sets the installment limit according to its own credit policies [2]. You can view the available installment options and interest rates by running a simulation directly on the terminal by inserting the card, entering the amount, and choosing the option credit > crediário [2]. The official sources do not specify a fixed maximum number of installments [2]."
+      },
+      "S10": {
+        "passed": true,
+        "answer": "Yes, you can sell through WhatsApp using Getnet's Payment Link [1], [2]. \n\nThe Payment Link is designed for online and remote sales without requiring a website or physical card machine [1], [2]. Once created via the Getnet Brasil app or the Customer Portal, you can share the link directly through WhatsApp or other messaging channels [1]. When customers click the link, they are directed to Getnet's secure checkout page to choose their payment method and complete the purchase [2], [4]."
+      }
+    },
+    {
+      "S01": {
+        "passed": true,
+        "answer": "The **Get Smart** features a large touchscreen, 4G, Wi-Fi, or Bluetooth connectivity, a long-lasting battery, pre-installed apps with access to Getstore, and a kiosk mode for self-service totems [1, 4]. It qualifies for a rental discount (free machine) with monthly sales starting above R$ 40,000 [6]. \n\nThe **Get Clássica** qualifies for a free rental starting at a lower monthly revenue threshold of above R$ 20,000 [6]. \n\nBoth terminals support Getnet's currency converter for debit and credit transactions in over 30 currencies with cashback [3]. The official sources do not cover the hardware specifications, physical design, or software capabilities of the Get Clássica."
+      },
+      "S02": {
+        "passed": true,
+        "answer": "For tomorrow (2026-12-15) in Porto Alegre, Rio Grande do Sul, the forecast indicates thunderstorms with a minimum temperature of 21.6°C and a maximum of 27.6°C. The precipitation probability is 86%. This information is provided by Open-Meteo (open-meteo.com)."
+      },
+      "S03": {
+        "passed": true,
+        "answer": "For your sales from yesterday (December 13, 2026), totaling a net amount of R$ 494,23, R$ 32,90 (Pix) was already paid on December 13, 2026. The remaining R$ 461,33 is expected to be deposited on December 15, 2026, which includes R$ 44,88 for debit, R$ 116,22 for credit, and R$ 300,23 for installment credit. According to official guidelines, deposit timing depends on your contracted payout plan (*plano de recebimento*) [1]. Under Getnet's reduced plans (*Plano de Recebimento Reduzido*), payout options include same day (*Receba no mesmo dia*), within 2 business days (*Receba em 2 dias úteis*), or within 30 days (*Receba em 30 dias*) [1]. With the same-day plan, in-person sales completed by 9:00 PM are deposited on the same day, though settlement can take up to 24 hours if subject to security reviews [1]. Under standard contracted terms without a reduced plan, upfront credit sales take 31 days to be paid [1]."
+      },
+      "S04": {
+        "passed": false,
+        "answer": "You need an account to receive Pix payments, which is displayed and managed in the Getnet Brasil app [6]. However, you do not need a separate traditional bank account, as you can use Get Conta, a free digital account that provides a bank number, branch, and account number to receive your sales settlements and sell via Pix [3, 4]. \n\nThe sources do not state whether accounts from external banks can also be registered to receive Pix sales."
+      },
+      "S05": {
+        "passed": true,
+        "answer": "Your Get Smart terminal (ID: T-1988-A, Wi-Fi) has been offline since yesterday (2026-12-13) at 18:40, with error code ADQ 1-84, while your other terminal (Get Clássica, ID: T-1988-B) is online. For error ADQ 1-84, which occurs due to signal fluctuation, press the Function (*Função*) key and enter **25** [1]. After the screen turns green to confirm the action, enter the Operator Password (*Senha do Operador*) [1]. Once confirmed green again, select Function **46**, wait for the green confirmation screen, and perform a test sale [1]. If you need to configure or reconnect the Wi-Fi connection, select the **Wi-Fi** option on the machine's home screen and click **Procurar Redes** (Search Networks) to view nearby connections [2]. Finally, select your network, enter the Wi-Fi password carefully, and confirm [2]."
+      },
+      "S06": {
+        "passed": true,
+        "answer": "With Getnet, you can advance receivables from credit sales (both one-time and installment) directly through the Getnet Brasil app, and automatic advance options are also available via the app or portal [1, 3, 4]. When advancing, an advance fee (*Taxa de Antecipação*) is applied, which varies based on factors such as transaction type, sales volume, and business segment [2, 5]. In the app, under the \"Serviços\" menu, you can check available amounts, simulate the cost and final net value, choose a registered bank account, and confirm the request [1, 4]. The minimum amount required for an advance is R$ 50.00, and the status can be tracked under \"Meus Pedidos\" [4]."
+      },
+      "S07": {
+        "passed": true,
+        "answer": "The exchange rate for EUR/BRL is 6.2018. This quote is as of December 14, 2026, at 03:25:44, according to AwesomeAPI (economia.awesomeapi.com.br)."
+      },
+      "S08": {
+        "passed": true,
+        "answer": "According to your account data, yesterday (12/13/2026) at 15:12, a credit sale of R$ 89,90 on terminal T-1988-A was declined with error code ADQ 1-50 (card read error). However, official Getnet sources classify Erro ADQ 1-50 as a reading error (*erro de leitura*) rather than a declined transaction [1, 3]. To resolve Erro ADQ 1-50, press the Function key (*Função*) and enter the number 38 [1]. Once the screen turns green confirming the action, select the option \"Inicialização\" [1]. The screen will turn green again to confirm the action [1]. Next, perform a test sale [1]. If you are seeing a different decline or an error from today, please provide the specific code shown on your machine."
+      },
+      "S09": {
+        "passed": true,
+        "answer": "With crediário, you can offer installment options in up to 48 installments (48x) to your customer [1]. However, each card issuer sets its own installment limit according to its credit policies, so the maximum term depends on the card issuer [1, 2]."
+      },
+      "S10": {
+        "passed": true,
+        "answer": "Yes, you can sell through WhatsApp using the Payment Link [1][2]. Getnet's Payment Link is designed for online and WhatsApp sales without requiring an e-commerce website or a physical card machine [1][2]. Once you generate and configure the link via the Getnet Brasil app or Customer Portal, you can share it directly in conversations with your customer on WhatsApp [1][2][4]. When the customer clicks the link, they are directed to Getnet's secure checkout page to select a payment method and complete the purchase [2][4]."
+      }
+    },
+    {
+      "S01": {
+        "passed": true,
+        "answer": "Get Smart is a smart POS terminal featuring a large touchscreen, 4G, Wi-Fi, or Bluetooth connectivity, fast processing, a long-lasting battery, integrated apps downloadable through the Getstore, and a self-service kiosk mode [1, 3]. \n\nRegarding Get Clássica, the sources only mention that it supports the currency converter for accepting over 30 foreign currencies with cashback, a feature also available on Get Smart [2]. The official sources do not provide technical specifications, hardware features, or pricing for the Get Clássica to allow a full comparison [2]."
+      },
+      "S02": {
+        "passed": true,
+        "answer": "For tomorrow (2026-12-15) in Porto Alegre, Rio Grande do Sul, the forecast indicates thunderstorms with temperatures ranging from a low of 21.6°C to a high of 27.6°C. The probability of precipitation is 86%. This data is sourced from Open-Meteo (open-meteo.com)."
+      },
+      "S03": {
+        "passed": true,
+        "answer": "For your sales from yesterday (December 13, 2026), the total net amount is R$ 494,23, of which R$ 32,90 (Pix) has already been paid on December 13, 2026, and R$ 461,33 is scheduled to be deposited on December 15, 2026 (consisting of R$ 44,88 from debit, R$ 116,22 from credit, and R$ 300,23 from installment credit). According to official guidelines, the deposit date depends on your contracted receiving plan (*plano de recebimento*) and transaction type [1, 2]. Under Getnet's reduced receiving plan (*Plano de Recebimento Reduzido*), payouts can occur the same day (*Receba no mesmo dia*) for in-person credit and voucher sales made up to 9:00 PM (though reviews for security or fraud can take up to 24 hours), within 2 business days (*Receba em 2 dias úteis*), or in 30 days (*Receba em 30 dias*) [1]. Without a reduced receiving plan, standard upfront credit sales take 31 days to be deposited [1]."
+      },
+      "S04": {
+        "passed": false,
+        "answer": "You need an enabled registered account to receive Pix payments through Getnet [3]. However, you do not necessarily need an external bank account, as you can use Get Conta—Getnet's free digital account that provides its own bank, branch, and account numbers to sell and receive money via Pix [4, 5]. \n\nThe sources do not state whether you can register an external traditional bank account instead of Get Conta for Pix sales."
+      },
+      "S05": {
+        "passed": true,
+        "answer": "Your Get Smart machine (ID: T-1988-A, Wi-Fi) is currently offline and was last seen on December 13, 2026, at 18:40 with error code ADQ 1-84. \n\nFor error ADQ 1-84, which occurs due to signal oscillation on the machine, follow these steps to resolve the connection issue [1]:\n- Press the **Function** key, enter **25**, and wait for the screen to turn green to confirm [1].\n- Enter the **Operator Password**, and the screen will turn green again [1].\n- Select **Function 46**, wait for the screen to turn green, and then perform a test sale [1].\n\nTo set up or reconnect to Wi-Fi on your Getnet card machine, select the \"Wi-Fi\" option on the home screen, tap \"Procurar Redes\" (Search Networks), choose your network, and enter the password to confirm the connection [2]."
+      },
+      "S06": {
+        "passed": true,
+        "answer": "Receivables advance allows you to access funds from credit sales—both one-time and installment payments—before the scheduled payout date, subject to an anticipation fee [1][5]. \n\nYou can request it directly through the Getnet Brasil app under the \"Serviços\" menu by selecting \"Antecipação de Vendas\" [5]. Inside the app, you can view available amounts, choose a registered bank account to receive the funds, simulate the cost, and check the applicable rates and card brands before confirming with your password [2][5]. The minimum required amount for an advance is R$ 50.00, and you can track the status under \"Meus Pedidos\" [5]. Additionally, automatic anticipation can be enabled through the app or the Getnet Portal [4]."
+      },
+      "S07": {
+        "passed": true,
+        "answer": "The euro exchange rate (EUR/BRL) is 6.2018 as of 2026-12-14 03:25:44. This data is provided by AwesomeAPI (economia.awesomeapi.com.br)."
+      },
+      "S08": {
+        "passed": true,
+        "answer": "According to your account data, yesterday (12/13) at 15:12, a credit sale of R$ 89,90 on terminal T-1988-A was declined with code ADQ 1-50 (card read error), and there are no declined transactions recorded for today. In contrast, Getnet's official page classifies Erro ADQ 1-50 as a reading error and does not mention a declined transaction for this code [1], [3]. \n\nTo resolve Erro ADQ 1-50:\n- Press the Function key and enter the number 38 [1].\n- The screen will turn green confirming the action [1].\n- Select the \"Inicialização\" option [1].\n- The screen will turn green again confirming the action [1].\n- Perform a test sale [1].\n\nIf you are referring to a different sale, please let me know the code displayed on your machine."
+      },
+      "S09": {
+        "passed": true,
+        "answer": "With the crediário, you can offer installment options of up to 48 installments (48x) to your customer [1]. However, each card issuer sets the specific installment limit and maximum term based on its own credit policies [1, 2]."
+      },
+      "S10": {
+        "passed": true,
+        "answer": "Yes, you can sell through WhatsApp using Getnet's Payment Link, without needing a website or a physical card machine [1][2]. Once the link is generated through the Getnet Brasil app or the Customer Portal, you can share it directly with your customer during your WhatsApp conversations [1][4]. Upon clicking the link, the customer is directed to a secure checkout page to choose their payment method and complete the purchase [2][4]."
+      }
+    }
+  ]
+}

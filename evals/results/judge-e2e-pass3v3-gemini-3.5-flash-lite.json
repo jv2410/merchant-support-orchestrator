@@ -1,0 +1,71 @@
+{
+  "run_at": "2026-12-14T03:39:42",
+  "judged_run": "e2e-pass3v3-gemini-3.5-flash-lite.json",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v1",
+  "same_family_as_generator": true,
+  "mean_correctness": 4.5,
+  "mean_groundedness": 4.6,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately describes the Get Smart's features and acknowledges the lack of a direct comparison sheet, but completely omits the pricing details (R$ 79,90 vs R$ 129,90) and the physical characteristics of the Get Clássica."
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The forecast provides a plausible, dated, and properly attributed weather report fulfilling all key requirements."
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all key facts, breaking down the specific amounts and dates while correctly citing Getnet's receiving plan guidelines."
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer correctly notes that the sources do not explicitly state whether a bank account is required, but it misses mentioning Get Conta as an available digital account option to receive sales."
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline terminal with its specific error code and provides all the relevant troubleshooting steps from the official documentation."
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers most key facts accurately and is well grounded in the provided excerpts, but it omits mention of the portal and automatic advance option."
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 1,
+      "reason": "The exchange rate is plausible, dated, and attributed as required, but the specific rate and timestamp are entirely absent from the cited excerpt."
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately included all key facts and troubleshooting steps, fully supported by the reference and cited excerpts."
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately and completely answers the question, fully supported by the reference and excerpts."
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately answers the question by confirming that Payment Links can be shared via WhatsApp, fully supported by the reference and excerpts."
+    }
+  ]
+}

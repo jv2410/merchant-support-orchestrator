@@ -1,0 +1,71 @@
+{
+  "run_at": "2026-12-14T03:40:20",
+  "judged_run": "e2e-pass3v3-flash38-gemini-3.8-flash.json",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v1",
+  "same_family_as_generator": true,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 4.6,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately details the Get Smart features and notes the lack of a direct comparison, but omits the rental pricing differences for both machines."
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer provides a plausible, dated, and properly attributed weather forecast including temperature ranges and precipitation chances, fulfilling all reference requirements."
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately answers all key facts from the reference and provides well-grounded explanations based on the cited source."
+    },
+    {
+      "id": "S04",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately explains that Pix payments can be received via Get Conta or a registered account, and properly clarifies the limits of what the documentation specifies."
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline machine and error code, and provides the exact troubleshooting steps from the official documentation."
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers almost all key facts and provides accurate instructions, with only a minor omission regarding the one-off versus automatic advance modalities."
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 1,
+      "reason": "While the answer provides all required key facts (rate, timestamp, source), the specific exchange rate and timestamp are completely unsupported by the provided excerpts."
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all key facts from the reference and provides official resolution steps fully supported by the cited documentation."
+    },
+    {
+      "id": "S09",
+      "correctness": 2,
+      "groundedness": 5,
+      "reason": "The assistant missed the key fact that installments can be up to 48x, incorrectly stating that official sources do not specify a maximum number."
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer directly and accurately confirms that the Payment Link can be used to sell via WhatsApp, providing well-grounded details on how to generate and share it."
+    }
+  ]
+}
