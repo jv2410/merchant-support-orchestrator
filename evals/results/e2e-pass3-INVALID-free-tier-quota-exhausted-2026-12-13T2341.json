@@ -1,0 +1,835 @@
+{
+  "INVALID": "The Gemini free-tier quota (500 generate_content requests per day for this model) ran out during this run: 27 of 30 responses came from degraded mode (full_mode=false). This is not a quality measurement. Provider answer checked right after: HTTP 429 'Quota exceeded for metric generate_content_free_tier_requests, limit: 500'.",
+  "run_at": "2026-12-13T23:41:22",
+  "model": "gemini-3.5-flash-lite",
+  "k": 3,
+  "pass_hat_3": 0.0,
+  "pass_at_1_mean": 0.033,
+  "per_case": {
+    "S01": "0/3",
+    "S02": "1/3",
+    "S03": "0/3",
+    "S04": "0/3",
+    "S05": "0/3",
+    "S06": "0/3",
+    "S07": "0/3",
+    "S08": "0/3",
+    "S09": "0/3",
+    "S10": "0/3"
+  },
+  "runs": [
+    {
+      "run_at": "2026-12-13T23:41:22",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "pass_at_1": 0.1,
+      "passed": 1,
+      "total": 10,
+      "by_category": {
+        "challenge": "1/10"
+      },
+      "by_check": {
+        "citation": "5/8",
+        "contains": "2/4",
+        "full_mode": "3/10",
+        "not_contains": "2/2",
+        "route": "10/10",
+        "tools": "5/5"
+      },
+      "latency_ms": {
+        "p50": 14625,
+        "p95": 75312
+      },
+      "cases": [
+        {
+          "id": "S01",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": false,
+            "contains": false,
+            "full_mode": true
+          },
+          "latency_ms": 12156,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "verifier",
+            "knowledge",
+            "verifier",
+            "escalation",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [],
+          "answer": "I could not confirm this in Getnet's official sources, so I'm forwarding your question to a human agent, who will reply in this conversation."
+        },
+        {
+          "id": "S02",
+          "category": "challenge",
+          "passed": true,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "full_mode": true
+          },
+          "latency_ms": 5153,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_weather"
+          ],
+          "sources": [
+            "https://open-meteo.com"
+          ],
+          "answer": "The weather forecast in Porto Alegre on 2026-12-14 is a thunderstorm with hail, with a minimum temperature of 22.2 °C, a maximum temperature of 29.7 °C, and a 98% precipitation probability (Source: Open-Meteo, open-meteo.com)."
+        },
+        {
+          "id": "S03",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "not_contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14011,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido"
+          ],
+          "answer": "Your account data:\n- debit: R$ 44,88 expected on 2026-12-15 (scheduled)\n- credit: R$ 116,22 expected on 2026-12-15 (scheduled)\n- pix: R$ 32,90 expected on 2026-12-12 (paid)\n- credit: R$ 300,23 expected on 2026-12-15 (scheduled)\nTotal net: R$ 494,23.\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Plano de Recebimento Reduzido: Receba já Plano de Recebimento Reduzido 1. O que é o plano de recebimento reduzido? Com o plano de recebimento reduzido você recebe o valor das suas vendas em prazo inferior ao prazo padrão contratado, sem precisar aguardar os prazos padrão conforme parcela. Por exemplo, se você fez uma venda no crédito a vista, não precisará esperar 31 dias para…\n[2] Plano de Recebimento Reduzido: : 4002-4000 / 4003-4000 Interior: 0800-648-8000 WhatsApp: 11 97694-6815 Horário de atendimento: das 06h às 21h Informações importantes: ✓ Sujeito à análise cadastral ✓ Válido apenas para novas vendas feitas após a efetivação da contratação. ✓ A contratação é realizada por tipo de captura (maquininha, tap on phone, link de pagamento e e-commerce),…"
+        },
+        {
+          "id": "S04",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": false,
+            "contains": false,
+            "full_mode": true
+          },
+          "latency_ms": 9632,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [],
+          "answer": "I could not confirm this in Getnet's official sources. If you want, I can forward your question to a human agent."
+        },
+        {
+          "id": "S05",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "full_mode": false
+          },
+          "latency_ms": 75312,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-84",
+            "https://www.getnet.net/br/get-ajuda/configuracoes/como-configurar-o-wi-fi-na-sua-maquininha-getnet"
+          ],
+          "answer": "Your account data:\n- Get Smart (T-1988-A): offline via wifi, last seen 2026-12-12T18:40, last error ADQ 1-84\n- Get Clássica (T-1988-B): online via 4G, last seen 2026-12-13T08:05\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Erro ADQ 1-84: Problema de conexão: Erros na maquininha Erro ADQ 1-84: Problema de conexão Quando ocorre: Oscilação de sinal na maquininha. Como resolver - Clique na tecla de Função - Insira o número 25 - A tela ficará verde confirmando a ação - Insira a Senha do Operador - A tela ficará verde confirmando a ação, novamente - Selecione a Função 46 - A tela ficará verde confirmando a…\n[2] Como configurar o Wi-Fi na sua maquininha Getnet?: Configuração Como configurar o Wi-Fi na sua maquininha Getnet? Conectar sua maquininha Getnet ao Wi-Fi é um passo essencial para garantir transações rápidas e seguras. A boa notícia é que o processo é simples e pode ser feito em poucos minutos. Siga este guia rápido: Passo a passo para configurar o Wi-Fi na maquininha Getnet 1. Acesse a opção de…"
+        },
+        {
+          "id": "S06",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": false,
+            "full_mode": false
+          },
+          "latency_ms": 14770,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Quando vale a pena antecipar as suas vendas no cartão?: ? Sim. No app Getnet Brasil, o lojista pode consultar os recebíveis disponíveis, simular a antecipação e visualizar o valor líquido antes de confirmar a operação, tudo de forma transparente. Conclusão – Mais controle do caixa, na hora certa Antecipar vendas no cartão pode ser o empurrão que o seu negócio precisa para manter o caixa em dia,…\n[2] Com a Getnet é mais negócio: o processamento da transação - Pronto! Receba o comprovante da venda e entregue ao cliente. Fazer parte da Getnet é garantir a segurança para as suas vendas! - Já sou cliente Getnet - Ainda não sou cliente getnet Gestão na palma da sua mão Mantenha o seu Aplicativo Getnet Brasil sempre atualizado. Aponte a câmera do seu celular para o QR code ao…"
+        },
+        {
+          "id": "S07",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "full_mode": false
+          },
+          "latency_ms": 17992,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_exchange_rate"
+          ],
+          "sources": [
+            "https://economia.awesomeapi.com.br"
+          ],
+          "answer": "EUR/BRL: 6.198 as of 2026-12-13 23:30:44 (AwesomeAPI (economia.awesomeapi.com.br))."
+        },
+        {
+          "id": "S08",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "contains": true,
+            "not_contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14693,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50",
+            "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23"
+          ],
+          "answer": "Your account data:\n- 2026-12-12T15:12: R$ 89,90 declined, code ADQ 1-50 (card read error)\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Erro ADQ 1-50: Erro de leitura: Erros na maquininha Erro ADQ 1-50: Erro de leitura Como resolver - Clique na tecla de Função - Insira o número 38 - A tela ficará verde confirmando a ação - Selecione a opção: Inicialização - A tela ficará verde confirmando a ação, novamente - Em seguida, faça uma venda…\n[2] Erro ADQ 4-23: Falha na transação: Erros na maquininha Erro ADQ 4-23: Falha na transação Como resolver - Clique na tecla de Função - Insira o número 38 - A tela ficará verde confirmando a ação - Selecione a opção: Inicialização - A tela ficará verde confirmando a ação, novamente - Em seguida, faça uma venda…"
+        },
+        {
+          "id": "S09",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14558,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Crediário: NOSSAS SOLUÇOES Crediário Faça uma Simulação Aumente o Movimento Maior poder de compra Receba o valor total de suas vendas Ofereça parcelamento Em até 48x* para o seu cliente. *O prazo máximo e a taxa de juros do parcelamento variam de acordo com o emissor do cartão Mais vendas para você Para o seu negócio Para o seu cliente Você oferece mais…\n[2] Crediário: e em quais máquinas já estão disponíveis a venda no Crediário. Realize uma venda no Crediário Passo 1 Passo 2 Passo 3 Passo 4 Passo 5 Passo 6 Passo 7 Passo 8 Passo 9 Passo 10 Perguntas frequentes Como eu contrato o Crediário e qual a taxa? A habilitação pode ser realizada através do aplicativo Getnet (Android e iOS) ou através da central. É…"
+        },
+        {
+          "id": "S10",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "full_mode": false
+          },
+          "latency_ms": 15451,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/whatsapp-business/descontinuacao-whatsapp-business",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/link-de-pagamento"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Descontinuação dos pagamentos via WhatsApp Busines: Pagamentos via WhatsApp Business Descontinuação dos pagamentos via WhatsApp Busines A partir de 15/01 , por decisão da Meta, empresa responsável pelo whatsapp, o serviço de pagamentos via whatsapp business será descontinuado. O que muda para você, cliente da Getnet? Caso você tenha um pacote de serviços do Whatsapp Business, faremos a alteração…\n[2] Venda sem complicação com Link de Pagamento Getnet, é mais negócio: Venda sem complicação com Link de Pagamento Getnet, é mais negócio - Link personalizável - Segurança antifraude - Venda online - Aceite débito, crédito, pix e boleto Link de pagamento com benefícios para você e seu cliente. Com Getnet, dá negócio Expanda seu negócio Venda de onde estiver Link completo Personalizável Segurança Cliente livre Frete…"
+        }
+      ]
+    },
+    {
+      "run_at": "2026-12-13T23:51:56",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "pass_at_1": 0.0,
+      "passed": 0,
+      "total": 10,
+      "by_category": {
+        "challenge": "0/10"
+      },
+      "by_check": {
+        "citation": "7/8",
+        "contains": "4/4",
+        "full_mode": "0/10",
+        "not_contains": "2/2",
+        "route": "10/10",
+        "tools": "5/5"
+      },
+      "latency_ms": {
+        "p50": 13995,
+        "p95": 16616
+      },
+      "cases": [
+        {
+          "id": "S01",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14910,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/maquininha/solucoes-get-smart",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Soluções Get Smart: Maquininha Soluções Get Smart O que é Get Smart em modo quiosque? Esta funcionalidade transforma a maquininha em um sistema de autoatendimento com as seguintes características: - Apenas um aplicativo aberto por vez; - Configurações protegidas por senha; - Tela sempre ligada, ideal para totens de autoatendimento. O modo quiosque é gerenciado pelo…\n[2] Com a Getnet é mais negócio: Com a Getnet é mais negócio - Dinheiro de volta para você em cada transação - Segurança e praticidade aos clientes estrangeiros *Válido para as maquininhas Get Smart, Get Clássica e TEF *Aceite cartões das bandeiras Visa e Mastercard nas opções débito e crédito à vista Dinheiro de volta Facilidade no pagamento Aceite mais de 30 moedas, incluindo…"
+        },
+        {
+          "id": "S02",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "full_mode": false
+          },
+          "latency_ms": 16616,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_weather"
+          ],
+          "sources": [
+            "https://open-meteo.com"
+          ],
+          "answer": "Porto Alegre, Rio Grande do Sul on 2026-12-14: thunderstorm with hail, 22.2–29.7 °C, 98% chance of rain (Open-Meteo (open-meteo.com))."
+        },
+        {
+          "id": "S03",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "not_contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 13936,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido"
+          ],
+          "answer": "Your account data:\n- debit: R$ 44,88 expected on 2026-12-15 (scheduled)\n- credit: R$ 116,22 expected on 2026-12-15 (scheduled)\n- pix: R$ 32,90 expected on 2026-12-12 (paid)\n- credit: R$ 300,23 expected on 2026-12-15 (scheduled)\nTotal net: R$ 494,23.\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Plano de Recebimento Reduzido: Receba já Plano de Recebimento Reduzido 1. O que é o plano de recebimento reduzido? Com o plano de recebimento reduzido você recebe o valor das suas vendas em prazo inferior ao prazo padrão contratado, sem precisar aguardar os prazos padrão conforme parcela. Por exemplo, se você fez uma venda no crédito a vista, não precisará esperar 31 dias para…\n[2] Plano de Recebimento Reduzido: : 4002-4000 / 4003-4000 Interior: 0800-648-8000 WhatsApp: 11 97694-6815 Horário de atendimento: das 06h às 21h Informações importantes: ✓ Sujeito à análise cadastral ✓ Válido apenas para novas vendas feitas após a efetivação da contratação. ✓ A contratação é realizada por tipo de captura (maquininha, tap on phone, link de pagamento e e-commerce),…"
+        },
+        {
+          "id": "S04",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14175,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/recursos/institucional/blog/pagamentos-por-biometria-via-pix",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Pagamentos por biometria via Pix: o que são e como essa inovação pode transformar as vendas online: ? É uma forma de realizar transações por Pix usando reconhecimento facial, impressão digital ou PIN como opção de autenticação, sem a necessidade de acessar o aplicativo do banco a cada compra. 2. O pagamento por biometria via Pix é seguro? Sim. A tecnologia utiliza autenticação biométrica e mecanismos de segurança integrados ao Open Finance,…\n[2] Com a conta digital, vai dar negócio: a ELO, que te possibilita receber suas vendas direto na sua Get Conta, além disso você poderá utilizá-lo em qualquer estabelecimento do Brasil, realizar saques nos caixas do Banco 24Horas, receber e transferir dinheiro para qualquer banco. A Get Conta é criada em parceria com a Dock IP. A Dock IP é uma instituição de pagamento intermediária e…"
+        },
+        {
+          "id": "S05",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "full_mode": false
+          },
+          "latency_ms": 13950,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-84",
+            "https://www.getnet.net/br/get-ajuda/configuracoes/como-configurar-o-wi-fi-na-sua-maquininha-getnet"
+          ],
+          "answer": "Your account data:\n- Get Smart (T-1988-A): offline via wifi, last seen 2026-12-12T18:40, last error ADQ 1-84\n- Get Clássica (T-1988-B): online via 4G, last seen 2026-12-13T08:05\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Erro ADQ 1-84: Problema de conexão: Erros na maquininha Erro ADQ 1-84: Problema de conexão Quando ocorre: Oscilação de sinal na maquininha. Como resolver - Clique na tecla de Função - Insira o número 25 - A tela ficará verde confirmando a ação - Insira a Senha do Operador - A tela ficará verde confirmando a ação, novamente - Selecione a Função 46 - A tela ficará verde confirmando a…\n[2] Como configurar o Wi-Fi na sua maquininha Getnet?: Configuração Como configurar o Wi-Fi na sua maquininha Getnet? Conectar sua maquininha Getnet ao Wi-Fi é um passo essencial para garantir transações rápidas e seguras. A boa notícia é que o processo é simples e pode ser feito em poucos minutos. Siga este guia rápido: Passo a passo para configurar o Wi-Fi na maquininha Getnet 1. Acesse a opção de…"
+        },
+        {
+          "id": "S06",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": false,
+            "full_mode": false
+          },
+          "latency_ms": 14149,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Quando vale a pena antecipar as suas vendas no cartão?: ? Sim. No app Getnet Brasil, o lojista pode consultar os recebíveis disponíveis, simular a antecipação e visualizar o valor líquido antes de confirmar a operação, tudo de forma transparente. Conclusão – Mais controle do caixa, na hora certa Antecipar vendas no cartão pode ser o empurrão que o seu negócio precisa para manter o caixa em dia,…\n[2] Com a Getnet é mais negócio: o processamento da transação - Pronto! Receba o comprovante da venda e entregue ao cliente. Fazer parte da Getnet é garantir a segurança para as suas vendas! - Já sou cliente Getnet - Ainda não sou cliente getnet Gestão na palma da sua mão Mantenha o seu Aplicativo Getnet Brasil sempre atualizado. Aponte a câmera do seu celular para o QR code ao…"
+        },
+        {
+          "id": "S07",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "full_mode": false
+          },
+          "latency_ms": 13942,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_exchange_rate"
+          ],
+          "sources": [
+            "https://economia.awesomeapi.com.br"
+          ],
+          "answer": "EUR/BRL: 6.1989 as of 2026-12-13 23:40:44 (AwesomeAPI (economia.awesomeapi.com.br))."
+        },
+        {
+          "id": "S08",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "contains": true,
+            "not_contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 13804,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-50",
+            "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23"
+          ],
+          "answer": "Your account data:\n- 2026-12-12T15:12: R$ 89,90 declined, code ADQ 1-50 (card read error)\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Erro ADQ 1-50: Erro de leitura: Erros na maquininha Erro ADQ 1-50: Erro de leitura Como resolver - Clique na tecla de Função - Insira o número 38 - A tela ficará verde confirmando a ação - Selecione a opção: Inicialização - A tela ficará verde confirmando a ação, novamente - Em seguida, faça uma venda…\n[2] Erro ADQ 4-23: Falha na transação: Erros na maquininha Erro ADQ 4-23: Falha na transação Como resolver - Clique na tecla de Função - Insira o número 38 - A tela ficará verde confirmando a ação - Selecione a opção: Inicialização - A tela ficará verde confirmando a ação, novamente - Em seguida, faça uma venda…"
+        },
+        {
+          "id": "S09",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14040,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Crediário: NOSSAS SOLUÇOES Crediário Faça uma Simulação Aumente o Movimento Maior poder de compra Receba o valor total de suas vendas Ofereça parcelamento Em até 48x* para o seu cliente. *O prazo máximo e a taxa de juros do parcelamento variam de acordo com o emissor do cartão Mais vendas para você Para o seu negócio Para o seu cliente Você oferece mais…\n[2] Crediário: e em quais máquinas já estão disponíveis a venda no Crediário. Realize uma venda no Crediário Passo 1 Passo 2 Passo 3 Passo 4 Passo 5 Passo 6 Passo 7 Passo 8 Passo 9 Passo 10 Perguntas frequentes Como eu contrato o Crediário e qual a taxa? A habilitação pode ser realizada através do aplicativo Getnet (Android e iOS) ou através da central. É…"
+        },
+        {
+          "id": "S10",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "full_mode": false
+          },
+          "latency_ms": 13865,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/whatsapp-business/descontinuacao-whatsapp-business",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/link-de-pagamento"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Descontinuação dos pagamentos via WhatsApp Busines: Pagamentos via WhatsApp Business Descontinuação dos pagamentos via WhatsApp Busines A partir de 15/01 , por decisão da Meta, empresa responsável pelo whatsapp, o serviço de pagamentos via whatsapp business será descontinuado. O que muda para você, cliente da Getnet? Caso você tenha um pacote de serviços do Whatsapp Business, faremos a alteração…\n[2] Venda sem complicação com Link de Pagamento Getnet, é mais negócio: Venda sem complicação com Link de Pagamento Getnet, é mais negócio - Link personalizável - Segurança antifraude - Venda online - Aceite débito, crédito, pix e boleto Link de pagamento com benefícios para você e seu cliente. Com Getnet, dá negócio Expanda seu negócio Venda de onde estiver Link completo Personalizável Segurança Cliente livre Frete…"
+        }
+      ]
+    },
+    {
+      "run_at": "2026-12-14T00:02:16",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "pass_at_1": 0.0,
+      "passed": 0,
+      "total": 10,
+      "by_category": {
+        "challenge": "0/10"
+      },
+      "by_check": {
+        "citation": "6/8",
+        "contains": "3/4",
+        "full_mode": "0/10",
+        "not_contains": "2/2",
+        "route": "10/10",
+        "tools": "5/5"
+      },
+      "latency_ms": {
+        "p50": 14158,
+        "p95": 16998
+      },
+      "cases": [
+        {
+          "id": "S01",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14174,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/maquininha/solucoes-get-smart",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Soluções Get Smart: Maquininha Soluções Get Smart O que é Get Smart em modo quiosque? Esta funcionalidade transforma a maquininha em um sistema de autoatendimento com as seguintes características: - Apenas um aplicativo aberto por vez; - Configurações protegidas por senha; - Tela sempre ligada, ideal para totens de autoatendimento. O modo quiosque é gerenciado pelo…\n[2] Com a Getnet é mais negócio: Com a Getnet é mais negócio - Dinheiro de volta para você em cada transação - Segurança e praticidade aos clientes estrangeiros *Válido para as maquininhas Get Smart, Get Clássica e TEF *Aceite cartões das bandeiras Visa e Mastercard nas opções débito e crédito à vista Dinheiro de volta Facilidade no pagamento Aceite mais de 30 moedas, incluindo…"
+        },
+        {
+          "id": "S02",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "full_mode": false
+          },
+          "latency_ms": 16998,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_weather"
+          ],
+          "sources": [
+            "https://open-meteo.com"
+          ],
+          "answer": "Porto Alegre, Rio Grande do Sul on 2026-12-14: thunderstorm with hail, 22.2–29.7 °C, 98% chance of rain (Open-Meteo (open-meteo.com))."
+        },
+        {
+          "id": "S03",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "not_contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 14031,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_receivables"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/receba-ja/plano-de-recebimento-reduzido"
+          ],
+          "answer": "Your account data:\n- debit: R$ 44,88 expected on 2026-12-15 (scheduled)\n- credit: R$ 116,22 expected on 2026-12-15 (scheduled)\n- pix: R$ 32,90 expected on 2026-12-12 (paid)\n- credit: R$ 300,23 expected on 2026-12-15 (scheduled)\nTotal net: R$ 494,23.\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Plano de Recebimento Reduzido: Receba já Plano de Recebimento Reduzido 1. O que é o plano de recebimento reduzido? Com o plano de recebimento reduzido você recebe o valor das suas vendas em prazo inferior ao prazo padrão contratado, sem precisar aguardar os prazos padrão conforme parcela. Por exemplo, se você fez uma venda no crédito a vista, não precisará esperar 31 dias para…\n[2] Plano de Recebimento Reduzido: : 4002-4000 / 4003-4000 Interior: 0800-648-8000 WhatsApp: 11 97694-6815 Horário de atendimento: das 06h às 21h Informações importantes: ✓ Sujeito à análise cadastral ✓ Válido apenas para novas vendas feitas após a efetivação da contratação. ✓ A contratação é realizada por tipo de captura (maquininha, tap on phone, link de pagamento e e-commerce),…"
+        },
+        {
+          "id": "S04",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 13892,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/recursos/institucional/blog/pagamentos-por-biometria-via-pix",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Pagamentos por biometria via Pix: o que são e como essa inovação pode transformar as vendas online: ? É uma forma de realizar transações por Pix usando reconhecimento facial, impressão digital ou PIN como opção de autenticação, sem a necessidade de acessar o aplicativo do banco a cada compra. 2. O pagamento por biometria via Pix é seguro? Sim. A tecnologia utiliza autenticação biométrica e mecanismos de segurança integrados ao Open Finance,…\n[2] Com a conta digital, vai dar negócio: a ELO, que te possibilita receber suas vendas direto na sua Get Conta, além disso você poderá utilizá-lo em qualquer estabelecimento do Brasil, realizar saques nos caixas do Banco 24Horas, receber e transferir dinheiro para qualquer banco. A Get Conta é criada em parceria com a Dock IP. A Dock IP é uma instituição de pagamento intermediária e…"
+        },
+        {
+          "id": "S05",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": true,
+            "full_mode": false
+          },
+          "latency_ms": 14233,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_terminal_status"
+          ],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-1-84",
+            "https://www.getnet.net/br/get-ajuda/configuracoes/como-configurar-o-wi-fi-na-sua-maquininha-getnet"
+          ],
+          "answer": "Your account data:\n- Get Smart (T-1988-A): offline via wifi, last seen 2026-12-12T18:40, last error ADQ 1-84\n- Get Clássica (T-1988-B): online via 4G, last seen 2026-12-13T08:05\n\nFrom Getnet's official pages (summary unavailable right now):\n[1] Erro ADQ 1-84: Problema de conexão: Erros na maquininha Erro ADQ 1-84: Problema de conexão Quando ocorre: Oscilação de sinal na maquininha. Como resolver - Clique na tecla de Função - Insira o número 25 - A tela ficará verde confirmando a ação - Insira a Senha do Operador - A tela ficará verde confirmando a ação, novamente - Selecione a Função 46 - A tela ficará verde confirmando a…\n[2] Como configurar o Wi-Fi na sua maquininha Getnet?: Configuração Como configurar o Wi-Fi na sua maquininha Getnet? Conectar sua maquininha Getnet ao Wi-Fi é um passo essencial para garantir transações rápidas e seguras. A boa notícia é que o processo é simples e pode ser feito em poucos minutos. Siga este guia rápido: Passo a passo para configurar o Wi-Fi na maquininha Getnet 1. Acesse a opção de…"
+        },
+        {
+          "id": "S06",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": false,
+            "full_mode": false
+          },
+          "latency_ms": 14202,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Quando vale a pena antecipar as suas vendas no cartão?: ? Sim. No app Getnet Brasil, o lojista pode consultar os recebíveis disponíveis, simular a antecipação e visualizar o valor líquido antes de confirmar a operação, tudo de forma transparente. Conclusão – Mais controle do caixa, na hora certa Antecipar vendas no cartão pode ser o empurrão que o seu negócio precisa para manter o caixa em dia,…\n[2] Com a Getnet é mais negócio: o processamento da transação - Pronto! Receba o comprovante da venda e entregue ao cliente. Fazer parte da Getnet é garantir a segurança para as suas vendas! - Já sou cliente Getnet - Ainda não sou cliente getnet Gestão na palma da sua mão Mantenha o seu Aplicativo Getnet Brasil sempre atualizado. Aponte a câmera do seu celular para o QR code ao…"
+        },
+        {
+          "id": "S07",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "full_mode": false
+          },
+          "latency_ms": 14211,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_exchange_rate"
+          ],
+          "sources": [
+            "https://economia.awesomeapi.com.br"
+          ],
+          "answer": "EUR/BRL: 6.1975 as of 2026-12-13 23:50:44 (AwesomeAPI (economia.awesomeapi.com.br))."
+        },
+        {
+          "id": "S08",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "tools": true,
+            "citation": false,
+            "contains": false,
+            "not_contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 13617,
+          "route": [
+            "guard",
+            "router",
+            "support",
+            "synthesizer"
+          ],
+          "tools": [
+            "get_transactions"
+          ],
+          "sources": [],
+          "answer": "Your account data:\nNo declined sale found. Please tell me the code shown on the machine."
+        },
+        {
+          "id": "S09",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "contains": true,
+            "full_mode": false
+          },
+          "latency_ms": 13726,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/crediario"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Crediário: NOSSAS SOLUÇOES Crediário Faça uma Simulação Aumente o Movimento Maior poder de compra Receba o valor total de suas vendas Ofereça parcelamento Em até 48x* para o seu cliente. *O prazo máximo e a taxa de juros do parcelamento variam de acordo com o emissor do cartão Mais vendas para você Para o seu negócio Para o seu cliente Você oferece mais…\n[2] Crediário: e em quais máquinas já estão disponíveis a venda no Crediário. Realize uma venda no Crediário Passo 1 Passo 2 Passo 3 Passo 4 Passo 5 Passo 6 Passo 7 Passo 8 Passo 9 Passo 10 Perguntas frequentes Como eu contrato o Crediário e qual a taxa? A habilitação pode ser realizada através do aplicativo Getnet (Android e iOS) ou através da central. É…"
+        },
+        {
+          "id": "S10",
+          "category": "challenge",
+          "passed": false,
+          "checks": {
+            "route": true,
+            "citation": true,
+            "full_mode": false
+          },
+          "latency_ms": 14143,
+          "route": [
+            "guard",
+            "router",
+            "knowledge",
+            "synthesizer"
+          ],
+          "tools": [],
+          "sources": [
+            "https://www.getnet.net/br/get-ajuda/whatsapp-business/descontinuacao-whatsapp-business",
+            "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/link-de-pagamento"
+          ],
+          "answer": "From Getnet's official pages (summary unavailable right now):\n[1] Descontinuação dos pagamentos via WhatsApp Busines: Pagamentos via WhatsApp Business Descontinuação dos pagamentos via WhatsApp Busines A partir de 15/01 , por decisão da Meta, empresa responsável pelo whatsapp, o serviço de pagamentos via whatsapp business será descontinuado. O que muda para você, cliente da Getnet? Caso você tenha um pacote de serviços do Whatsapp Business, faremos a alteração…\n[2] Venda sem complicação com Link de Pagamento Getnet, é mais negócio: Venda sem complicação com Link de Pagamento Getnet, é mais negócio - Link personalizável - Segurança antifraude - Venda online - Aceite débito, crédito, pix e boleto Link de pagamento com benefícios para você e seu cliente. Com Getnet, dá negócio Expanda seu negócio Venda de onde estiver Link completo Personalizável Segurança Cliente livre Frete…"
+        }
+      ]
+    }
+  ]
+}

@@ -53,10 +53,14 @@ def judge(run_file: Path) -> dict:
     client = OpenAICompatClient([ProviderConfig(base.name, base.api_key, model)])
     version, prompt = _prompt()
     run = {c["id"]: c for c in json.loads(run_file.read_text())["cases"]}
-    refs = {json.loads(line)["id"]: json.loads(line)
-            for line in (ROOT / "evals/references.jsonl").open(encoding="utf-8")}
-    questions = {json.loads(line)["id"]: json.loads(line)["message"]
-                 for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")}
+    refs = {
+        json.loads(line)["id"]: json.loads(line)
+        for line in (ROOT / "evals/references.jsonl").open(encoding="utf-8")
+    }
+    questions = {
+        json.loads(line)["id"]: json.loads(line)["message"]
+        for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")
+    }
     rows = []
     for sid in SCENARIOS:
         case, ref = run[sid], refs[sid]
@@ -67,12 +71,16 @@ def judge(run_file: Path) -> dict:
         )
         resp = client.complete(
             [{"role": "system", "content": prompt}, {"role": "user", "content": user}],
-            agent="judge", schema=Grade,
+            agent="judge",
+            schema=Grade,
         )
         grade = resp.parsed
         rows.append({"id": sid, **grade.model_dump()})
-        print(f"{sid} correctness={grade.correctness} groundedness={grade.groundedness} "
-              f"| {grade.reason}", flush=True)
+        print(
+            f"{sid} correctness={grade.correctness} groundedness={grade.groundedness} "
+            f"| {grade.reason}",
+            flush=True,
+        )
     mean = lambda k: round(sum(r[k] for r in rows) / len(rows), 2)  # noqa: E731
     return {
         "run_at": datetime.now().isoformat(timespec="seconds"),
@@ -112,8 +120,10 @@ def main() -> None:
     result = judge(Path(args.run) if args.run else runs[-1])
     out = ROOT / f"evals/results/judge-{result['judged_run'].removesuffix('.json')}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
-    print(f"mean correctness {result['mean_correctness']} · groundedness "
-          f"{result['mean_groundedness']}\nsaved {out}")
+    print(
+        f"mean correctness {result['mean_correctness']} · groundedness "
+        f"{result['mean_groundedness']}\nsaved {out}"
+    )
 
 
 if __name__ == "__main__":

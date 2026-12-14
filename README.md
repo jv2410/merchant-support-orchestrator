@@ -224,8 +224,9 @@ Retrieval (offline, glossary query):
 |---|---|---|---|---|
 | Tuning set (dataset cases with expected URLs) | 15 | 1.00 | 0.869 | Used while tuning retrieval (see `research.md`): optimistic |
 | **Held-out** ([`evals/retrieval_heldout.jsonl`](evals/retrieval_heldout.jsonl)) | 8 | **0.875** | **0.646** | New questions, expected URLs chosen before the first run, never used for tuning |
+| **Held-out, router's query** (full mode) | 8 | **1.00** | **1.00** | Same 8 queries with the real router's Portuguese rewrite instead of the glossary ([`retrieval-heldout-router-…json`](evals/results/), rewrites listed in the file; H06 becomes "conversão de moeda estrangeira turismo DCC") |
 
-Held-out miss: H06 "Can tourists pay in their own currency?" retrieves English pages of the global site about tourism instead of the Brazilian currency-converter pages. With the router's Portuguese rewrite (full mode) the query would carry "conversor de moedas"; the held-out number above uses the glossary path on purpose, and nothing was tuned on these queries. Run with `uv run python -m evals.retrieval_eval --heldout`.
+Glossary-path held-out miss: H06 "Can tourists pay in their own currency?" retrieves English pages of the global site about tourism instead of the Brazilian currency-converter pages. With the router's Portuguese rewrite (full mode) the query would carry "conversor de moedas"; the held-out number above uses the glossary path on purpose, and nothing was tuned on these queries. Run with `uv run python -m evals.retrieval_eval --heldout`.
 
 What run 1 taught and what changed (details in [`research.md`](specs/001-multi-agent-support/research.md)): the router treated "my machine won't connect" as a product question; Support picked the terminal tool for a declined sale; a bug made the follow-up ignore the error code found in the data; retrieval preferred a blog post over the advance help pages. One dataset change was made after seeing results (S10: an official page that answers the question was added to the expected URLs).
 
@@ -242,6 +243,8 @@ Failures, read one by one:
 | P02, N01 | fail | pass | Run 2 failures were grader strictness (official page outside the expected set; correct answer without the exact phrase) |
 
 S01 is the case whose answer varies between runs; S08's run-3 failure was the deterministic bug above, not variance.
+
+**pass^3 was not measured.** The run started (`evals/run_eval.py --repeat 3` on S01–S10) but the Gemini free-tier quota, **500 requests per day for this model** (HTTP 429 "Quota exceeded … generate_content_free_tier_requests, limit: 500"), ran out after the day's evaluations; 27 of 30 answers came from degraded mode. The file is kept and marked invalid ([`e2e-pass3-INVALID-free-tier-quota-exhausted-…json`](evals/results/)). It is a real-world check of the quota threat: all 30 requests were answered (degraded), none failed. pass^3 runs again when the quota resets. The fixes made after run 3 (follow-up bug, operator role, history, guard, prompts, router plan) are covered by tests but **not yet measured end to end**.
 
 ### LLM judge on the 10 challenge scenarios
 
@@ -264,7 +267,7 @@ Result ([`evals/results/judge-…json`](evals/results/)): **mean correctness 3.8
 
 Reading: the system does not invent (groundedness 5.0 everywhere, the verifier's job); where it loses is **completeness**: refusing when facts exist (S01, S04) and dropping the official steps after Support's account answer (S08).
 
-**Calibration with human labels**: [`evals/manual_labels.csv`](evals/manual_labels.csv) has one row per scenario for a human score (same 1–5 scales). After filling it, `uv run python -m evals.judge --agreement evals/results/judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2.json` prints exact agreement, agreement within ±1 and mean absolute error per score. _Human labels pending._
+**Calibration with human labels**: [`evals/manual_labels.csv`](evals/manual_labels.csv) has one row per scenario with the question, the reference, the run-3 answer and its cited pages, and blank 1–5 score columns (judge scores left out so labeling is blind; guide in [`evals/LABELING.md`](evals/LABELING.md)). After filling it, `uv run python -m evals.judge --agreement evals/results/judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2.json` prints exact agreement, agreement within ±1 and mean absolute error per score. _Human labels pending._
 
 ### Black-box run against the container
 
@@ -292,7 +295,7 @@ Measured from the `request_done` logs of the 10 challenge scenarios against the 
 
 | Model / tier | Price per 1M tokens (in / out) | Mean per question | Max per question | Per 1,000 questions |
 |---|---|---|---|---|
-| `gemini-3.5-flash-lite`, **free tier** (default) | free | **US$ 0** | US$ 0 | US$ 0 (subject to free-tier rate limits) |
+| `gemini-3.5-flash-lite`, **free tier** (default) | free | **US$ 0** | US$ 0 | US$ 0, but capped at 500 requests/day for the model (≈ 128 questions/day at 3.9 calls each; limit seen as HTTP 429 on 2026-12-13) |
 | `gemini-3.5-flash-lite`, paid tier | US$ 0.30 / 2.50 | **US$ 0.0030** | US$ 0.0059 | **US$ 2.97** |
 | `gemini-3.8-flash`, paid (until 2026-12-31) | US$ 0.75 / 3.75 | US$ 0.0066 | US$ 0.0131 | US$ 6.62 |
 | `gemini-3.8-flash`, paid (from 2027-01-01) | US$ 1.50 / 7.50 | US$ 0.0132 | US$ 0.0262 | US$ 13.23 |
@@ -406,6 +409,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 41 | 23:26 | 155 | build | `0d32d1f` feat(guard): normalized matching, wider injection patterns, CNPJ/e-mail/phone masking |
 | 42 | 23:27 | 155 | fix | `84eb75c` fix(support,escalation): enforce the 4-call cap per batch; keep Support's answer on handoff |
 | 43 | 23:28 | 156 | build | `42d9539` feat(prompts): examples for Support and Synthesizer; Knowledge refusal detected by code |
+| 44 | 23:30 | 158 | build | `4c69eac` feat(graph): respect the router's plan; Knowledge -> Support hop decided in code |
 
 This README commit and later ones follow the table; run the script for the full list.
 

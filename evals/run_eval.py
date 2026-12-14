@@ -73,12 +73,16 @@ def run(only: set[str] | None, pause: float) -> dict:
         headers = {"X-API-Key": f"demo-key-{case['user_id']}"}
         conversation_id = None
         for turn in case["history"]:  # earlier turns of the same conversation
-            r = client.post("/chat", headers=headers,
-                            json={"message": turn, "user_id": case["user_id"]})
+            r = client.post(
+                "/chat", headers=headers, json={"message": turn, "user_id": case["user_id"]}
+            )
             conversation_id = r.json()["conversation_id"]
             time.sleep(pause)
-        payload = {"message": case["message"], "user_id": case["user_id"],
-                   "conversation_id": conversation_id}
+        payload = {
+            "message": case["message"],
+            "user_id": case["user_id"],
+            "conversation_id": conversation_id,
+        }
         for attempt in range(2):  # one retry if the free tier rate-limited the run
             body = client.post("/chat", headers=headers, json=payload).json()
             if body["mode"] == "full" or attempt == 1:
@@ -86,13 +90,25 @@ def run(only: set[str] | None, pause: float) -> dict:
             time.sleep(30)
         checks = grade(case, body)
         passed = all(checks.values())
-        rows.append({"id": case["id"], "category": case["category"], "passed": passed,
-                     "checks": checks, "latency_ms": body["latency_ms"], "route": body["route"],
-                     "tools": body["tools_used"], "sources": [s["url"] for s in body["sources"]],
-                     "answer": body["answer"]})
+        rows.append(
+            {
+                "id": case["id"],
+                "category": case["category"],
+                "passed": passed,
+                "checks": checks,
+                "latency_ms": body["latency_ms"],
+                "route": body["route"],
+                "tools": body["tools_used"],
+                "sources": [s["url"] for s in body["sources"]],
+                "answer": body["answer"],
+            }
+        )
         failed = [k for k, v in checks.items() if not v]
-        print(f"[{i:02d}/{len(cases)}] {case['id']:4} {'PASS' if passed else 'FAIL'} "
-              f"{body['latency_ms']:>6} ms {failed or ''}", flush=True)
+        print(
+            f"[{i:02d}/{len(cases)}] {case['id']:4} {'PASS' if passed else 'FAIL'} "
+            f"{body['latency_ms']:>6} ms {failed or ''}",
+            flush=True,
+        )
         time.sleep(pause)
 
     latencies = sorted(r["latency_ms"] for r in rows)
@@ -109,8 +125,10 @@ def run(only: set[str] | None, pause: float) -> dict:
         "total": len(rows),
         "by_category": {c: f"{ok_cat[c]}/{n}" for c, n in sorted(by_cat.items())},
         "by_check": {k: f"{check_ok[k]}/{n}" for k, n in sorted(check_totals.items())},
-        "latency_ms": {"p50": int(statistics.median(latencies)),
-                       "p95": latencies[math.ceil(len(latencies) * 0.95) - 1]},
+        "latency_ms": {
+            "p50": int(statistics.median(latencies)),
+            "p95": latencies[math.ceil(len(latencies) * 0.95) - 1],
+        },
         "cases": rows,
     }
 
@@ -119,8 +137,32 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
     ap.add_argument("--pause", type=float, default=4.0)
+    ap.add_argument("--repeat", type=int, default=1, help="k for pass^k (every run must pass)")
     args = ap.parse_args()
-    result = run({x for x in args.only.split(",") if x} or None, args.pause)
+    only = {x for x in args.only.split(",") if x} or None
+    if args.repeat > 1:
+        runs = [run(only, args.pause) for _ in range(args.repeat)]
+        ids = [c["id"] for c in runs[0]["cases"]]
+        per_case = {
+            i: [next(c["passed"] for c in r["cases"] if c["id"] == i) for r in runs] for i in ids
+        }
+        k = args.repeat
+        result = {
+            "run_at": runs[0]["run_at"],
+            "model": runs[0]["model"],
+            "k": k,
+            f"pass_hat_{k}": round(sum(all(v) for v in per_case.values()) / len(ids), 3),
+            "pass_at_1_mean": round(sum(r["pass_at_1"] for r in runs) / k, 3),
+            "per_case": {i: f"{sum(v)}/{k}" for i, v in per_case.items()},
+            "runs": runs,
+        }
+        stamp = result["run_at"][:16].replace(":", "")
+        out = ROOT / f"evals/results/e2e-pass{k}-{result['model']}-{stamp}.json"
+        out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
+        print(f"\npass^{k} = {result[f'pass_hat_{k}']} · mean pass@1 = {result['pass_at_1_mean']}")
+        print("per case:", result["per_case"], f"\nsaved {out}")
+        return
+    result = run(only, args.pause)
     stamp = result["run_at"][:16].replace(":", "")
     out = ROOT / f"evals/results/e2e-{result['model']}-{stamp}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))

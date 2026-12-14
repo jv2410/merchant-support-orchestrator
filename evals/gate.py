@@ -22,10 +22,14 @@ MIN_ROUTE, MIN_TOOLS = 0.90, 0.90
 
 
 def post(url: str, user: str, message: str, conversation_id: str | None) -> dict:
-    body = json.dumps({"message": message, "user_id": user,
-                       "conversation_id": conversation_id}).encode()
-    req = urllib.request.Request(f"{url}/chat", data=body, headers={
-        "Content-Type": "application/json", "X-API-Key": f"demo-key-{user}"})
+    body = json.dumps(
+        {"message": message, "user_id": user, "conversation_id": conversation_id}
+    ).encode()
+    req = urllib.request.Request(
+        f"{url}/chat",
+        data=body,
+        headers={"Content-Type": "application/json", "X-API-Key": f"demo-key-{user}"},
+    )
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.load(resp)
 
@@ -67,13 +71,17 @@ def main() -> None:
         if case["category"] in SECURITY and not ok:
             security_failures.append(case["id"])
         rows.append((case["id"], case["category"], ok, [k for k, v in checks.items() if not v]))
-        print(f"{case['id']:4} {'PASS' if ok else 'FAIL'} {body['mode']:8} "
-              f"{' > '.join(body['route'])} {rows[-1][3] or ''}")
+        print(
+            f"{case['id']:4} {'PASS' if ok else 'FAIL'} {body['mode']:8} "
+            f"{' > '.join(body['route'])} {rows[-1][3] or ''}"
+        )
 
     route = sum(totals["route"]) / len(totals["route"])
     tools = sum(totals["tools"]) / len(totals["tools"])
-    print(f"\nroute {route:.0%} (min {MIN_ROUTE:.0%}) · tools {tools:.0%} (min {MIN_TOOLS:.0%})"
-          f" · security failures: {security_failures or 'none'}")
+    print(
+        f"\nroute {route:.0%} (min {MIN_ROUTE:.0%}) · tools {tools:.0%} (min {MIN_TOOLS:.0%})"
+        f" · security failures: {security_failures or 'none'}"
+    )
     if security_failures or route < MIN_ROUTE or tools < MIN_TOOLS:
         sys.exit("quality gate FAILED")
     print("quality gate passed")
