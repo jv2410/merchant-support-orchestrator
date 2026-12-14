@@ -1,0 +1,25 @@
+{
+  "source": "https://ai.google.dev/gemini-api/docs/pricing (read 2026-12-13)",
+  "sample": "10 challenge scenarios against the container, request_done logs",
+  "mean_input_tokens": 7220,
+  "mean_output_tokens": 320,
+  "mean_llm_calls": 3.9,
+  "free_tier_usd_per_question": 0.0,
+  "paid": {
+    "gemini-3.5-flash-lite (paid tier)": {
+      "usd_per_question_mean": 0.00297,
+      "usd_per_question_max": 0.00585,
+      "usd_per_1000_questions": 2.97
+    },
+    "gemini-3.8-flash (paid, until 2026-12-31)": {
+      "usd_per_question_mean": 0.00662,
+      "usd_per_question_max": 0.0131,
+      "usd_per_1000_questions": 6.62
+    },
+    "gemini-3.8-flash (paid, from 2027-01-01)": {
+      "usd_per_question_mean": 0.01323,
+      "usd_per_question_max": 0.0262,
+      "usd_per_1000_questions": 13.23
+    }
+  }
+}

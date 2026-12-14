@@ -283,6 +283,19 @@ All 10 answered in full mode, no handoff, no fallback (`getnet_llm_fallbacks_tot
 
 Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly what it would expose), an LLM judge from a different model family calibrated on hand-labeled answers, and a held-out set.
 
+### Cost per question
+
+Measured from the `request_done` logs of the 10 challenge scenarios against the container ([`evals/results/container-request-logs.jsonl`](evals/results/container-request-logs.jsonl)): **3.9 LLM calls, 7,220 input and 320 output tokens per question on average** (max: S01 with 14,444 / 605, router + knowledge + verifier twice + synthesizer). Prices from the official [Gemini API pricing page](https://ai.google.dev/gemini-api/docs/pricing), read on 2026-12-13; computation in [`evals/results/cost-per-question.json`](evals/results/cost-per-question.json).
+
+| Model / tier | Price per 1M tokens (in / out) | Mean per question | Max per question | Per 1,000 questions |
+|---|---|---|---|---|
+| `gemini-3.5-flash-lite`, **free tier** (default) | free | **US$ 0** | US$ 0 | US$ 0 (subject to free-tier rate limits) |
+| `gemini-3.5-flash-lite`, paid tier | US$ 0.30 / 2.50 | **US$ 0.0030** | US$ 0.0059 | **US$ 2.97** |
+| `gemini-3.8-flash`, paid (until 2026-12-31) | US$ 0.75 / 3.75 | US$ 0.0066 | US$ 0.0131 | US$ 6.62 |
+| `gemini-3.8-flash`, paid (from 2027-01-01) | US$ 1.50 / 7.50 | US$ 0.0132 | US$ 0.0262 | US$ 13.23 |
+
+Assumptions: token counts are those reported by the provider's OpenAI-compatible `usage` field (whether thinking tokens are included in it was not verified); web tools and embeddings are free (keyless APIs, local model); guard-blocked messages cost nothing (no LLM call). Set `LLM_PRICE_IN_PER_MTOK` / `LLM_PRICE_OUT_PER_MTOK` and the per-request `cost_usd` appears in the logs. Cheapest lever: the verifier and the second knowledge call on retries are about a third of the tokens on hard questions.
+
 ## Failure analysis
 
 Every case that failed in an evaluation run, plus the judge's low scores and the held-out retrieval miss. Runs: 1 = baseline, 2 = after eval-driven fixes, 3 = verifier-v2; J = LLM judge on run 3 (correctness ≤ 3); H = held-out retrieval.
