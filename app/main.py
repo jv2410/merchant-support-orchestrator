@@ -1,6 +1,7 @@
 """HTTP API: POST /chat runs the multi-agent graph for one merchant message."""
 
 import logging
+import os
 import time
 import uuid
 from datetime import UTC, datetime
@@ -18,6 +19,7 @@ from app.graph import build_graph
 from app.metrics import Metrics
 from app.observability import estimated_cost_usd, merchant_ref, setup_logging
 from app.prompts import load_prompt
+from app.ratelimit import RateLimiter
 from app.state import Handoff, Source, Usage
 
 log = logging.getLogger("app.api")
@@ -83,6 +85,18 @@ def create_app(
     deps = Deps(llm=llm, retriever=retriever, db_path=db_path, settings=settings)
     graph = build_graph(deps)
     metrics = Metrics()
+    limiter = RateLimiter(int(os.getenv("RATE_LIMIT_PER_MIN", "120")))
+
+    def auth(api_key: str | None, role: str = "merchant"):
+        """Authenticates the key, then applies its rate limit (429 with Retry-After)."""
+        principal = authenticate(db_path, api_key, role=role)
+        allowed, retry_after = limiter.check(principal.id)
+        if not allowed:
+            raise HTTPException(
+                status_code=429, detail="rate_limited", headers={"Retry-After": str(retry_after)}
+            )
+        return principal
+
     # Same graph without an LLM: used when no key is set or every provider failed (AC-O5).
     degraded_graph = build_graph(
         Deps(llm=None, retriever=retriever, db_path=db_path, settings=settings)
@@ -107,7 +121,7 @@ def create_app(
 
     @app.post("/chat", response_model=ChatResponse)
     def chat(req: ChatRequest, x_api_key: str | None = Header(default=None)) -> ChatResponse:
-        principal = authenticate(db_path, x_api_key)
+        principal = auth(x_api_key)
         check_identity(principal, req.user_id)
         started = time.perf_counter()
         trace_id = uuid.uuid4().hex[:16]
@@ -238,7 +252,7 @@ def create_app(
 
     @app.get("/conversations/{conversation_id}")
     def conversation(conversation_id: str, x_api_key: str | None = Header(default=None)):
-        principal = authenticate(db_path, x_api_key)
+        principal = auth(x_api_key)
         if repository.conversation_owner(db_path, conversation_id) != principal.id:
             raise HTTPException(status_code=404, detail="conversation_not_found")
         return {
@@ -250,19 +264,19 @@ def create_app(
     @app.get("/metrics", response_class=PlainTextResponse)
     def prometheus(x_api_key: str | None = Header(default=None)):
         """Prometheus text format; operator key required (scrape with the X-API-Key header)."""
-        authenticate(db_path, x_api_key, role="operator")
+        auth(x_api_key, role="operator")
         return metrics.render()
 
     @app.get("/operator/tickets")
     def list_tickets(x_api_key: str | None = Header(default=None)):
-        authenticate(db_path, x_api_key, role="operator")
+        auth(x_api_key, role="operator")
         return {"tickets": repository.tickets(db_path)}
 
     @app.get("/operator/tickets/{ticket_id}")
     def ticket_detail(ticket_id: str, x_api_key: str | None = Header(default=None)):
         """Everything an operator needs to answer: reason, status and the conversation
         so far (messages are stored masked)."""
-        authenticate(db_path, x_api_key, role="operator")
+        auth(x_api_key, role="operator")
         found = repository.ticket_detail(db_path, ticket_id)
         if not found:
             raise HTTPException(status_code=404, detail="ticket_not_found")
@@ -270,7 +284,7 @@ def create_app(
 
     @app.post("/operator/tickets/{ticket_id}/reply")
     def reply(ticket_id: str, body: OperatorReply, x_api_key: str | None = Header(default=None)):
-        authenticate(db_path, x_api_key, role="operator")
+        auth(x_api_key, role="operator")
         found = repository.ticket(db_path, ticket_id)
         if not found:
             raise HTTPException(status_code=404, detail="ticket_not_found")
@@ -284,7 +298,7 @@ def create_app(
 
     @app.post("/operator/tickets/{ticket_id}/claim")
     def claim(ticket_id: str, body: OperatorClaim, x_api_key: str | None = Header(default=None)):
-        authenticate(db_path, x_api_key, role="operator")
+        auth(x_api_key, role="operator")
         if not repository.ticket(db_path, ticket_id):
             raise HTTPException(status_code=404, detail="ticket_not_found")
         if not repository.claim_ticket(db_path, ticket_id, body.operator):

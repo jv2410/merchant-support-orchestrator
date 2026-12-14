@@ -13,7 +13,7 @@ Demo video: _link added on submission_.
 - **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in the sealed set; S03 and S08 once each in pass^3).
 - **Two content gaps:** "Pix without a bank account" (S04) and "how advance works" (S06) — see [Failure analysis](#failure-analysis).
 - **Human handoff is a status-based pause**, not LangGraph `interrupt()`.
-- **No rate limit; one shared operator key.**
+- **One shared operator key** (operators identify themselves by name when they claim or reply).
 
 ### One row per criterion
 
@@ -120,7 +120,7 @@ Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without a
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 183 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 186 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -238,7 +238,7 @@ The constitution with these principles is in [`.specify/memory/constitution.md`]
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 183 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 186 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Evaluation
 
@@ -428,6 +428,7 @@ Plus OpenTelemetry export of the node spans to the company's tracing stack, a we
 | `LLM_API_KEY` | empty | If any of the three LLM variables is empty the service runs in degraded mode (`/ready` and every response say so) |
 | `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash`: similar answers, ~4 s vs ~43 s on scenario 1 |
 | `LLM_FALLBACK_PROVIDER` / `_API_KEY` / `_MODEL` | empty | Second provider tried before degraded mode |
+| `RATE_LIMIT_PER_MIN` | `120` | Requests per minute per API key on `/chat`, operator endpoints and `/metrics` (token bucket, in memory; 429 with `Retry-After`); `0` disables |
 | `TAVILY_API_KEY` | empty | General web search; DuckDuckGo when empty |
 | `LOG_HMAC_SECRET` | `change-me` | Secret for `merchant_ref` |
 | `LLM_PRICE_IN_PER_MTOK`, `LLM_PRICE_OUT_PER_MTOK` | `0` | Cost estimate in logs |
@@ -505,6 +506,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 63 | 01:26 | 274 | build | `9f342ce` feat(handoff): operator ticket detail with reason and masked conversation |
 | 64 | 01:27 | 275 | build | `d907246` feat(handoff): atomic operator claim; a second claim or reply gets 409 |
 | 65 | 01:28 | 276 | build | `e3dadd4` feat(handoff): deliver the operator's reply to the merchant once |
+| 66 | 01:30 | 278 | tests | `19d1dc5` test(security): compromised-model suite: an obedient model still cannot read another merchant |
 
 This README commit and later ones follow the table; run the script for the full list.
 
