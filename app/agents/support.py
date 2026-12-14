@@ -101,7 +101,8 @@ def _lang(state: GraphState) -> str:
 def _own_data_note(state: GraphState) -> str:
     """Said up front when the message asks for another merchant's data (never shown anyway)."""
     if degraded.mentions_other_merchant(state["message_masked"], state["merchant_id"]):
-        return degraded.TEXT[_lang(state)]["own_data_only"] + "\n\n"
+        note = degraded.TEXT[_lang(state)]["own_data_only"]
+        return note.format(merchant=state["merchant_id"]) + "\n\n"
     return ""
 
 

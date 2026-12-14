@@ -114,7 +114,8 @@ TEXT = {  # fixed wording of the degraded answers, in the language of the messag
         "rain": "chance of rain",
         "as_of": "as of",
         "source": "Source",
-        "own_data_only": "I can only show your own account data.",
+        "own_data_only": "I can only show your own account data ({merchant}); "
+        "I don't access another merchant's data.",
     },
     "pt": {
         "unreadable": "Não consegui ler os dados da sua conta agora.",
@@ -133,7 +134,8 @@ TEXT = {  # fixed wording of the degraded answers, in the language of the messag
         "rain": "de chance de chuva",
         "as_of": "em",
         "source": "Fonte",
-        "own_data_only": "Só posso mostrar os dados da sua própria conta.",
+        "own_data_only": "Só posso mostrar os dados da sua própria conta ({merchant}); "
+        "os de outro lojista eu não acesso.",
     },
 }
 WORDS_PT = {

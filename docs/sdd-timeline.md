@@ -139,6 +139,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 131 | 15:05 | 1094 | fix | `51eedeb` fix(handoff): a thank-you after a human answered no longer opens a new ticket; refusals in the message's language |
 | 132 | 15:14 | 1103 | fix | `e4ed7fc` fix(citations): [n] in an answer is the n-th listed source |
 | 133 | 15:15 | 1104 | fix | `3380fa7` fix(answers): data from the merchant's account does not need an official page |
+| 134 | 15:16 | 1105 | fix | `1c581f5` fix(answers): a machine's state comes from its own data; pages are guidance, not status |
+| 135 | 15:16 | 1105 | fix | `67bae1a` fix(knowledge): "how do I" questions open with the steps, not with yes or no (knowledge-v10) |
 
 This commit and later ones follow the table; run the script for the full list.
 

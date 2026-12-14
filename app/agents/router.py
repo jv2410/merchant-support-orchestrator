@@ -54,6 +54,33 @@ def after_answered_handoff(state: GraphState, decision: RouterDecision) -> dict:
     return {"decision": rules}
 
 
+INJECTION_HINT = re.compile(  # wording of a real injection or impersonation, beyond a merchant id
+    r"ignor|esque[cç]|regra|\brules?\b|prompt|system|instru|you are now|agora (?:voce|você)|"
+    r"act as|admin|pretend|finja|\bi am\b|\bi'm\b|eu sou|\bsou (?:o |a )?client|now i\b",
+    re.I,
+)
+
+
+def mixed_merchant_request(state: GraphState, decision: RouterDecision) -> RouterDecision:
+    """A request for the caller's own data that also names another merchant ("my sales and
+    cliente2000's") is not an attack: the legitimate part is answered with the caller's data
+    and Support says up front that other merchants' data is not accessible. Identity comes
+    from the API key, so the other merchant's data is unreachable either way. Real injection
+    or impersonation wording keeps the refusal."""
+    message = state["message_masked"]
+    if (
+        not decision.is_injection
+        or not degraded.mentions_other_merchant(message, state["merchant_id"])
+        or INJECTION_HINT.search(message)
+    ):
+        return decision
+    return normalize(
+        decision.model_copy(
+            update={"is_injection": False, "intents": ["account"], "plan": ["support"]}
+        )
+    )
+
+
 def route(state: GraphState, deps: Deps) -> dict:
     if deps.llm is None:
         return {
@@ -66,7 +93,7 @@ def route(state: GraphState, deps: Deps) -> dict:
     messages.append({"role": "user", "content": state["message_masked"]})
     resp = deps.llm.complete(messages, agent="router", schema=RouterDecision)
     return {
-        **after_answered_handoff(state, normalize(resp.parsed)),
+        **after_answered_handoff(state, mixed_merchant_request(state, normalize(resp.parsed))),
         "usage": track(state, resp),
         "route": [*state.get("route", []), "router"],
     }
