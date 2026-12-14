@@ -30,7 +30,8 @@ CURRENCY = {
 }
 ACCOUNT = re.compile(
     r"\b(yesterday|ontem|declin\w*|recusad\w*|won't connect|n[aã]o conecta|deposited|"
-    r"cai o dinheiro|my (card )?machine|minha maquininha|my receivables|meus receb[ií]veis)\b",
+    r"cai (o |meu )?dinheiro|my (card )?machine|minha maquininha|my receivables|"
+    r"meus receb[ií]veis)\b",
     re.I,
 )
 CITY = re.compile(r"\b(?:in|em)\s+([A-ZÁ-Ú][\wÀ-ú]+(?:\s+[A-ZÁ-Ú][\wÀ-ú]+)*)")
