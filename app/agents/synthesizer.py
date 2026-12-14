@@ -1,0 +1,35 @@
+"""Synthesizer: one reply from up to two specialist drafts (LLM only when there are two)."""
+
+from app.agents.common import TEMPLATES, Deps, track
+from app.prompts import load_prompt
+from app.state import GraphState
+
+
+def synthesize(state: GraphState, deps: Deps) -> dict:
+    route = [*state.get("route", []), "synthesizer"]
+    decision = state.get("decision")
+    if state.get("blocked") or (decision and decision.is_injection):
+        return {"answer": TEMPLATES["blocked"], "sources": [], "route": route}
+    if decision and decision.intents == ["out_of_scope"]:
+        return {"answer": TEMPLATES["out_of_scope"], "sources": [], "route": route}
+
+    drafts = [d for d in state.get("drafts", []) if d]
+    if not drafts:
+        return {"answer": TEMPLATES["unavailable"], "route": route}
+    if len(drafts) == 1:
+        return {"answer": drafts[0], "route": route}
+
+    _, prompt = load_prompt("synthesizer")
+    account, product = drafts[0], drafts[1]
+    resp = deps.llm.complete(
+        [
+            {"role": "system", "content": prompt},
+            {
+                "role": "user",
+                "content": f"Question: {state['message_masked']}\n\nAccount answer:\n{account}"
+                f"\n\nProduct answer:\n{product}",
+            },
+        ],
+        agent="synthesizer",
+    )
+    return {"answer": resp.text.strip(), "usage": track(state, resp), "route": route}

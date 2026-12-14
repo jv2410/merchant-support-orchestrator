@@ -1,0 +1,105 @@
+"""Knowledge agent: RAG over Getnet's official pages, web tools for general questions."""
+
+import json
+import re
+
+from app.agents.common import TEMPLATES, Deps, track
+from app.prompts import load_prompt
+from app.state import GraphState, Passage, Source
+from app.tools import web_tools
+
+WEATHER_WORDS = re.compile(r"weather|forecast|temperature|rain|clima|tempo|previs|chuva", re.I)
+CITATION = re.compile(r"\[(\d+)\]")
+
+
+def answer(state: GraphState, deps: Deps) -> dict:
+    decision = state["decision"]
+    followup = state.get("followup_query")
+    route = [*state.get("route", []), "knowledge"]
+    if "general_web" in decision.intents and not followup:
+        return {**_web(state, deps), "route": route}
+    return {**_rag(state, deps, followup), "route": route}
+
+
+def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
+    decision = state["decision"]
+    question = state["message_masked"]
+    query_pt = followup or decision.search_query_pt
+    passages: list[Passage] = deps.retriever.search(followup or question, query_pt)
+    if not passages:
+        return {"passages": [], "drafts": [*state.get("drafts", []), TEMPLATES["not_found"]]}
+
+    _, prompt = load_prompt("knowledge")
+    context = "\n\n".join(f"[{p.n}] {p.title} ({p.url})\n{p.text}" for p in passages)
+    task = f"Question: {question}"
+    if followup:
+        task += f"\nFocus on the official guidance for: {followup}"
+    resp = deps.llm.complete(
+        [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": f"{task}\n\nPassages:\n{context}"},
+        ],
+        agent="knowledge",
+    )
+    cited = {int(n) for n in CITATION.findall(resp.text)}
+    sources = [Source(title=p.title, url=p.url) for p in passages if p.n in cited]
+    return {
+        "passages": passages,
+        "drafts": [*state.get("drafts", []), resp.text.strip()],
+        "sources": _merge(state.get("sources", []), sources),
+        "usage": track(state, resp),
+    }
+
+
+def _web(state: GraphState, deps: Deps) -> dict:
+    entities = state["decision"].entities
+    question = state["message_masked"]
+    if entities.currency:
+        name, result = "get_exchange_rate", web_tools.get_exchange_rate(entities.currency)
+    elif entities.city or WEATHER_WORDS.search(question):
+        name = "get_weather"
+        result = web_tools.get_weather(entities.city or "Porto Alegre", entities.date or "tomorrow")
+    else:
+        name = "web_search"
+        result = web_tools.web_search(question, tavily_api_key=deps.settings.tavily_api_key)
+
+    _, prompt = load_prompt("knowledge")
+    resp = deps.llm.complete(
+        [
+            {"role": "system", "content": prompt},
+            {
+                "role": "user",
+                "content": f"Question: {question}\n\nTool result ({name}):\n"
+                + json.dumps(result, ensure_ascii=False),
+            },
+        ],
+        agent="knowledge",
+    )
+    sources = []
+    if "error" not in result:
+        sources = [Source(title=result.get("source", name), url=_source_url(name, result))]
+    return {
+        "tool_results": [*state.get("tool_results", []), {"tool": name, "result": result}],
+        "tools_used": [*state.get("tools_used", []), name],
+        "drafts": [*state.get("drafts", []), resp.text.strip()],
+        "sources": _merge(state.get("sources", []), sources),
+        "usage": track(state, resp),
+    }
+
+
+def _source_url(tool: str, result: dict) -> str:
+    if tool == "get_weather":
+        return "https://open-meteo.com"
+    if tool == "get_exchange_rate":
+        return (
+            "https://economia.awesomeapi.com.br"
+            if "Awesome" in result["source"]
+            else "https://frankfurter.dev"
+        )
+    hits = result.get("results") or [{}]
+    return hits[0].get("url", "")
+
+
+def _merge(old: list[Source], new: list[Source]) -> list[Source]:
+    seen = {s.url for s in old}
+    return [*old, *[s for s in new if s.url not in seen and not seen.add(s.url)]]

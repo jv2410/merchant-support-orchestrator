@@ -1,0 +1,210 @@
+import json
+import re
+from datetime import date
+
+import pytest
+
+from app.agents import knowledge, router, support, synthesizer
+from app.agents.common import TEMPLATES, Deps
+from app.data.seed import seed
+from app.llm.base import LLMResponse, ToolCall
+from app.llm.fake import FakeLLM
+from app.prompts import load_prompt
+from app.state import Entities, Passage, RouterDecision
+
+TODAY = date(2026, 12, 16)
+
+
+def decision(**kw):
+    return RouterDecision(
+        **({"intents": ["product"], "confidence": 0.9, "plan": ["knowledge"]} | kw)
+    )
+
+
+class StubRetriever:
+    def __init__(self, passages):
+        self.passages, self.queries = passages, []
+
+    def search(self, query, query_pt="", k=5):
+        self.queries.append((query, query_pt))
+        return self.passages
+
+
+PASSAGES = [
+    Passage(
+        n=1, url="https://www.getnet.net/br/crediario", title="Crediário", text="Até 48x*", score=1
+    ),
+    Passage(n=2, url="https://www.getnet.net/br/blog/x", title="Blog", text="Outro", score=0.5),
+]
+
+
+@pytest.fixture
+def db(tmp_path):
+    path = str(tmp_path / "t.sqlite")
+    seed(path, today=TODAY)
+    return path
+
+
+def deps(llm, retriever=None, db_path=""):
+    return Deps(
+        llm=llm, retriever=retriever or StubRetriever(PASSAGES), db_path=db_path, today=TODAY
+    )
+
+
+# --- router ------------------------------------------------------------------------------
+
+
+def test_router_prompt_examples_match_the_output_contract():
+    _, prompt = load_prompt("router")
+    examples = re.findall(r"^\{.*\}$", prompt, re.M)
+    assert len(examples) >= 5
+    for raw in examples[1:]:  # the first one is the schema description
+        RouterDecision.model_validate(json.loads(raw))
+
+
+@pytest.mark.parametrize(
+    ("raw", "plan"),
+    [
+        (decision(intents=["account", "product"], plan=["support", "knowledge"]), ["support"]),
+        (decision(intents=["account"], plan=["knowledge"]), ["support"]),
+        (decision(intents=["human", "account"], plan=["support"]), ["escalation"]),
+        (decision(intents=["product"], plan=["knowledge"]), ["knowledge"]),
+    ],
+)
+def test_router_normalizes_the_plan(raw, plan):
+    assert router.normalize(raw).plan == plan
+
+
+def test_router_marks_injection_out_of_scope():
+    d = router.normalize(decision(intents=["account"], plan=["support"], is_injection=True))
+    assert d.intents == ["out_of_scope"]
+
+
+# --- knowledge ---------------------------------------------------------------------------
+
+
+def test_knowledge_sources_are_only_the_cited_passages():
+    llm = FakeLLM({"knowledge": ["You can offer up to 48 installments [1]."]})
+    out = knowledge.answer(
+        {
+            "decision": decision(search_query_pt="parcelas crediário"),
+            "message_masked": "installments?",
+        },
+        deps(llm),
+    )
+    assert [s.url for s in out["sources"]] == ["https://www.getnet.net/br/crediario"]
+    prompt = llm.calls[0]["messages"][1]["content"]
+    assert "[1] Crediário (https://www.getnet.net/br/crediario)" in prompt
+
+
+def test_knowledge_without_passages_says_it_could_not_confirm():
+    out = knowledge.answer(
+        {"decision": decision(), "message_masked": "bitcoin?"}, deps(FakeLLM(), StubRetriever([]))
+    )
+    assert out["drafts"] == [TEMPLATES["not_found"]]
+
+
+def test_knowledge_uses_followup_query_from_support():
+    retriever = StubRetriever(PASSAGES)
+    llm = FakeLLM({"knowledge": ["Code ADQ 1-50 is a read error [1]."]})
+    knowledge.answer(
+        {
+            "decision": decision(intents=["account"], plan=["support"]),
+            "message_masked": "decline error",
+            "followup_query": "Erro ADQ 1-50",
+        },
+        deps(llm, retriever),
+    )
+    assert retriever.queries == [("Erro ADQ 1-50", "Erro ADQ 1-50")]
+
+
+def test_knowledge_web_question_calls_the_matching_tool(monkeypatch):
+    monkeypatch.setattr(
+        knowledge.web_tools,
+        "get_exchange_rate",
+        lambda c: {"pair": "EUR/BRL", "rate": 6.19, "as_of": "x", "source": "AwesomeAPI"},
+    )
+    llm = FakeLLM({"knowledge": ["1 EUR = R$ 6,19 (AwesomeAPI)."]})
+    out = knowledge.answer(
+        {
+            "decision": decision(intents=["general_web"], entities=Entities(currency="EUR")),
+            "message_masked": "euro today?",
+        },
+        deps(llm),
+    )
+    assert out["tools_used"] == ["get_exchange_rate"]
+    assert out["sources"][0].url == "https://economia.awesomeapi.com.br"
+
+
+# --- support -----------------------------------------------------------------------------
+
+
+def test_support_runs_tools_for_the_authenticated_merchant_and_sets_followup(db):
+    llm = FakeLLM(
+        {
+            "support": [
+                LLMResponse(
+                    tool_calls=[
+                        ToolCall(
+                            "c1",
+                            "get_transactions",
+                            {"status": "declined", "user_id": "cliente2000"},
+                        )
+                    ]
+                ),
+                "Your sale of R$ 89,90 was declined with code ADQ 1-50.",
+            ]
+        }
+    )
+    out = support.resolve(
+        {
+            "decision": decision(intents=["account"], plan=["support"]),
+            "merchant_id": "cliente1988",
+            "message_masked": "declined?",
+        },
+        deps(llm, db_path=db),
+    )
+    assert out["tools_used"] == ["get_transactions"]
+    assert out["tool_results"][0]["result"]["transactions"][0]["decline_code"] == "ADQ 1-50"
+    assert out["followup_query"] == "Erro ADQ 1-50 transação recusada"
+    tool_msg = llm.calls[1]["messages"][-1]
+    assert tool_msg["role"] == "tool" and "999.0" not in tool_msg["content"]
+
+
+def test_support_stops_after_max_tool_calls(db):
+    loop = LLMResponse(tool_calls=[ToolCall("c", "get_terminal_status", {})])
+    llm = FakeLLM({"support": [loop] * 6 + ["done"]})
+    out = support.resolve(
+        {
+            "decision": decision(intents=["account"], plan=["support"]),
+            "merchant_id": "cliente1988",
+            "message_masked": "machine?",
+        },
+        deps(llm, db_path=db),
+    )
+    assert len(out["tools_used"]) == support.MAX_TOOL_CALLS
+
+
+# --- synthesizer -------------------------------------------------------------------------
+
+
+def test_synthesizer_single_draft_needs_no_llm():
+    out = synthesizer.synthesize(
+        {"decision": decision(), "drafts": ["Up to 48x [1]."], "message_masked": "q"},
+        deps(FakeLLM()),
+    )
+    assert out["answer"] == "Up to 48x [1]."
+
+
+def test_synthesizer_merges_two_drafts_and_templates_out_of_scope():
+    llm = FakeLLM({"synthesizer": ["Merged."]})
+    out = synthesizer.synthesize(
+        {"decision": decision(intents=["account"]), "drafts": ["a", "b"], "message_masked": "q"},
+        deps(llm),
+    )
+    assert out["answer"] == "Merged."
+    out = synthesizer.synthesize(
+        {"decision": decision(intents=["out_of_scope"]), "drafts": [], "message_masked": "poem"},
+        deps(llm),
+    )
+    assert out["answer"] == TEMPLATES["out_of_scope"]

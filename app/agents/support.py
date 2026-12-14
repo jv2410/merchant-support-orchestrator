@@ -1,0 +1,89 @@
+"""Customer Support agent: bounded tool loop over the authenticated merchant's data."""
+
+import json
+
+from app.agents.common import Deps, history_messages, track
+from app.prompts import load_prompt
+from app.state import GraphState
+from app.tools.support_tools import SUPPORT_TOOLS, run_tool
+
+MAX_TOOL_CALLS = 4
+
+
+def resolve(state: GraphState, deps: Deps) -> dict:
+    _, prompt = load_prompt("support")
+    messages = [
+        {"role": "system", "content": prompt.replace("{today}", deps.day().isoformat())},
+        *history_messages(state),
+        {"role": "user", "content": state["message_masked"]},
+    ]
+    tool_results, tools_used = (
+        list(state.get("tool_results", [])),
+        list(state.get("tools_used", [])),
+    )
+    calls, usage_state = 0, dict(state)
+    while True:
+        resp = deps.llm.complete(messages, agent="support", tools=SUPPORT_TOOLS)
+        usage_state["usage"] = track(usage_state, resp)
+        if not resp.tool_calls or calls >= MAX_TOOL_CALLS:
+            break
+        messages.append(
+            {
+                "role": "assistant",
+                "content": resp.text or None,
+                "tool_calls": [
+                    {
+                        "id": tc.id,
+                        "type": "function",
+                        "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
+                    }
+                    for tc in resp.tool_calls
+                ],
+            }
+        )
+        for tc in resp.tool_calls:
+            calls += 1
+            # Identity comes from the graph state, never from the model's arguments.
+            result = run_tool(
+                tc.name,
+                tc.arguments,
+                merchant_id=state["merchant_id"],
+                db_path=deps.db_path,
+                today=deps.today,
+            )
+            tool_results.append({"tool": tc.name, "result": result})
+            tools_used.append(tc.name)
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": json.dumps(result, ensure_ascii=False),
+                }
+            )
+    return {
+        "drafts": [*state.get("drafts", []), resp.text.strip()],
+        "tool_results": tool_results,
+        "tools_used": tools_used,
+        "followup_query": followup_for(state, tool_results),
+        "usage": usage_state["usage"],
+        "route": [*state.get("route", []), "support"],
+    }
+
+
+def followup_for(state: GraphState, tool_results: list[dict]) -> str | None:
+    """What Knowledge should explain after Support, decided by code from the data:
+    a product question in the same message, an error code, an offline machine, or deposits."""
+    decision = state["decision"]
+    if "product" in decision.intents and decision.search_query_pt:
+        return decision.search_query_pt
+    by_tool = {r["tool"]: r["result"] for r in tool_results if "error" not in r["result"]}
+    for txn in by_tool.get("get_transactions", {}).get("transactions", []):
+        if txn.get("decline_code"):
+            return f"Erro {txn['decline_code']} transação recusada"
+    for terminal in by_tool.get("get_terminal_status", {}).get("terminals", []):
+        if terminal["status"] != "online":
+            code = terminal.get("last_error") or ""
+            return f"maquininha sem conexão internet wi-fi {code}".strip()
+    if by_tool.get("get_receivables", {}).get("receivables"):
+        return "prazo de recebimento das vendas plano de recebimento"
+    return None
