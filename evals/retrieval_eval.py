@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def evaluate(retriever: Retriever, cases: list[dict], k: int = 5) -> dict:
     rows, hits, rr = [], 0, 0.0
     for c in cases:
-        expected = set(c["expect"]["urls_any"])
-        query = c["expect"].get("retrieval_query") or c["message"]
+        query = c.get("query") or c["expect"].get("retrieval_query") or c["message"]
+        expected = set(c.get("urls_any") or c["expect"]["urls_any"])
         urls = [p.url for p in retriever.search(query, k=k)]
         rank = next((i + 1 for i, u in enumerate(urls) if u in expected), None)
         hits += rank is not None
@@ -30,8 +30,13 @@ def evaluate(retriever: Retriever, cases: list[dict], k: int = 5) -> dict:
 
 
 def main() -> None:
-    cases = [json.loads(line) for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")]
-    cases = [c for c in cases if c["expect"].get("urls_any")]
+    heldout = "--heldout" in sys.argv
+    if heldout:  # 8 queries never used for tuning, expected URLs chosen before the first run
+        source = ROOT / "evals/retrieval_heldout.jsonl"
+        cases = [json.loads(line) for line in source.open(encoding="utf-8")]
+    else:
+        cases = [json.loads(line) for line in (ROOT / "evals/dataset.jsonl").open(encoding="utf-8")]
+        cases = [c for c in cases if c["expect"].get("urls_any")]
     result = evaluate(Retriever(str(ROOT / "data/index")), cases)
     print(f"recall@5={result['recall_at_5']}  MRR={result['mrr']}  n={result['n']}")
     for row in result["cases"]:
@@ -39,7 +44,8 @@ def main() -> None:
             top = [u.split("/br/")[-1] for u in row["top"]]
             print(f"  {row['id']}: rank={row['rank']} top={top}")
     if "--save" in sys.argv:
-        out = ROOT / f"evals/results/retrieval-{date.today()}.json"
+        name = "retrieval-heldout" if heldout else "retrieval"
+        out = ROOT / f"evals/results/{name}-{date.today()}.json"
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
         print(f"saved {out}")
 

@@ -1,0 +1,79 @@
+{
+  "recall_at_5": 0.875,
+  "mrr": 0.646,
+  "n": 8,
+  "cases": [
+    {
+      "id": "H01",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/chargeback/como-estornar-uma-venda-na-maquininha-getnet",
+        "https://www.getnet.net/br/get-ajuda/chargeback/como-estornar-uma-venda-pelo-aplicativo-getnet-brasil",
+        "https://www.getnet.net/br/get-ajuda/chargeback/como-estornar-uma-venda-pelo-aplicativo-getnet-brasil"
+      ]
+    },
+    {
+      "id": "H02",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/recursos/institucional/blog/tap-on-phone-maquininha-no-celular",
+        "https://www.getnet.net/br/recursos/institucional/blog/tap-on-phone-maquininha-no-celular",
+        "https://www.getnet.net/br/get-ajuda/get-tap/como-utilizar-o-get-tap"
+      ]
+    },
+    {
+      "id": "H03",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/get-conta/como-cancelar-a-minha-get-conta",
+        "https://www.getnet.net/br/get-ajuda/get-conta",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta"
+      ]
+    },
+    {
+      "id": "H04",
+      "rank": 2,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/pix",
+        "https://www.getnet.net/br/get-ajuda/pix/como-utilizo-o-pix-por-biometria",
+        "https://www.getnet.net/en/resources/client-stories/bizum"
+      ]
+    },
+    {
+      "id": "H05",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-para-crescer/split",
+        "https://www.getnet.net/en/partners",
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-para-crescer/split"
+      ]
+    },
+    {
+      "id": "H06",
+      "rank": null,
+      "top": [
+        "https://www.getnet.net/en/resources/blog/the-role-payments-play-in-elevating-travel-and-tourism",
+        "https://www.getnet.net/en/resources/blog/the-role-payments-play-in-elevating-travel-and-tourism",
+        "https://www.getnet.net/en/resources/blog/travel-and-tourism"
+      ]
+    },
+    {
+      "id": "H07",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda",
+        "https://www.getnet.net/br/get-ajuda/recarga-de-celular-desligamento",
+        "https://www.getnet.net/br/get-ajuda/maquininha/como-solicitar-a-manutencao-da-maquininha-getnet"
+      ]
+    },
+    {
+      "id": "H08",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-27"
+      ]
+    }
+  ]
+}

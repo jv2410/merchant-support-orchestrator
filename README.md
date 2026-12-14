@@ -148,7 +148,7 @@ Why these choices, measured in [`specs/001-multi-agent-support/research.md`](spe
 
 - **The questions arrive in English, the content is Portuguese.** BM25 on the English question misses "antecipação" for "advance"; the router's Portuguese rewrite (no extra call) fixes it, and a small EN→PT glossary does the same in degraded mode.
 - **The page `<h1>` matters.** The generic extractor dropped it, and on error pages the code ("Erro ADQ 1-84: Problema de conexão") only appears there.
-- Retrieval eval (offline, glossary query, 15 cases with expected URLs): **recall@5 = 1.00, MRR = 0.869**. Step-by-step tuning in `research.md`.
+- Retrieval eval (offline, glossary query): recall@5 = 1.00, MRR = 0.869 on the 15 tuning cases; **recall@5 = 0.875, MRR = 0.646 on 8 held-out queries** never used for tuning. Step-by-step tuning in `research.md`.
 
 ## How LLM tools are used
 
@@ -201,7 +201,14 @@ Results with `gemini-3.5-flash-lite` (free tier), pass@1, files in [`evals/resul
 | 2 · after eval-driven fixes | **32/37 = 0.865** | 7/10 | 12/12 | 29/29 | 12/12 | 3.1 s / 34.4 s |
 | 3 · verifier-v2 (fewer false rejections) | **34/37 = 0.919** | 7/10 | 12/12 | 29/29 | 12/12 | 3.4 s / 24.7 s |
 
-Retrieval (offline, glossary query, 15 cases): **recall@5 = 1.00, MRR = 0.869**.
+Retrieval (offline, glossary query):
+
+| Set | Queries | recall@5 | MRR | Note |
+|---|---|---|---|---|
+| Tuning set (dataset cases with expected URLs) | 15 | 1.00 | 0.869 | Used while tuning retrieval (see `research.md`): optimistic |
+| **Held-out** ([`evals/retrieval_heldout.jsonl`](evals/retrieval_heldout.jsonl)) | 8 | **0.875** | **0.646** | New questions, expected URLs chosen before the first run, never used for tuning |
+
+Held-out miss: H06 "Can tourists pay in their own currency?" retrieves English pages of the global site about tourism instead of the Brazilian currency-converter pages. With the router's Portuguese rewrite (full mode) the query would carry "conversor de moedas"; the held-out number above uses the glossary path on purpose, and nothing was tuned on these queries. Run with `uv run python -m evals.retrieval_eval --heldout`.
 
 What run 1 taught and what changed (details in [`research.md`](specs/001-multi-agent-support/research.md)): the router treated "my machine won't connect" as a product question; Support picked the terminal tool for a declined sale; a bug made the follow-up ignore the error code found in the data; retrieval preferred a blog post over the advance help pages. One dataset change was made after seeing results (S10: an official page that answers the question was added to the expected URLs).
 
