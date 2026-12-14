@@ -1,0 +1,51 @@
+{
+  "labels": "manual_labels_blind_pass3v6.csv",
+  "n_labelled": 20,
+  "judges": {
+    "claude-sonnet-5-5": {
+      "correctness": {
+        "n": 20,
+        "exact": 0.75,
+        "within_1": 0.95,
+        "mae": 0.35
+      },
+      "groundedness": {
+        "n": 20,
+        "exact": 0.7,
+        "within_1": 0.9,
+        "mae": 0.4
+      },
+      "more_than_1_apart": [
+        {
+          "id": "S04",
+          "correctness_human": 3,
+          "groundedness_human": 5,
+          "correctness_judge": 2,
+          "groundedness_judge": 3
+        },
+        {
+          "id": "T08",
+          "correctness_human": 5,
+          "groundedness_human": 5,
+          "correctness_judge": 2,
+          "groundedness_judge": 3
+        }
+      ]
+    },
+    "gemini-3.8-flash": {
+      "correctness": {
+        "n": 20,
+        "exact": 0.8,
+        "within_1": 1.0,
+        "mae": 0.2
+      },
+      "groundedness": {
+        "n": 20,
+        "exact": 0.95,
+        "within_1": 1.0,
+        "mae": 0.05
+      },
+      "more_than_1_apart": []
+    }
+  }
+}
