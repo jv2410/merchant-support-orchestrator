@@ -37,7 +37,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 - [x] T14 Verifier with one retry and handoff (AC-G1, AC-G2)
 - [x] T15 LLM retry + provider fallback chain (AC-S6)
 - [x] T16 Conversation memory with ownership (AC-M1)
-- [x] T17 Escalation: idempotent ticket, `interrupt()`, operator reply, resume (AC-H1, AC-H2)
+- [x] T17 Escalation: idempotent ticket, conversation paused by status, operator reply, resume (AC-H1, AC-H2) — deviation from `interrupt()` recorded in spec.md
 - [x] T18 Observability: JSON logs, merchant_ref, tokens/cost, prompt version (AC-O3)
 
 ## Phase 4: quality and delivery

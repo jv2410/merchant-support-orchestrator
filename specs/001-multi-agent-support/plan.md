@@ -7,7 +7,7 @@
 | Runtime | Python | 3.12 |
 | API | FastAPI + Uvicorn | 0.168.0 / 0.56.0 |
 | Contracts | Pydantic | 2.14.4 |
-| Orchestration | LangGraph (StateGraph, conditional edges, `interrupt`) + `langgraph-checkpoint-sqlite` | 1.3.3 / pin at T01 |
+| Orchestration | LangGraph (StateGraph, conditional edges); handoff pause by conversation status (see spec "Deviations") | 1.3.3 |
 | LLM client | `openai` SDK against OpenAI-compatible endpoints (Gemini default; OpenAI, Anthropic, Groq, OpenRouter by config) | 3.68.0 |
 | Embeddings | fastembed, `paraphrase-multilingual-MiniLM-L12-v2` (`cache_dir` inside the image) | 0.9.1 |
 | Lexical | bm25s | 0.3.17 |
@@ -36,7 +36,7 @@ POST /chat ──► auth (X-API-Key → merchant; body user_id must match)
    product/ │    │    │ human · low confidence · fraud
    web      │    │    ▼
             │    │  ┌────────────┐
-            │    │  │ escalation │──► ticket (idempotent) · interrupt() · resume on operator reply
+            │    │  │ escalation │──► ticket (idempotent) · conversation paused · resumed by operator reply
             │    │  └────────────┘
             │    ▼
             │  ┌───────────┐  bounded tool loop (max 4); may set followup_query
@@ -116,7 +116,7 @@ Tables: `merchants`, `api_keys`, `terminals`, `transactions`, `receivables`, `co
 | Layer | What | Network/LLM |
 |---|---|---|
 | Unit | tools, guard (PII, injection, base64), chunking, RRF, glossary, auth, merchant_ref, prompt fixtures | no |
-| Integration (graph) | full graph with scripted fake LLM: each route, Support → Knowledge follow-up, verifier retry, fail-closed, degraded mode, IDOR attempt, interrupt/resume | no |
+| Integration (graph) | full graph with scripted fake LLM: each route, Support → Knowledge follow-up, verifier retry, fail-closed, degraded mode, IDOR attempt, pause/resume | no |
 | API | contract, 401/403/404, conversation ownership, operator flow | no |
 | Eval (on demand) | real LLM over `evals/dataset.jsonl`; results committed in `evals/results/` | yes |
 | Smoke | build image, start, `/ready`, one degraded-mode request | no |
@@ -148,8 +148,7 @@ Described in README: dashboards (handoff rate, verifier rejection rate, degraded
 
 ## Technical risks and how we handle them
 
-- **`interrupt()` re-runs the node on resume**: create the ticket before the interrupt in an idempotent way (keyed by thread + turn). A new merchant message in an interrupted thread is not a resume: it is appended to the ticket.
-- **Sync vs async checkpointer**: graph runs sync inside a threadpool with `SqliteSaver`, avoiding `AsyncSqliteSaver`.
+- **Handoff pause**: originally `interrupt()` with a checkpointer; replaced by a status-based pause because a resumed node re-runs and a new merchant message in an interrupted thread is not a resume (see spec "Deviations, as built"). Tickets are idempotent per turn.
 - **fastembed model download**: set `cache_dir` in the image at build time; never download at runtime.
 - **Structured output through the OpenAI-compatible Gemini endpoint**: JSON mode + Pydantic validation + one repair call; on failure, degraded rules.
 - **Free-tier limits** (not published per model): evals run serially with backoff; cache demo answers before recording.

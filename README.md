@@ -253,7 +253,7 @@ Rebuild the knowledge base: `make crawl && make index`.
 
 ## Spec-driven development timeline
 
-The spec (constitution, spec with acceptance criteria, plan, tasks) was the first commit; failing security tests came before the implementation; each task is one commit. Generated with `python3 scripts/sdd_timeline.py`:
+The spec (constitution, spec with acceptance criteria, plan, tasks) was the first commit and is kept in sync with the code: changes made while building are listed in [Deviations, as built](specs/001-multi-agent-support/spec.md#deviations-as-built); failing security tests came before the implementation; each task is one commit. Generated with `python3 scripts/sdd_timeline.py`:
 
 | # | Time | +min | Phase | Commit |
 |---|---|---|---|---|

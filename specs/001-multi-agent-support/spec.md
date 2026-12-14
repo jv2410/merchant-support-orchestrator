@@ -1,6 +1,6 @@
 # Spec 001: Multi-agent merchant support
 
-Status: draft for approval · 2026-12-13 · revised after independent review
+Status: approved · 2026-12-13 · revised after independent review · as-built deviations at the end
 
 ## Problem
 
@@ -123,7 +123,7 @@ Notation: `A → B` means A runs, then B runs with A's follow-up.
 
 | Decision | Why |
 |---|---|
-| Routing workflow in LangGraph, not free-form agents | Routing is the documented pattern for support triage (Anthropic, "Building effective agents"). Explicit paths are testable and auditable. LangGraph gives typed state, conditional edges and checkpointed interrupts for the human handoff. |
+| Routing workflow in LangGraph, not free-form agents | Routing is the documented pattern for support triage (Anthropic, "Building effective agents"). Explicit paths are testable and auditable. LangGraph gives typed state and conditional edges; every path is visible in `route`. |
 | Verifier separate from the writer | A separate, skeptical evaluator is more reliable than self-evaluation (Anthropic, "Harness design for long-running apps"). Hallucination is the main RAG risk. |
 | Hybrid retrieval (BM25 + embeddings, RRF) with title/section prefixed to each chunk, Portuguese query rewrite | Anthropic "Contextual retrieval": hybrid search with chunk context reduces retrieval failures. Questions arrive in English, content is Portuguese, so BM25 needs the rewrite. |
 | Local multilingual embeddings inside the image | No download or key at startup; works across EN/PT. |
@@ -131,3 +131,15 @@ Notation: `A → B` means A runs, then B runs with A's follow-up.
 | Direct weather/FX APIs, general web search as fallback | Keyless, deterministic, reliable. |
 | Identity injected from request state | An LLM-chosen identifier is an IDOR and excessive-agency risk (OWASP Top 10 for LLM Applications, LLM06 Excessive Agency). The model never sees or chooses whose data is read. |
 | Deterministic guard before any LLM call | Cannot fail open, costs no quota, adds no latency. |
+
+## Deviations, as built
+
+Changes made during implementation. The spec was updated here before the code that depends on it, except where noted.
+
+| Area | Original spec / plan | As built | Why | Where |
+|---|---|---|---|---|
+| Human handoff pause | LangGraph `interrupt()` + SQLite checkpointer, `Command(resume=...)` on the operator reply | The graph run ends at the escalation node; the pause is the conversation status `awaiting_operator` plus a persistent, idempotent ticket. While paused, `/chat` runs no agent and stores the masked message; `POST /operator/tickets/{id}/reply` delivers the reply and sets the status back to `open` | Same observable behavior for AC-H1/AC-H2 with fewer failure modes (node re-run on resume, new message vs resume, async checkpointer) and state visible in plain tables. Decided at T17; spec updated afterwards | `app/agents/escalation.py`, `app/main.py`, `tests/api/test_handoff.py`, `research.md` |
+| Escalation triggers | explicit request, low confidence, verifier rejection, fraud/chargeback | same, with low confidence = router confidence < 0.4 | — | `app/graph.py` (`LOW_CONFIDENCE`) |
+| Embedding model | `multilingual-e5-small` as an option | MiniLM multilingual only (e5-small is not in fastembed 0.9.1) | availability | `research.md` |
+| SQL injection | not blocked by the guard (just text) | explicit SQL payloads are blocked by the deterministic guard; queries stay parameterized | defense in depth for a payments context | `app/agents/guard.py` |
+| Router output | no `language` field | `language` added (en/pt) | English questions were answered in Portuguese | `app/state.py`, `research.md` |
