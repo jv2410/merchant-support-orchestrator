@@ -31,7 +31,7 @@ jobs:
           ./gitleaks git --no-banner --redact .
 
   docker:
-    name: image build and smoke test (degraded mode, no key)
+    name: image build, smoke test and eval gate (degraded mode, no key)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,5 +46,7 @@ jobs:
             -d '{"message": "My card machine is showing a transaction decline error.", "user_id": "cliente1988"}' \
             | tee /dev/stderr | grep -q 'ADQ 1-50'
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/chat -H 'Content-Type: application/json' -d '{"message":"hi","user_id":"cliente1988"}')" = 401
+      - name: eval gate (37 cases, degraded mode; fails on routing or security regressions)
+        run: python3 evals/gate.py --url http://localhost:8000
       - if: failure()
         run: docker logs api
