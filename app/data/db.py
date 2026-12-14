@@ -1,0 +1,89 @@
+"""SQLite schema and connection helper."""
+
+import sqlite3
+from contextlib import contextmanager
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS merchants (
+    merchant_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    receiving_plan TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS api_keys (
+    key_hash TEXT PRIMARY KEY,
+    principal TEXT NOT NULL,          -- merchant_id, or 'operator'
+    role TEXT NOT NULL CHECK (role IN ('merchant', 'operator'))
+);
+CREATE TABLE IF NOT EXISTS terminals (
+    terminal_id TEXT PRIMARY KEY,
+    merchant_id TEXT NOT NULL REFERENCES merchants(merchant_id),
+    model TEXT NOT NULL,
+    connection TEXT NOT NULL,
+    status TEXT NOT NULL,
+    last_seen TEXT NOT NULL,
+    last_error TEXT
+);
+CREATE TABLE IF NOT EXISTS transactions (
+    transaction_id TEXT PRIMARY KEY,
+    merchant_id TEXT NOT NULL REFERENCES merchants(merchant_id),
+    terminal_id TEXT,
+    created_at TEXT NOT NULL,
+    amount REAL NOT NULL,
+    method TEXT NOT NULL,
+    installments INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL CHECK (status IN ('approved', 'declined')),
+    decline_code TEXT,
+    decline_reason TEXT
+);
+CREATE TABLE IF NOT EXISTS receivables (
+    receivable_id TEXT PRIMARY KEY,
+    merchant_id TEXT NOT NULL REFERENCES merchants(merchant_id),
+    transaction_id TEXT NOT NULL REFERENCES transactions(transaction_id),
+    sale_date TEXT NOT NULL,
+    gross REAL NOT NULL,
+    fee REAL NOT NULL,
+    net REAL NOT NULL,
+    expected_date TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('scheduled', 'paid'))
+);
+CREATE TABLE IF NOT EXISTS conversations (
+    conversation_id TEXT PRIMARY KEY,
+    merchant_id TEXT NOT NULL REFERENCES merchants(merchant_id),
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id TEXT NOT NULL REFERENCES conversations(conversation_id),
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tickets (
+    ticket_id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations(conversation_id),
+    merchant_id TEXT NOT NULL,
+    turn_key TEXT NOT NULL UNIQUE,
+    reason TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'awaiting_operator',
+    created_at TEXT NOT NULL
+);
+"""
+
+
+@contextmanager
+def connect(db_path: str):
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def init_db(db_path: str) -> None:
+    with connect(db_path) as conn:
+        conn.executescript(SCHEMA)
