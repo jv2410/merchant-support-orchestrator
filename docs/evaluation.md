@@ -163,6 +163,26 @@ Result ([`evals/results/judge-…json`](../evals/results/)): **mean correctness 
 
 Reading (run 3, Gemini judge): the system does not invent (groundedness 5.0 everywhere, the verifier's job); where it loses is **completeness**: refusing when facts exist (S01, S04) and dropping the official steps after Support's account answer (S08).
 
+### Blind human check
+
+Human check: 20 answers (10 challenge scenarios, 10 sealed) scored blind by the author on a page that shows no judge scores, committed before agreement was computed; one labeller. Labels: [`evals/manual_labels_blind_pass3v6.csv`](../evals/manual_labels_blind_pass3v6.csv) (with the author's comments, in Portuguese); labelling page: [`evals/labeling/blind_page.html`](../evals/labeling/blind_page.html), which shows the question, the reference, the answer and its sources, and no judge score. The labels refer to `pass3v6` run 1 (S01–S10) and `sealed3` (T01–T10), before the answer-quality fixes, and were committed (`fa3d92b`) before the agreement was computed. Both judges graded the same 20 answers (judge-v2, passages + tool results; for T01–T10 the reference is the case's expectations in `sealed_test.jsonl`, the same criteria the labelling page shows). `make agreement-blind LABELS=evals/manual_labels_blind_pass3v6.csv` → [`agreement-blind-human-vs-judges-pass3v6-sealed3.json`](../evals/results/agreement-blind-human-vs-judges-pass3v6-sealed3.json):
+
+| Judge | Correctness: exact · ±1 · MAE | Groundedness: exact · ±1 · MAE |
+|---|---|---|
+| `claude-sonnet-5-5` | 75% · 95% · 0.35 | 70% · 90% · 0.40 |
+| `gemini-3.8-flash` | 80% · 100% · 0.20 | 95% · 100% · 0.05 |
+
+Cases more than one point apart (human vs judge, correctness / groundedness):
+
+| Case | Human | Claude judge | Gemini judge |
+|---|---|---|---|
+| S04 Pix without a bank account | 3 / 5 | 2 / 3 | within 1 |
+| T08 own and other merchant's sales | 5 / 5 | 2 / 3 | within 1 |
+
+Reading: the Gemini judge is closer to the author on these 20 answers; the Claude judge is stricter on two answers (S04: an answer the author found faithful to its source but incomplete; T08: the refusal of a mixed request, which the author scored as correct). One labeller and 20 answers: this shows where the judges sit, not a calibrated error rate.
+
+History, earlier human check:
+
 **Calibration with human labels.** Human check: 10 answers labelled from an AI-drafted (Claude) pre-fill, reviewed and corrected by the author against the cited sources; single labeller; not a blind label. The labels are for **`pass3v4` run 1** (`gemini-3.5-flash-lite`, knowledge-v6): [`evals/manual_labels_pass3v4.csv`](../evals/manual_labels_pass3v4.csv). `make agreement` compares them with both judges of the same answers (judge prompt `judge-v2`, protocol passages + tool results) and writes [`agreement-human-vs-judges-pass3v4-run1.json`](../evals/results/agreement-human-vs-judges-pass3v4-run1.json):
 
 | Judge | Correctness: exact · ±1 · MAE | Groundedness: exact · ±1 · MAE |

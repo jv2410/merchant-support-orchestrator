@@ -150,6 +150,9 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 142 | 15:53 | 1141 | tests | `feb6ff5` test(evals): fresh set of 60 cases, committed before any run |
 | 143 | 15:54 | 1142 | fix | `e5bbc05` fix(prompts): examples use a fictional product (Maquininha Exemplo X1), not the real Get Lite |
 | 144 | 16:03 | 1151 | other | `5bceb0c` evals(fresh): remove 11 near-duplicates of older sets and tighten 4 expectations, before the first run |
+| 145 | 16:31 | 1180 | tests | `a888b2f` test(evals): final recording: pass^5 9/10 on both models; run9 34/37; sealed6 9/10; fresh set 40/49 |
+| 146 | 16:38 | 1187 | other | `fa3d92b` evals(labels): 20 answers scored blind by the author, committed before computing agreement |
+| 147 | 16:38 | 1187 | tests | `4c257b4` test(evals): blind human labels vs both judges on the same 20 answers |
 
 This commit and later ones follow the table; run the script for the full list.
 
