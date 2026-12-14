@@ -1,0 +1,95 @@
+{
+  "run_at": "2026-12-14T11:04:05",
+  "judged_run": "e2e-run3-gemini-3.5-flash-lite-verifier-v2.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v1",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 15849,
+  "output_tokens": 1367,
+  "mean_correctness": 3.8,
+  "mean_groundedness": 4.2,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 1,
+      "groundedness": 4,
+      "reason": "The assistant refuses to give any comparison although the reference holds key facts (rental R$ 79,90 vs R$ 129,90, Smart touch screen/apps/4G/Wi-Fi/Bluetooth), so it fails the question; its statements about the cited sources are mostly accurate, though the claim about 'monthly billing thresholds' is only loosely supported.",
+      "input_tokens": 2778,
+      "output_tokens": 145
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives a dated forecast with summary, min/max temperature, rain probability, and names Open-Meteo as the source, matching the reference; the cited excerpt is empty so the values can't be verified against it, but they are plausible and attributed as the task allows.",
+      "input_tokens": 968,
+      "output_tokens": 107
+    },
+    {
+      "id": "S03",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer gives the correct net total, the Pix amount already paid, and the card amounts scheduled for 2026-12-15, which is two business days after the sale. It also cites the receiving plan rule, but it presents only the Same Day option without mentioning the 2-business-day and 30-day options. It also does not say that the 2026-12-15 date is two business days, and the Same Day plan is not shown to apply to this merchant, so the answer could mislead. The seeded-data figures match the reference, and the plan rule is supported by the excerpt.",
+      "input_tokens": 1865,
+      "output_tokens": 197
+    },
+    {
+      "id": "S04",
+      "correctness": 2,
+      "groundedness": 5,
+      "reason": "The answer is a bare 'could not confirm' that omits the key facts (linking a receiving account in the app, Get Conta as a free digital account) though it vaguely matches the point that sources don't state plainly; it makes no unsupported claims.",
+      "input_tokens": 894,
+      "output_tokens": 101
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers the key facts (T-1988-A offline since 18:40, ADQ 1-84, the Function 25 / password / Function 46 / test sale steps, other machine online); the date '2026-12-12', the wifi/4G connection types and the machine model names plausibly come from seeded data not shown, and the reference's 'yesterday' is consistent with it, so only slight uncertainty remains about those details.",
+      "input_tokens": 1351,
+      "output_tokens": 157
+    },
+    {
+      "id": "S06",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer covers the app, automatic vs one-time advance, and the fee, but omits the R$ 50 minimum and the explanation of receiving future credit sales earlier, and it does not clearly mention the portal for automatic advance; its claims are mostly supported by the cited excerpts, apart from the cash-flow framing in citation [1], which is weak.",
+      "input_tokens": 2899,
+      "output_tokens": 138
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives the EUR/BRL rate, a timestamp and the named source (AwesomeAPI), which covers all key facts, and the value is plausible; the cited excerpt is empty so the figure cannot be verified against it, but time-varying values are accepted when dated and attributed.",
+      "input_tokens": 883,
+      "output_tokens": 116
+    },
+    {
+      "id": "S08",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer correctly gives the R$ 89,90 sale at 15:12 and the ADQ 1-50 card read error, but it omits the official resolution steps (Function, 38, Initialization, test sale) and adds a confusing line that it could not confirm the error in official sources. Its claims come from the merchant's data in the reference, though the 12/12/2026 date and the 'no declines today' claim are not in the reference.",
+      "input_tokens": 997,
+      "output_tokens": 159
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives up to 48x and notes that the limit depends on the issuer, matching both key facts; the claim that issuers set limits 'according to their credit policies' slightly embellishes the source, which only says the term and rate vary by issuer.",
+      "input_tokens": 1572,
+      "output_tokens": 101
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer confirms that WhatsApp sales work via Payment Link, matching the key facts. Every claim (no website or machine needed, creation via the Getnet Brasil app or Customer Portal, sharing via WhatsApp, SMS or e-mail) is supported by the cited excerpt. It omits the WhatsApp Business discontinuation, which is a minor omission.",
+      "input_tokens": 1642,
+      "output_tokens": 146
+    }
+  ]
+}

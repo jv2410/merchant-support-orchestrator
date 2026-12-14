@@ -1,0 +1,95 @@
+{
+  "run_at": "2026-12-14T11:03:31",
+  "judged_run": "e2e-pass3v3-flash38-gemini-3.8-flash.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v1",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": false,
+  "input_tokens": 21000,
+  "output_tokens": 1287,
+  "mean_correctness": 4.0,
+  "mean_groundedness": 3.9,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 3,
+      "reason": "The answer correctly describes Get Smart features (touchscreen, apps, kiosk mode) and says there is no full comparison, but it omits the rental prices (R$ 79,90 vs R$ 129,90) and the Clássica description; 4G/Wi-Fi/Bluetooth, fast processing and long battery are not in the shown excerpts (the third excerpt is truncated), so those claims are weakly supported.",
+      "input_tokens": 3177,
+      "output_tokens": 161
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives a dated forecast for Porto Alegre with a summary, min/max temperatures and rain probability, and it names Open-Meteo as the source, which matches the key facts. The cited excerpt is empty, so the figures cannot be verified against it, but they are plausible and attributed as the task allows.",
+      "input_tokens": 971,
+      "output_tokens": 123
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches all key facts (R$ 494,23 total, Pix R$ 32,90 paid, R$ 461,33 in 2 business days) and cites the receiving plan rules; the per-type breakdown and the Dec 13/15 dates come from seeded data not shown here, and the '2 business days' plan detail is not visible in the excerpt, so a small portion is not verifiable.",
+      "input_tokens": 1943,
+      "output_tokens": 151
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer covers Get Conta as a free digital account and says the sources don't specify whether an external account can be used, but it omits that the merchant links a receiving account of their choice in the app; the claim of 'own bank, branch, account numbers' is only loosely supported (excerpt says 'própria agência e conta').",
+      "input_tokens": 2283,
+      "output_tokens": 123
+    },
+    {
+      "id": "S05",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer covers the offline Get Smart, ADQ 1-84 and the official steps, but it states the date as December 13, 2026 where the reference says only 'yesterday 18:40' (probably an unsupported or inaccurate date), and it says 'Procurar Redes' is 'Procurar' not 'Procurar' spelled 'Procurar Redes' in a mismatched way, which is minor.",
+      "input_tokens": 2032,
+      "output_tokens": 155
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer covers the core facts (earlier receipt of credit sales, app steps, R$50 minimum, fee), but it omits the portal option and the one-off vs automatic advance modes; the claim that fees can be reviewed in the Customer Portal is not clearly supported by the excerpts.",
+      "input_tokens": 2940,
+      "output_tokens": 118
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives a plausible EUR/BRL rate with a timestamp and names AwesomeAPI as the source, which covers all key facts, and the guidelines say time-varying values are correct when plausible, dated and attributed.",
+      "input_tokens": 884,
+      "output_tokens": 97
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, and the official steps Function, 38, Inicialização, test sale) with no errors; the 'December 13' date and 'no declines today' claim are not verifiable from the reference, a small unsupported detail.",
+      "input_tokens": 2110,
+      "output_tokens": 126
+    },
+    {
+      "id": "S09",
+      "correctness": 1,
+      "groundedness": 2,
+      "reason": "The page clearly states installments of up to 48x, but the answer claims the sources do not specify a maximum, missing the key fact and contradicting the reference; it correctly notes issuer dependence, but the claim about the sources is false and the terminal simulation steps are not shown in the excerpt.",
+      "input_tokens": 1626,
+      "output_tokens": 116
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes, the Payment Link can be shared via WhatsApp, and every detail (creation via app or portal, secure checkout, no website or card machine needed) is supported by the cited excerpts; it omits only the WhatsApp Business discontinuation context, which is minor.",
+      "input_tokens": 3034,
+      "output_tokens": 117
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "run_at": "2026-12-14T11:03:06",
+  "judged_run": "e2e-pass3v3-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v1",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 17306,
+  "output_tokens": 1171,
+  "mean_correctness": 4.3,
+  "mean_groundedness": 4.3,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 3,
+      "reason": "The answer describes Get Smart features correctly but omits the rental prices (R$ 79,90 vs R$ 129,90) and gives no actual comparison or Clássica description, while saying only the currency converter is shared; the Smart feature claims come from a citation [3] that is not in the excerpts shown, so they are only partly supported.",
+      "input_tokens": 2571,
+      "output_tokens": 131
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives a dated forecast for Porto Alegre with summary, min/max temperatures, rain probability and names Open-Meteo as the source, matching the reference; the values cannot be verified against the empty cited excerpt, but they are plausible and attributed.",
+      "input_tokens": 952,
+      "output_tokens": 108
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives the correct total (R$ 494,23), the Pix amount already paid (R$ 32,90), and the card sales scheduled for 15/12 (44,88+116,22+300,23=461,33), and it cites the receiving plan rules; the 'same day' details are supported by the excerpt, but the per-method breakdown comes from seeded data not shown, so it is only mostly verifiable.",
+      "input_tokens": 1895,
+      "output_tokens": 154
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer correctly says the sources do not explicitly state whether a bank account is required, and it notes that the app shows the account enabled for Pix. It omits Get Conta, the free digital account that can receive sales, and it does not say plainly that the merchant links a receiving account. Its claim about current, savings and prepaid accounts cites [3], which is not among the excerpts shown, so that part is only partly supported.",
+      "input_tokens": 2294,
+      "output_tokens": 154
+    },
+    {
+      "id": "S05",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer covers the key facts (Get Smart T-1988-A offline, ADQ 1-84, official steps and Wi-Fi setup); it says the last connection was 13/12/2026 at 18:40 where the reference says 'yesterday', which is consistent. The detail that the other machine is online 'via 4G' and the exact date are not in the reference, so one claim is unsupported.",
+      "input_tokens": 2083,
+      "output_tokens": 149
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers early receipt of credit sales, the app flow, the R$50 minimum and the fee, but omits the portal option and the one-off versus automatic advance distinction; all claims are supported by the cited excerpts.",
+      "input_tokens": 2228,
+      "output_tokens": 95
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate, a timestamp and the named source (AwesomeAPI), as the reference requires; the value is plausible and attributed, so it is acceptable for a time-varying figure and nothing appears invented.",
+      "input_tokens": 884,
+      "output_tokens": 101
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer covers all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, and the official steps) and matches the cited page; the only unsupported detail is the specific date '13/12/2026', which is not in the reference or excerpt.",
+      "input_tokens": 1246,
+      "output_tokens": 109
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate depend on the card issuer, matching both key facts and the cited page excerpt.",
+      "input_tokens": 1571,
+      "output_tokens": 70
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes, the Payment Link can be shared via WhatsApp, matching the key facts, and every claim is supported by the cited page; it omits only the WhatsApp Business discontinuation context, which is not a key fact.",
+      "input_tokens": 1582,
+      "output_tokens": 100
+    }
+  ]
+}
