@@ -1,8 +1,9 @@
-"""Agreement between two LLM judges, scenario by scenario, and between judges and the
-manual labels (evals/manual_labels.csv, written blind for the answers of eval run 3).
+"""Agreement between two LLM judges, scenario by scenario, and between the judges and the
+human labels of pass3v4 run 1 (evals/manual_labels_pass3v4.csv: AI-drafted pre-fill reviewed
+and corrected by the author; single labeller, not blind).
 
   uv run python -m evals.judge_compare A.json B.json   # judge A vs judge B on the same run
-  make agreement                                       # run-3 judges (judge-v2) vs the human labels
+  make agreement                                       # both judges of pass3v4 run 1 vs humans
 """
 
 import csv
@@ -12,7 +13,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS = ("correctness", "groundedness")
-CALIBRATED_PROMPT = "judge-v2"  # run 3 judged with it on cited page excerpts (no recording)
+LABELS = ROOT / "evals/manual_labels_pass3v4.csv"
+JUDGES = [  # the same answers (pass3v4 run 1), judge prompt judge-v2, passages + tool results
+    ROOT
+    / "evals/results"
+    / f"judge-e2e-pass3v4-gemini-3.5-flash-lite-by-{m}-passages-tools-2026-12-14.json"
+    for m in ("claude-sonnet-5-5", "gemini-3.8-flash")
+]
 
 
 def scores(judge_file: Path) -> dict[str, dict]:
@@ -45,8 +52,8 @@ def compare(a_file: Path, b_file: Path) -> dict:
     }
 
 
-def human_labels() -> dict[str, dict]:
-    rows = csv.DictReader((ROOT / "evals/manual_labels.csv").open(encoding="utf-8"))
+def human_labels(path: Path = LABELS) -> dict[str, dict]:
+    rows = csv.DictReader(path.open(encoding="utf-8"))
     return {r["id"]: r for r in rows if r["correctness"].strip() and r["groundedness"].strip()}
 
 
@@ -62,11 +69,15 @@ def main() -> None:
         return
     labels = human_labels()
     if not labels:
-        sys.exit("evals/manual_labels.csv has no labels yet: fill it blind (evals/LABELING.md).")
-    for judge_file in sorted((ROOT / "evals/results").glob("judge-e2e-run3-*.json")):
-        if json.loads(judge_file.read_text()).get("judge_prompt") != CALIBRATED_PROMPT:
-            continue  # older judge prompts are history
-        print(judge_file.name, json.dumps(against_humans(judge_file, labels)))
+        sys.exit(f"{LABELS.name} has no labels.")
+    result = {
+        "labels": LABELS.name,
+        "n_labelled": len(labels),
+        "judges": {f.name: against_humans(f, labels) for f in JUDGES},
+    }
+    out = ROOT / "evals/results/agreement-human-vs-judges-pass3v4-run1.json"
+    out.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result, indent=2), f"\nsaved {out}")
 
 
 if __name__ == "__main__":
