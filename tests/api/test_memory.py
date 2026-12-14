@@ -63,8 +63,8 @@ def test_failed_request_is_stored_masked_not_as_blocked(db_path, monkeypatch):
     # Make the degraded graph fail too, so both graphs fail.
     real_build = main_module.build_graph
 
-    def failing_build(deps, checkpointer=None, **kwargs):
-        graph = real_build(deps, checkpointer, **kwargs)
+    def failing_build(deps, **kwargs):
+        graph = real_build(deps, **kwargs)
         if deps.llm is None:
 
             class Broken:

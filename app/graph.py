@@ -95,7 +95,7 @@ def after_verifier(state: GraphState) -> str:
     return "escalation" if state.get("escalate_reason") else "knowledge"
 
 
-def build_graph(deps: Deps, checkpointer=None, on_node=None):
+def build_graph(deps: Deps, on_node=None):
     g = StateGraph(GraphState)
     g.add_node("guard", traced("guard", guard_node, on_node))
     g.add_node("router", traced("router", lambda s: router.route(s, deps), on_node))
@@ -121,4 +121,4 @@ def build_graph(deps: Deps, checkpointer=None, on_node=None):
     )
     g.add_edge("escalation", "synthesizer")
     g.add_edge("synthesizer", END)
-    return g.compile(checkpointer=checkpointer)
+    return g.compile()
