@@ -47,7 +47,7 @@ Measured with `python -m evals.retrieval_eval` on the 15 eval cases with expecte
 
 ## 2026-12-13 · Human handoff design (T17)
 
-The plan proposed LangGraph `interrupt()` with a SQLite checkpointer. The reviewer flagged the risks (node re-run on resume, a new merchant message in an interrupted thread is not a resume, async checkpointer). Implemented instead: the graph run ends at the escalation node; the pause is the conversation status (`awaiting_operator`) plus a persistent, idempotent ticket. While paused, `/chat` runs no agent and appends the masked message to the conversation; `POST /operator/tickets/{id}/reply` delivers the reply and reopens the conversation. Same behavior for AC-H1/AC-H2, fewer moving parts, state visible in plain tables. Escalation triggers: router intent `human`, fraud/chargeback words, router confidence < 0.4, verifier rejecting twice.
+The plan proposed LangGraph `interrupt()` with a SQLite checkpointer. The independent spec reviewer (an agent that read only the spec, before implementation) flagged the risks (node re-run on resume, a new merchant message in an interrupted thread is not a resume, async checkpointer). Implemented instead: the graph run ends at the escalation node; the pause is the conversation status (`awaiting_operator`) plus a persistent, idempotent ticket. While paused, `/chat` runs no agent and appends the masked message to the conversation; `POST /operator/tickets/{id}/reply` delivers the reply and reopens the conversation. Same behavior for AC-H1/AC-H2, fewer moving parts, state visible in plain tables. Escalation triggers: router intent `human`, fraud/chargeback words, router confidence < 0.4, verifier rejecting twice.
 
 ## 2026-12-13 · End-to-end evaluation with Gemini (T20)
 
@@ -68,7 +68,7 @@ Run 2 (`e2e-run2-…`): **32/37 = 0.865**, challenge 7/10. Run 3 (`e2e-run3-…-
 - Variance is the main open issue: S08 passed in run 2 and failed in run 3 (Knowledge said "could not confirm" for the ADQ 1-50 page); S01 passed the code checks in run 3 with a weak answer. Code-graded checks do not measure answer quality; next steps are pass^3 and a calibrated LLM judge.
 - Clean-clone test: a `--no-cache` build first failed on a PyPI download timeout inside Colima (network); `UV_HTTP_TIMEOUT=120` added; the rebuild from the final commit passed, and `make demo` answered all 10 scenarios in degraded mode (no key) and in full mode (key).
 
-## 2026-12-13 · After the rigorous review (G)
+## 2026-12-13 · After an internal code review
 
 - Fixed with failing-first tests: follow-up lost the error code when a tool ran twice (S08 run 3 — a bug, previously misread as variance); operator turns sent with an invalid role (resumed conversations fell to degraded mode); history now reaches Knowledge and the Synthesizer; guard on normalized text with wider patterns and CNPJ/e-mail/phone masking; tool batch capped at 4; escalation keeps Support's answer; Knowledge refusal detected by code (offers a human); router plan respected in both directions.
 - Held-out retrieval with the router's rewrite: recall@5 1.00, MRR 1.00 (glossary path: 0.875 / 0.646).
