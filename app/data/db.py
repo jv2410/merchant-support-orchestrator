@@ -109,6 +109,7 @@ def init_db(db_path: str) -> None:
         conn.executescript(SCHEMA)
         _add_column(conn, "tickets", "claimed_by", "TEXT")
         _add_column(conn, "tickets", "reply_delivered_at", "TEXT")
+        _add_column(conn, "tickets", "answered_by", "TEXT")
 
 
 def _add_column(conn, table: str, column: str, decl: str) -> None:

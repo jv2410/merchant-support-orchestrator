@@ -294,12 +294,12 @@ def create_app(
         found = repository.ticket(db_path, ticket_id)
         if not found:
             raise HTTPException(status_code=404, detail="ticket_not_found")
-        # Atomic: a second reply, or a reply by someone other than the claimer, gets 409.
-        if not repository.answer_ticket(db_path, ticket_id, body.operator):
-            raise HTTPException(status_code=409, detail="ticket_not_answerable")
+        # One transaction; a second reply, or one by someone other than the claimer, gets 409.
         now = datetime.now(UTC).isoformat(timespec="seconds")
-        repository.add_message(db_path, found["conversation_id"], "operator", body.message, now)
-        repository.set_conversation_status(db_path, found["conversation_id"], "open")
+        if not repository.answer_ticket(
+            db_path, ticket_id, body.operator, found["conversation_id"], body.message, now
+        ):
+            raise HTTPException(status_code=409, detail="ticket_not_answerable")
         return {"ticket_id": ticket_id, "status": "answered"}
 
     @app.post("/operator/tickets/{ticket_id}/claim")

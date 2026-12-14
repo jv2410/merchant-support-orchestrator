@@ -246,15 +246,33 @@ def claim_ticket(db_path: str, ticket_id: str, operator: str) -> bool:
         return cur.rowcount == 1
 
 
-def answer_ticket(db_path: str, ticket_id: str, operator: str | None) -> bool:
-    """Atomic answer: succeeds once, and only for the claiming operator if it was claimed."""
+def _insert_operator_message(conn, conversation_id: str, text: str, now: str) -> None:
+    conn.execute(
+        "INSERT INTO messages (conversation_id, role, content, created_at)"
+        " VALUES (?, 'operator', ?, ?)",
+        (conversation_id, text, now),
+    )
+
+
+def answer_ticket(
+    db_path: str, ticket_id: str, operator: str | None, conversation_id: str, text: str, now: str
+) -> bool:
+    """One transaction: mark the ticket answered (once, and only by the claimer if it was
+    claimed), record who answered, store the reply and reopen the conversation."""
     with connect(db_path) as conn:
         cur = conn.execute(
-            "UPDATE tickets SET status = 'answered' WHERE ticket_id = ?"
+            "UPDATE tickets SET status = 'answered', answered_by = ? WHERE ticket_id = ?"
             " AND status = 'awaiting_operator' AND (claimed_by IS NULL OR claimed_by = ?)",
-            (ticket_id, operator),
+            (operator or "operator", ticket_id, operator),
         )
-        return cur.rowcount == 1
+        if cur.rowcount != 1:
+            return False
+        _insert_operator_message(conn, conversation_id, text, now)
+        conn.execute(
+            "UPDATE conversations SET status = 'open' WHERE conversation_id = ?",
+            (conversation_id,),
+        )
+        return True
 
 
 def take_undelivered_reply(db_path: str, conversation_id: str, now: str) -> dict | None:

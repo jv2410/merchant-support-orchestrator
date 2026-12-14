@@ -173,3 +173,39 @@ def test_operator_reply_is_delivered_once_on_the_next_chat(db_path):
     assert first["operator_reply"]["text"] == "Protocolo 777 aberto."
     assert first["operator_reply"]["at"]
     assert ask()["operator_reply"] is None  # delivered once
+
+
+def test_reply_records_who_answered_and_is_one_transaction(db_path, monkeypatch):
+    import sqlite3
+
+    from app.data import repository
+
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, cid = _ticket(client, llm)
+    ok = client.post(
+        f"/operator/tickets/{tid}/reply",
+        headers=OPERATOR,
+        json={"message": "Feito.", "operator": "carla"},
+    )
+    assert ok.status_code == 200
+    with sqlite3.connect(db_path) as conn:
+        assert (
+            conn.execute("select answered_by from tickets where ticket_id=?", (tid,)).fetchone()[0]
+            == "carla"
+        )
+
+    # If writing the message fails, the ticket must not end up answered (single transaction).
+    tid2, cid2 = _ticket(client, llm)
+    monkeypatch.setattr(
+        repository,
+        "_insert_operator_message",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("disk full")),
+    )
+    try:
+        client.post(f"/operator/tickets/{tid2}/reply", headers=OPERATOR, json={"message": "Feito."})
+    except RuntimeError:
+        pass
+    with sqlite3.connect(db_path) as conn:
+        status = conn.execute("select status from tickets where ticket_id=?", (tid2,)).fetchone()
+    assert status[0] == "awaiting_operator"
