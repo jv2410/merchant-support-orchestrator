@@ -1,0 +1,150 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "pass_at_1": 0.9,
+  "dataset": "evals/dataset.jsonl",
+  "repeat": 3,
+  "env": {},
+  "fingerprint": "809ca3258dd4c411",
+  "dataset_sha": "beb7eaaea6a9e3d4",
+  "runs": [
+    {
+      "S01": {
+        "passed": false,
+        "answer": "The Get Smart is Getnet's intelligent card machine ideal for mobile service in-store, at the counter, or on the street, offering a large touch screen, stable connection (4G, WiFi, or Bluetooth), fast processing, integrated apps, and long-lasting battery [3]. Both the Get Smart and the Get Clássica are valid for the currency converter feature that offers cashback on each transaction and accepts Visa and Mastercard in debit and credit for foreign tourists [2]. The provided sources do not cover any other specific features, technical specifications, or prices of the Get Clássica."
+      },
+      "S02": {
+        "passed": true,
+        "answer": "Tomorrow in Porto Alegre, the weather forecast is a thunderstorm with a minimum temperature of 21.7°C and a maximum of 28.4°C, along with an 88% probability of precipitation. \n\nSource: Open-Meteo (open-meteo.com), 2026-12-15."
+      },
+      "S03": {
+        "passed": true,
+        "answer": "For yesterday's sales (13/12/2026), your total net amount is R$ 494,23, where Pix (R$ 32,90) was already paid on 13/12/2026 and card sales (R$ 461,33 total) are scheduled to be deposited on 15/12/2026. When a deposit is made depends on your chosen plano de recebimento reduzido, which can be the same day (for physical/presence sales made up to 9h PM via credit, installments, or voucher), in 2 business days, or in 30 days [1]. The official sources do not state the standard receipt deadlines outside of the reduced plan, nor do they cover details for transactions submitted to security analyses, which may take up to 24 hours [1]."
+      },
+      "S04": {
+        "passed": true,
+        "answer": "You can use the Pix Getnet solution independently of which bank is linked to receive your sales [4]. You can also open a Get Conta, which is a free digital account that provides a bank number, agency, and account for your transactions and sales settlements [3, 6]."
+      },
+      "S05": {
+        "passed": true,
+        "answer": "Your card machine **T-1988-A** (model Get Smart, connected via Wi-Fi) is currently **offline** and was last seen on 2026-12-13 at 18:40, with error code **ADQ 1-84**, while your other machine (**T-1988-B**) is online and working normally. To fix connection error ADQ 1-84 due to signal fluctuation on your card machine, you can perform a sequence of steps directly on the device [1]. Follow this procedure on your Getnet card machine:\n- Click the Function key and enter the number 25 (the screen will turn green) [1].\n- Enter the Operator Password (the screen will turn green again) [1].\n- Select Function 46 (the screen will turn green once more) [1].\n- Make a test sale [1]."
+      },
+      "S06": {
+        "passed": true,
+        "answer": "Receivables advance allows you to receive the money from your credit card sales (cash or installments) before the original scheduled date, in exchange for a fee charged by the financial institution [1]. \n\nTo proceed with this, use the **Getnet Brasil** app (available for Android and iOS) to check available amounts, simulate costs, and request the advance [2, 5]. Open the app, go to the \"Serviços\" menu, select \"Antecipação de Vendas\", choose your registered bank account, review the simulation details (such as values, brands, and rates), and enter your password to confirm [5]. Note that the minimum amount for antecipation is R$50.00 [5]."
+      },
+      "S07": {
+        "passed": true,
+        "answer": "The euro exchange rate is 6.2067 as of 2026-12-14 11:55:44 according to AwesomeAPI (economia.awesomeapi.com.br)."
+      },
+      "S08": {
+        "passed": true,
+        "answer": "Yesterday, on 13/12/2026 at 15:12, your credit card sale (1 installment) of R$ 89,90 on machine T-1988-A was declined with code **ADQ 1-50** (card read error). You can resolve the Erro ADQ 1-50 reading error by performing an initialization on your card machine [1]. To fix this, click the Function key, enter the number 38 (the screen will turn green to confirm), select the \"Inicialização\" option (the screen will turn green again to confirm), and then run a test sale [1]."
+      },
+      "S09": {
+        "passed": true,
+        "answer": "With the crediário you can offer your customer up to 48 installments [1]. To check if the crediário is enabled for your establishment, you can use the Aplicativo Getnet Brasil (by going to Meu negócio > Taxas e modalidades > Cartões) or the Portal do Cliente [2]. The sources do not state the maximum term and interest rate details beyond noting they vary according to the card issuer [1]."
+      },
+      "S10": {
+        "passed": true,
+        "answer": "Yes, you can sell through WhatsApp by sending a Link de Pagamento [1]. \n\nTo start, you can create and configure your Link de Pagamento using the Getnet Brasil app or the Portal do Cliente Getnet, and then share it with your customer via WhatsApp [1]."
+      }
+    },
+    {
+      "S01": {
+        "passed": true,
+        "answer": "The sources do not provide a direct comparison between the Get Clássica and the Get Smart, but they mention both devices in the context of specific features [2]. \n\nRegarding what the sources state about each item:\n- **Get Smart**: It is described as Getnet's smart machine, ideal for mobile service in-store, at the counter, or on the street, featuring a large touch screen, stable connection (4G, WiFi, or Bluetooth), fast processing, integrated apps, and long-lasting battery [3]. It comes with system apps like Payment, Getstore, and Configurar [1], supports a kiosk mode that turns it into a self-service system [1], and is compatible with the currency converter for foreign cards (Visa and Mastercard in debit and credit at sight) which also offers cashback per transaction [2].\n- **Get Clássica**: The sources mention it only as being compatible with the currency converter for foreign tourists (accepting Visa and Mastercard debit and credit at sight) and offering cashback per transaction [2].\n\nThe sources do not cover pricing, technical specifications, or other features of the Get Clássica."
+      },
+      "S02": {
+        "passed": true,
+        "answer": "Tomorrow in Porto Alegre, the weather forecast is a thunderstorm with a minimum temperature of 21.7°C and a maximum temperature of 28.4°C, along with an 88% probability of precipitation (source: Open-Meteo, 2026-12-15)."
+      },
+      "S03": {
+        "passed": true,
+        "answer": "For your sales from yesterday (13/12/2026), the total net amount is R$ 494,23. The Pix payment of R$ 32,90 was already paid on 13/12/2026, while the debit (R$ 44,88), credit (R$ 116,22), and credit 3x (R$ 300,23) amounts are scheduled to be deposited on 15/12/2026. \n\nAccording to Getnet's official guidance, when your money is deposited depends on your contracted receiving plan [1]. Under the Plano de Recebimento Reduzido (such as \"Receba no mesmo dia\"), on-site sales made up to 9 PM are deposited automatically on the same day, while other options include receiving in 2 business days or 30 days [1]. Additionally, some transactions may be subject to security analyses, fraud prevention, or internal procedures, resulting in a liquidation period of up to 24 hours [1]."
+      },
+      "S04": {
+        "passed": true,
+        "answer": "You can receive your Pix sales by linking your preferred bank or by using Get Conta [1, 4, 5]. \n\nTo get started, you can open a Get Conta digitally on the Getnet website or link your preferred bank account through the Getnet Brasil app or Portal Minha Conta [1, 5]."
+      },
+      "S05": {
+        "passed": true,
+        "answer": "Your Get Smart machine (ID: T-1988-A), connected via Wi-Fi, is currently offline and was last seen on 13/12/2026 at 18:40 with the error code ADQ 1-84, while your Get Clássica machine (ID: T-1988-B) is online and working normally. You can resolve connection error ADQ 1-84 on your card machine by following a specific sequence of steps on the device [1]. To fix it, click the Function key, enter the number 25, enter the Operator Password, select Function 46, and then make a test sale [1]."
+      },
+      "S06": {
+        "passed": true,
+        "answer": "Receivables advance (antecipação) allows you to access the money from your credit card sales—whether made in a single payment or in installments—before the original scheduled date, subject to a fee [1, 2, 3]. \n\nYou can request this by logging into the Getnet Brasil app, going to the \"Serviços\" menu, and selecting \"Antecipação de Vendas\" to choose your bank account, simulate the costs, check the rates and flags, and confirm your request with your password [6]. \n\nThe sources do not state the exact percentage of the advance fee."
+      },
+      "S07": {
+        "passed": true,
+        "answer": "The EUR/BRL exchange rate is 6.2003 as of 2026-12-14 12:05:44, according to AwesomeAPI (economia.awesomeapi.com.br)."
+      },
+      "S08": {
+        "passed": true,
+        "answer": "On December 13, 2026, at 15:12, a credit card transaction for R$ 89,90 on terminal T-1988-A was declined with error code ADQ 1-50 (card read error). There are no declined transactions recorded for today (December 14, 2026); if you are experiencing a new decline today, please provide the error code. According to official guidance, error ADQ 1-50 is a reading error [1, 3]. To resolve it, click the Function key, enter the number 38 until the screen turns green to confirm, select the Initialization option until the screen turns green again to confirm, and then perform a test sale [1]."
+      },
+      "S09": {
+        "passed": true,
+        "answer": "You can offer your customer installments in up to 48x using the crediário [1]. To check if the crediário is enabled for your establishment, you can access the Getnet app (under Meu negócio > Taxas e modalidades > Cartões) or the Portal do Cliente [2]."
+      },
+      "S10": {
+        "passed": true,
+        "answer": "Yes, you can sell through WhatsApp by using the Link de Pagamento [1], [4]. You can create the link through the app Getnet Brasil or Portal do Cliente Getnet [1] and share it via WhatsApp [1], [4]."
+      }
+    },
+    {
+      "S01": {
+        "passed": true,
+        "answer": "The Get Clássica and Get Smart are both Getnet card machines that qualify for free rental with monthly revenues above R$ 40,000 per month, or above R$ 80,000 per month [2]. \n\nFor the Get Smart specifically, it is the smart machine from Getnet featuring a large touch screen, stable connection (4G, WiFi, or Bluetooth), fast processing, integrated apps via Getstore, and long battery life, making it ideal for mobile service in-store, at the counter, or on the street [1, 5]. Both the Get Smart and Get Clássica support the currency converter feature for international tourists using Visa and Mastercard debit and credit [4]. \n\nThe provided sources do not detail the specific features, screen size, or technical specifications of the Get Clássica."
+      },
+      "S02": {
+        "passed": true,
+        "answer": "The weather forecast in Porto Alegre tomorrow, December 15, 2026, is a thunderstorm with a minimum temperature of 21.7°C, a maximum temperature of 28.4°C, and an 88% probability of precipitation, according to Open-Meteo (open-meteo.com)."
+      },
+      "S03": {
+        "passed": true,
+        "answer": "For yesterday's sales (13/12), your total net amount is R$ 494,23, with Pix of R$ 32,90 already deposited on 13/12. Your card sales totaling R$ 461,33 (Debit R$ 44,88, Credit 1x R$ 116,22, and Credit 3x R$ 300,23) are expected to be deposited on 15/12/2026. Official guidance states that deposit timelines depend on the receiving plan you have contracted with Getnet, such as the Plano de Recebimento Reduzido which offers options like receiving on the same day, in 2 business days, or in 30 days [1]. You can check your fees, products, and services by using the App Getnet or the Portal Minha Conta [2]. The sources do not specify the standard deposit timeline if you are not on a reduced receiving plan."
+      },
+      "S04": {
+        "passed": true,
+        "answer": "You can receive your sales via Pix by linking a preferred bank account or by using Get Conta [1, 4, 5]. \n\nTo get started, you can use the Getnet Brasil App or Portal Minha Conta to contract the Pix Getnet solution and manage your linked accounts [5]. \n\nThe provided sources do not specify whether having a traditional bank account is strictly mandatory if you do not use Get Conta."
+      },
+      "S05": {
+        "passed": true,
+        "answer": "Your Get Smart machine (ID: T-1988-A, connected via wifi) is currently offline and was last seen on 13/12/2026 at 18:40 with the error code ADQ 1-84, while your Get Clássica machine (ID: T-1988-B, connected via 4G) is online and working properly. You can resolve connection oscillation on your card machine by following the steps for error ADQ 1-84 [1]. To fix this, click the Function key, enter 25 (the screen will turn green), enter the Operator Password (the screen will turn green again), select Function 46 (the screen will turn green once more), and then make a test sale [1]. You can also configure your Wi-Fi by accessing the Wi-Fi option on the home screen, searching for available networks, choosing your network, and entering the Wi-Fi password [2]."
+      },
+      "S06": {
+        "passed": true,
+        "answer": "Receivables advance allows you to receive the money from your credit sales (either one-time or in installments) before the original scheduled date, subject to an anticipation fee [1, 2, 3]. \n\nTo do this, you can use the Getnet Brasil app (available for Android and iOS) by logging in, going to the \"Serviços\" menu, selecting \"Antecipação de Vendas\", choosing your registered bank account, reviewing the simulation, and confirming with your password [1, 6]. The minimum amount for anticipation is R$50.00 [6]."
+      },
+      "S07": {
+        "passed": true,
+        "answer": "The euro exchange rate is 6.2003 BRL as of 2026-12-14 12:05:44, according to AwesomeAPI (economia.awesomeapi.com.br)."
+      },
+      "S08": {
+        "passed": true,
+        "answer": "Yesterday (13/12/2026) at 15:12, a credit card sale of R$ 89,90 on terminal T-1988-A was declined with error code ADQ 1-50, which is a card read error. To resolve the Erro ADQ 1-50 reading error, click the Function key, enter the number 38, select the Initialization option until the screen turns green to confirm the action, and then run a test sale [1]. If you are referring to a different transaction, please let me know the details or the error code shown on the machine."
+      },
+      "S09": {
+        "passed": true,
+        "answer": "You can split a sale into up to 48 installments using the crediário [1]. To check if the crediário is enabled for your business, you can use the Aplicativo Getnet Brasil (by going to Meu negócio > Taxas e modalidades > Cartões) or the Portal do Cliente [2]. The sources do not specify the exact maximum term or interest rates that apply to each individual card issuer beyond stating that they vary [1]."
+      },
+      "S10": {
+        "passed": true,
+        "answer": "Yes, you can sell through WhatsApp using Getnet's Link de Pagamento. \n\nTo get started, you can create your payment link through the app Getnet Brasil or Portal do Cliente Getnet, and then share it via WhatsApp or any other digital channel [1, 2, 4]."
+      }
+    }
+  ]
+}

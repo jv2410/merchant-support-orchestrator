@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T12:22:20",
+  "judged_run": "e2e-pass3v4-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 38636,
+  "output_tokens": 1107,
+  "mean_correctness": 4.3,
+  "mean_groundedness": 4.8,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 5,
+      "reason": "The answer describes Get Smart features correctly, but it omits the rental prices (R$ 79,90 vs R$ 129,90) and gives no real contrast with the Clássica. It does not state that no direct comparison exists. Every claim it makes is supported by the retrieved passages.",
+      "input_tokens": 4519,
+      "output_tokens": 115
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports the summary, min/max temperatures, precipitation probability, date and source exactly as returned by the weather tool, with no invented values.",
+      "input_tokens": 1144,
+      "output_tokens": 70
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer matches all key facts (R$ 494,23 total, Pix R$ 32,90 paid, R$ 461,33 scheduled for 15/12, and the reduced plan options of same day, 2 business days or 30 days). One small unsupported detail: it says the 15/12 date is 2 business days without noting this, and the card sum R$ 461,33 is correct (44,88+116,22+300,23). It also says that 'the official sources do not state standard deadlines', which is grounded.",
+      "input_tokens": 5551,
+      "output_tokens": 183
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "It covers Get Conta as a free digital account and that Pix works regardless of the linked bank, but it never says a receiving account must be linked, nor that the sources don't plainly say whether a bank account is required; claims are supported by passages [3],[4],[6].",
+      "input_tokens": 4896,
+      "output_tokens": 107
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches the reference facts (T-1988-A offline since 2026-12-13 18:40, error ADQ 1-84, other machine online, and the Function 25 / operator password / Function 46 / test sale steps), and every claim is supported by the tool results and retrieved passage; omitting the Wi-Fi configuration option is only a minor gap.",
+      "input_tokens": 3392,
+      "output_tokens": 138
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer covers receiving credit sales early, the app steps, the R$50 minimum and the fee, but it omits the portal and the automatic advance option; every claim is supported by the passages.",
+      "input_tokens": 4531,
+      "output_tokens": 83
+    },
+    {
+      "id": "S07",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer gives the rate, timestamp and source exactly as returned by the tool; it omits the currency pair (EUR/BRL) in the wording, a minor omission, but all values match the tool result.",
+      "input_tokens": 1027,
+      "output_tokens": 87
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches all key facts (R$ 89,90 at 15:12 on T-1988-A, ADQ 1-50 card read error, Function > 38 > Inicialização > test sale), and every claim is supported by the tool result and passage [1].",
+      "input_tokens": 3668,
+      "output_tokens": 105
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate vary by card issuer, matching both key facts; the app and portal path for checking enablement is supported by passage [2].",
+      "input_tokens": 4922,
+      "output_tokens": 82
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer says yes, you can sell via WhatsApp with the Payment Link, which matches the key facts, and its claims about creating the link in the Getnet Brasil app or Portal do Cliente and sharing it via WhatsApp are supported by passage [1]. It omits the WhatsApp Business discontinuation context, but that is not a key fact.",
+      "input_tokens": 4986,
+      "output_tokens": 137
+    }
+  ]
+}

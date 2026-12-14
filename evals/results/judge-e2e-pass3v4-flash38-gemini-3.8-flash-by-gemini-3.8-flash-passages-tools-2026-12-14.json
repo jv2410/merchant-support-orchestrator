@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T12:23:58",
+  "judged_run": "e2e-pass3v4-flash38-gemini-3.8-flash.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": true,
+  "input_tokens": 23092,
+  "output_tokens": 458,
+  "mean_correctness": 4.8,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant accurately explains the features of the Get Smart and the differing sales thresholds for rental exemption, but omits the baseline monthly rental prices.",
+      "input_tokens": 2740,
+      "output_tokens": 48
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all required forecast details from the tool results, including the date, temperatures, precipitation chance, and source attribution.",
+      "input_tokens": 572,
+      "output_tokens": 46
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the specific net amounts and deposit dates from the merchant's data and correctly explains the official receiving plan rules based on the provided evidence.",
+      "input_tokens": 3643,
+      "output_tokens": 51
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant covers Get Conta and managing the registered Pix account in the app, but incorrectly claims the sources don't specify whether an external bank account can be registered.",
+      "input_tokens": 2750,
+      "output_tokens": 52
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant correctly identifies the offline Get Smart terminal, its specific error code (ADQ 1-84), and provides the full troubleshooting and Wi-Fi configuration steps supported by the evidence.",
+      "input_tokens": 2126,
+      "output_tokens": 59
+    },
+    {
+      "id": "S06",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately covers all key facts and is completely grounded in the provided sources.",
+      "input_tokens": 2396,
+      "output_tokens": 36
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provided the exchange rate, timestamp, and source from the tool result.",
+      "input_tokens": 512,
+      "output_tokens": 37
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identified the declined transaction details and provided the correct official troubleshooting steps, fully supported by the provided data.",
+      "input_tokens": 2383,
+      "output_tokens": 43
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly states that installments can go up to 48x depending on the card issuer's policies, fully grounded in the retrieved sources.",
+      "input_tokens": 3169,
+      "output_tokens": 50
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and accurately answers the question, fully supported by the provided evidence.",
+      "input_tokens": 2801,
+      "output_tokens": 36
+    }
+  ]
+}
