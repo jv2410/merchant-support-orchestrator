@@ -1,0 +1,71 @@
+{
+  "run_at": "2026-12-14T02:58:27",
+  "judged_run": "e2e-pass3v2-gemini-3.5-flash-lite.json",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v1",
+  "same_family_as_generator": true,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 4.8,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately detailed the features of the Get Smart, but missed the rental pricing details for both machines."
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a dated, attributed weather forecast for tomorrow with temperatures and conditions matching the required criteria."
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately addresses all key facts from the reference and is well-grounded in the provided excerpts and context."
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant mentions Get Conta and correctly notes what the sources lack, but omits the fact that merchants can link an account of their choice via the Getnet app."
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline machine, the specific error code, and provides the complete, well-grounded official troubleshooting steps."
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately explains receivables advance, fees, and the R$ 50 minimum via the app, but misses mentioning the portal and the automatic advance option."
+    },
+    {
+      "id": "S07",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "The assistant provides the exchange rate with a source and timestamp, though the future date is questionable and the specific rate is not verified within the cited excerpts."
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covered all key facts and provided steps fully supported by the reference answer and cited sources."
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant's answer accurately covers all key facts from the reference and is fully supported by the cited excerpt."
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly answers the question confirming sales can be made via WhatsApp using the Payment Link, fully grounded in the provided sources."
+    }
+  ]
+}

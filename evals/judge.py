@@ -52,7 +52,9 @@ def judge(run_file: Path) -> dict:
     model = os.getenv("JUDGE_MODEL", "gemini-3.8-flash")
     client = OpenAICompatClient([ProviderConfig(base.name, base.api_key, model)])
     version, prompt = _prompt()
-    run = {c["id"]: c for c in json.loads(run_file.read_text())["cases"]}
+    data = json.loads(run_file.read_text())
+    data = data["runs"][0] if "runs" in data else data  # pass^k file: judge its first run
+    run = {c["id"]: c for c in data["cases"]}
     refs = {
         json.loads(line)["id"]: json.loads(line)
         for line in (ROOT / "evals/references.jsonl").open(encoding="utf-8")

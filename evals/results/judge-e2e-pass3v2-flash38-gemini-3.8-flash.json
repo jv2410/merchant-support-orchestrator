@@ -1,0 +1,71 @@
+{
+  "run_at": "2026-12-14T02:58:58",
+  "judged_run": "e2e-pass3v2-flash38-gemini-3.8-flash.json",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v1",
+  "same_family_as_generator": true,
+  "mean_correctness": 4.7,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The answer accurately describes the Get Smart features and notes the lack of comparison details in the sources, but it omits the key rental pricing differences between the two machines."
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a dated, attributed, and plausible weather forecast covering all key facts required by the reference."
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covers all key facts from the reference and bases all additional details on the cited excerpts."
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant correctly mentions the need for an account and Get Conta, but claims the sources do not state whether an external bank can be used, whereas the merchant can link a bank of their choice."
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the merchant's offline machine and error code, and provides the complete official troubleshooting steps supported by the reference and excerpts."
+    },
+    {
+      "id": "S06",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covers all the key facts from the reference and cited excerpts with full grounding."
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a plausible EUR/BRL rate, includes a timestamp, and attributes the source appropriately as required for time-varying data."
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately covers all key facts from the reference answer and provides fully grounded step-by-step instructions from the cited documentation."
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant's answer accurately and completely covers all key facts and is fully supported by the cited excerpts."
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly answers the question, covers the key facts, and all details are completely supported by the provided excerpts."
+    }
+  ]
+}
