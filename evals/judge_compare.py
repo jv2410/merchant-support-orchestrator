@@ -2,7 +2,7 @@
 manual labels (evals/manual_labels.csv, written blind for the answers of eval run 3).
 
   uv run python -m evals.judge_compare A.json B.json   # judge A vs judge B on the same run
-  make agreement                                       # every judge of run 3 vs the human labels
+  make agreement                                       # run-3 judges (judge-v2) vs the human labels
 """
 
 import csv
@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS = ("correctness", "groundedness")
+CALIBRATED_PROMPT = "judge-v2"  # run 3 judged with it on cited page excerpts (no recording)
 
 
 def scores(judge_file: Path) -> dict[str, dict]:
@@ -63,6 +64,8 @@ def main() -> None:
     if not labels:
         sys.exit("evals/manual_labels.csv has no labels yet: fill it blind (evals/LABELING.md).")
     for judge_file in sorted((ROOT / "evals/results").glob("judge-e2e-run3-*.json")):
+        if json.loads(judge_file.read_text()).get("judge_prompt") != CALIBRATED_PROMPT:
+            continue  # older judge prompts are history
         print(judge_file.name, json.dumps(against_humans(judge_file, labels)))
 
 

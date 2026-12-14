@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:28:32",
+  "judged_run": "e2e-run3-gemini-3.5-flash-lite-verifier-v2.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "cited-excerpts",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": true,
+  "input_tokens": 8892,
+  "output_tokens": 479,
+  "mean_correctness": 3.9,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 1,
+      "groundedness": 5,
+      "reason": "The assistant improperly claims the information is not available when key facts distinguishing the two terminals exist in the official documentation.",
+      "input_tokens": 1868,
+      "output_tokens": 42
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides a dated, attributed, and plausible weather forecast covering temperatures, conditions, and precipitation probability as requested.",
+      "input_tokens": 474,
+      "output_tokens": 43
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides the total net sales, the exact breakdown by payment method and expected deposit date, and correctly cites the official receiving plan rules.",
+      "input_tokens": 1081,
+      "output_tokens": 49
+    },
+    {
+      "id": "S04",
+      "correctness": 1,
+      "groundedness": 5,
+      "reason": "The assistant stated it could not confirm the information even though the details about linking an account and Get Conta exist in the official sources.",
+      "input_tokens": 425,
+      "output_tokens": 46
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the merchant's offline machine and error code, and provides the exact official troubleshooting steps supported by the evidence.",
+      "input_tokens": 778,
+      "output_tokens": 46
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately describes the advance modalities, the app/portal channels, and the applicable fee based on the sources, but it misses mentioning credit sales specifically and the R$ 50 minimum amount.",
+      "input_tokens": 1596,
+      "output_tokens": 60
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides the EUR/BRL rate along with a specific timestamp and named source, fully meeting the criteria for time-sensitive exchange rate queries.",
+      "input_tokens": 427,
+      "output_tokens": 50
+    },
+    {
+      "id": "S08",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant correctly identified the declined transaction details and error code, but failed to provide the official troubleshooting steps for resolving error ADQ 1-50.",
+      "input_tokens": 544,
+      "output_tokens": 51
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant correctly states that crediário allows up to 48 installments and that limits depend on the card issuer, both fully supported by the reference and excerpts.",
+      "input_tokens": 857,
+      "output_tokens": 53
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and accurately answers the question and all details are fully supported by the provided text.",
+      "input_tokens": 842,
+      "output_tokens": 39
+    }
+  ]
+}

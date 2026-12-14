@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T11:27:57",
+  "judged_run": "e2e-run3-gemini-3.5-flash-lite-verifier-v2.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "cited-excerpts",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 16419,
+  "output_tokens": 1413,
+  "mean_correctness": 3.6,
+  "mean_groundedness": 3.9,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 2,
+      "groundedness": 3,
+      "reason": "The answer says the sources have no comparison and gives none of the key facts (R$ 79,90 vs R$ 129,90 rental, Smart's touch screen, apps and 4G/Wi-Fi/Bluetooth), although the page excerpt does show R$ 79,90 in a rental-discount context. It is partly grounded, since the currency converter claim is supported, but the claim about 'certain monthly billing thresholds' is only loosely supported by the excerpt.",
+      "input_tokens": 2835,
+      "output_tokens": 177
+    },
+    {
+      "id": "S02",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer gives a dated forecast with summary, min/max temperature, precipitation chance and names Open-Meteo, matching the key facts; but no tool output is shown to verify the values or that 2026-12-14 is tomorrow, so I cannot fully confirm it.",
+      "input_tokens": 1025,
+      "output_tokens": 111
+    },
+    {
+      "id": "S03",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer gives the correct net total, the Pix amount already paid, and the card sales scheduled for 2026-12-15 (the 2-business-day date). The card items (44,88 + 116,22 + 300,23) sum to 461,33, so they are consistent. It cites the receiving-plan rule, but only the Same Day option; it omits the 2-business-day and 30-day options, and it does not state the 2-business-day timing explicitly. It also implies the Same Day plan might apply to this merchant without saying that the scheduled dates show it does not. The data figures come from tool results and the plan details match the cited page, so the answer is mostly grounded; the implied applicability is a minor unsupported point.",
+      "input_tokens": 1922,
+      "output_tokens": 249
+    },
+    {
+      "id": "S04",
+      "correctness": 2,
+      "groundedness": 4,
+      "reason": "The answer only says it could not confirm the point, so it omits the key facts (linking a receiving account in the app, Get Conta as a free digital account) even though they exist in the sources; it is grounded because it makes no unsupported claims, though it does not state what the sources say.",
+      "input_tokens": 951,
+      "output_tokens": 108
+    },
+    {
+      "id": "S05",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer matches the key facts (T-1988-A offline since 18:40, ADQ 1-84, the Function 25/46 steps, the other machine online), but it omits the Wi-Fi check and adds some unsupported details such as the 2026-12-12 date, 'Get Clássica' and '4G', which are likely from tool data not shown, plus a slight embellishment ('until the screen turns green').",
+      "input_tokens": 1408,
+      "output_tokens": 155
+    },
+    {
+      "id": "S06",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer covers the app, the one-off and automatic options, and the fee, but omits the R$ 50 minimum and the core definition (receiving future credit sales earlier); it also doesn't mention the portal for automatic advance. Its claims are supported by the cited excerpts, though the claim that the app helps 'keep your cash flow up to date' rests only on a loosely related blog excerpt.",
+      "input_tokens": 2956,
+      "output_tokens": 150
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives the EUR/BRL rate, a timestamp and the named source (AwesomeAPI), which covers all key facts; no tool output was shown to confirm the exact value, but the cited source is plausible and attributed.",
+      "input_tokens": 940,
+      "output_tokens": 97
+    },
+    {
+      "id": "S08",
+      "correctness": 3,
+      "groundedness": 3,
+      "reason": "The answer correctly gives the R$ 89,90 decline at 15:12 on T-1988-A with code ADQ 1-50 (card read error), but omits the official resolution steps (Function, 38, Initialization, test sale) and adds a confusing line that it could not confirm this in official sources. The transaction details match the reference, but the dates and 'no declines today' claim have no evidence shown here, and no tool results or pages are provided.",
+      "input_tokens": 1054,
+      "output_tokens": 164
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer states up to 48x and that the limit depends on the issuer, matching both key facts; the page says the maximum term and interest vary by issuer, though 'according to their credit policies' is a slight embellishment not in the excerpt.",
+      "input_tokens": 1629,
+      "output_tokens": 98
+    },
+    {
+      "id": "S10",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes and that the Payment Link can be shared via WhatsApp, and every claim matches the cited page. It omits that the former WhatsApp Business payments were discontinued in favor of the Payment Link, which is a minor omission.",
+      "input_tokens": 1699,
+      "output_tokens": 104
+    }
+  ]
+}

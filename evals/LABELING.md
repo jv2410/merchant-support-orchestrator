@@ -18,4 +18,4 @@ Then run:
 make agreement
 ```
 
-It prints, for each judge of run 3 (Gemini and Claude), per score, exact agreement, agreement within ±1 and the mean absolute error between the judge and the human labels. Partially filled rows are skipped.
+It prints, for both judges of run 3 (Gemini and Claude, judge prompt `judge-v2`, shown the cited page excerpts like you), per score, exact agreement, agreement within ±1 and the mean absolute error between the judge and the human labels. Partially filled rows are skipped.

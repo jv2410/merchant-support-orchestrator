@@ -1,0 +1,88 @@
+{
+  "a": "judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2-by-gemini-3.8-flash-cited-judge-v2-2026-12-14.json",
+  "b": "judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2-by-claude-sonnet-5-5-cited-judge-v2-2026-12-14.json",
+  "correctness": {
+    "n": 10,
+    "exact": 0.3,
+    "within_1": 1.0,
+    "mae": 0.7
+  },
+  "groundedness": {
+    "n": 10,
+    "exact": 0.1,
+    "within_1": 0.8,
+    "mae": 1.1
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness_a": 1,
+      "groundedness_a": 5,
+      "correctness_b": 2,
+      "groundedness_b": 3
+    },
+    {
+      "id": "S02",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 4,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S03",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 4,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S04",
+      "correctness_a": 1,
+      "groundedness_a": 5,
+      "correctness_b": 2,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S05",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 4,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S06",
+      "correctness_a": 4,
+      "groundedness_a": 5,
+      "correctness_b": 3,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S07",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S08",
+      "correctness_a": 3,
+      "groundedness_a": 5,
+      "correctness_b": 3,
+      "groundedness_b": 3
+    },
+    {
+      "id": "S09",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 5,
+      "groundedness_b": 4
+    },
+    {
+      "id": "S10",
+      "correctness_a": 5,
+      "groundedness_a": 5,
+      "correctness_b": 4,
+      "groundedness_b": 5
+    }
+  ]
+}

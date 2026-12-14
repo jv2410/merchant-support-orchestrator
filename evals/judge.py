@@ -201,10 +201,17 @@ def main() -> None:
         Path(args.run) if args.run else runs[-1], evidence=evidence, protocol=args.protocol
     )
     name = f"judge-{result['judged_run'].removesuffix('.json')}"
-    if result["judge_model"] != DEFAULT_MODELS["gemini"] or args.protocol != "cited-excerpts":
-        name += f"-by-{result['judge_model']}"  # the first gemini judge files keep their names
+    legacy = (result["judge_model"], args.protocol, result["judge_prompt"]) == (
+        DEFAULT_MODELS["gemini"],
+        "cited-excerpts",
+        "judge-v1",
+    )
+    if not legacy:  # the first gemini judge files keep their names; nothing is overwritten
+        name += f"-by-{result['judge_model']}"
         if args.protocol != "cited-excerpts":
             name += f"-{args.protocol.replace('+', '-')}"
+        if result["judge_prompt"] != "judge-v1":
+            name += f"-cited-{result['judge_prompt']}" if args.protocol == "cited-excerpts" else ""
         name += f"-{result['run_at'][:10]}"
     out = ROOT / f"evals/results/{name}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
