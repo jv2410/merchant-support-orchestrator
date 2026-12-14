@@ -123,7 +123,10 @@ def create_app(
                 repository.close_action(db_path, proposal["id"], "cancelled")
                 answer, route = "Ok, I cancelled that request.", "cancelled_action"
             if verdict:
-                repository.add_message(db_path, conversation_id, "user", req.message, now)
+                from app.agents.guard import mask_pii
+
+                # Same rule as every other turn: memory never keeps raw PII.
+                repository.add_message(db_path, conversation_id, "user", mask_pii(req.message), now)
                 repository.add_message(db_path, conversation_id, "assistant", answer, now)
                 return ChatResponse(
                     answer=answer,

@@ -93,5 +93,42 @@ def test_only_explicit_words_confirm():
     assert confirmation_of("Sim, confirmo.") == "confirm"
     assert confirmation_of("yes") == "confirm"
     assert confirmation_of("Não, cancela") == "deny"
-    for vague in ("ok, e quando cai?", "pode ser depois", "hmm", "quanto custa a taxa?"):
+    for vague in (
+        "ok, e quando cai?",
+        "pode ser depois",
+        "hmm",
+        "quanto custa a taxa?",
+        "sim, mas qual a taxa antes?",
+        "yes but what is the fee",
+    ):
         assert confirmation_of(vague) is None, vague
+
+
+def test_proposal_shows_the_fee_and_the_same_day_cannot_be_advanced_twice(db_path):
+    llm, client = setup(db_path)
+    ask_for_advance(llm)
+    first = chat(client, "Can I advance yesterday's sales?")
+    assert "fee" in first["pending_action"]["summary"].lower()
+    assert "R$" in first["pending_action"]["summary"]
+    chat(client, "sim", first["conversation_id"])
+    assert advances(db_path) == 1
+
+    from app.tools.support_tools import run_tool
+
+    again = run_tool(
+        "request_receivables_advance",
+        {"sale_date": "yesterday"},
+        merchant_id="cliente1988",
+        db_path=db_path,
+        conversation_id="other",
+    )
+    assert again["status"] == "already_advanced" and advances(db_path) == 1
+
+
+def test_confirmation_message_is_stored_masked(db_path):
+    llm, client = setup(db_path)
+    ask_for_advance(llm)
+    cid = chat(client, "Can I advance yesterday's sales?")["conversation_id"]
+    chat(client, "não, meu CPF é 529.982.247-25", cid)
+    history = client.get(f"/conversations/{cid}", headers=KEY).json()["messages"]
+    assert not any("529.982.247-25" in m["content"] for m in history)

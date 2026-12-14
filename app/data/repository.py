@@ -214,3 +214,12 @@ def record_advance(
             " created_at) VALUES (?, ?, ?, ?, ?)",
             (merchant_id, sale_date, net, action_id, now),
         )
+
+
+def advance_exists(db_path: str, merchant_id: str, sale_date: str) -> bool:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM advance_requests WHERE merchant_id = ? AND sale_date = ?",
+            (merchant_id, sale_date),
+        ).fetchone()
+    return row is not None

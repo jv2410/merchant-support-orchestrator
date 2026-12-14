@@ -174,6 +174,9 @@ def _propose_advance(args, merchant_id, db_path, today, conversation_id, ignored
         return {"error": "sale_date must be 'yesterday', 'today' or YYYY-MM-DD"}
     if not conversation_id:
         return {"error": "advance requests need a conversation"}
+    if repository.advance_exists(db_path, merchant_id, day):
+        # Business idempotency: the same sale day is never advanced twice.
+        return {"status": "already_advanced", "sale_date": day}
     rows = [
         r
         for r in repository.receivables(db_path, merchant_id, day)
@@ -182,9 +185,11 @@ def _propose_advance(args, merchant_id, db_path, today, conversation_id, ignored
     if not rows:
         return {"status": "nothing_to_advance", "sale_date": day}
     net = round(sum(r["net"] for r in rows), 2)
+    gross = round(sum(r["gross"] for r in rows), 2)
     summary = (
-        f"Advance {_brl(net)} of card sales from {day} (scheduled receivables). "
-        "An advance fee applies, per your contract."
+        f"Advance {_brl(net)} of card sales from {day} (scheduled receivables; gross "
+        f"{_brl(gross)} minus the sale fees already applied). The advance fee is set by your "
+        "contract and is deducted from this amount; it is not calculated here."
     )
     repository.propose_action(
         db_path,
@@ -205,18 +210,39 @@ def _propose_advance(args, merchant_id, db_path, today, conversation_id, ignored
     return result
 
 
-CONFIRM_WORDS = {"sim", "yes", "confirmo", "confirm", "confirmar"}  # explicit only
+# Explicit confirmations only: the whole message must be one of these phrases. A question
+# ("sim, mas qual a taxa?") or a condition ("sim, mas só amanhã") is never a confirmation.
+CONFIRM_PHRASES = {
+    "sim",
+    "yes",
+    "confirmo",
+    "confirm",
+    "confirmar",
+    "sim confirmo",
+    "yes confirm",
+    "yes i confirm",
+    "sim eu confirmo",
+    "sim pode",
+    "pode confirmar",
+    "sim por favor",
+    "yes please",
+    "ok confirmo",
+    "confirmado",
+    "confirmed",
+}
 DENY_WORDS = {"nao", "no", "cancela", "cancelar", "cancel"}
 
 
 def confirmation_of(message: str) -> str | None:
-    """'confirm', 'deny' or None. Explicit words only; anything else is not a confirmation."""
+    """'confirm', 'deny' or None. Confirmation is strict (a whole explicit phrase, no question);
+    any deny word cancels, which is the safe direction."""
     from app.agents.guard import normalize
 
-    words = set(normalize(message).replace(",", " ").replace(".", " ").replace("!", " ").split())
-    if words & DENY_WORDS:
+    text = normalize(message)
+    words = re.sub(r"[^\w\s]", " ", text).split()
+    if set(words) & DENY_WORDS:
         return "deny"
-    if words & CONFIRM_WORDS:
+    if "?" not in text and " ".join(words) in CONFIRM_PHRASES:
         return "confirm"
     return None
 
@@ -226,9 +252,12 @@ def execute_pending(db_path: str, action: dict, merchant_id: str) -> str:
     import json
     from datetime import UTC, datetime
 
+    args = json.loads(action["args"])
+    if repository.advance_exists(db_path, merchant_id, args["sale_date"]):
+        repository.close_action(db_path, action["id"], "cancelled")
+        return f"The sales from {args['sale_date']} were already advanced; nothing was done."
     if not repository.close_action(db_path, action["id"], "executed"):
         return "That request was already handled."
-    args = json.loads(action["args"])
     repository.record_advance(
         db_path,
         merchant_id,
