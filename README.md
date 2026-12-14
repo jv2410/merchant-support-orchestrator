@@ -340,9 +340,21 @@ Files: [`e2e-pass3v4-gemini-3.5-flash-lite.json`](evals/results/), [`e2e-pass3v4
 | S09 crediário installments | 3/3 | 3/3 | 3/3 | 2/3 | 11/12 |
 | S02, S03, S05, S07, S08, S10 | 3/3 each | 3/3 each | 3/3 each | 3/3 each | 12/12 each |
 
-No Claude column: the app's OpenAI-compatible client sends `temperature=0` and `response_format: json_object`, and Anthropic's compatible endpoint rejects both for `claude-sonnet-5-5` (HTTP 400, checked with one call each). Supporting it needs a provider adapter, which was not written for this delivery; Claude is used only as the judge (official SDK, about US$ 0.005 per judged answer).
+### Model choice
 
-Reading: the stronger model is not clearly better here (8/10 vs 7/10, inside the noise; both judges score it about the same or slightly lower) and costs 2.3× more with about 4× the latency. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
+Measured on the same 10 challenge scenarios × 3 runs, current code (knowledge-v6), judge `claude-sonnet-5-5` seeing passages + tool results; costs from the tokens each provider reported ([`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json)):
+
+| Model | pass^3 | Claude judge correctness / groundedness | p50 / p95 | USD per question (paid-tier price) | Status |
+|---|---|---|---|---|---|
+| **`gemini-3.5-flash-lite`** | **9/10** | 4.3 / 4.8 | 3.6 s / 5.4 s | 0.0029 | **default** (free tier: 500 requests/day) |
+| `gemini-3.8-flash` | 10/10 | 4.4 / 4.5 | 18.8 s / 43.8 s | 0.0067 | measured, not default |
+| `gemini-4-hydrogen` | — | — | — | — | **not measured**: every Gemini call with this key returned HTTP 402 (billing) from about 13:00 on 2026-12-14, for every model |
+| `claude-sonnet-5-5` as the answering model | — | — | — | — | **not measured**: the app's OpenAI-compatible client sends `temperature=0` and `response_format: json_object`, and Anthropic's compatible endpoint rejects both (HTTP 400, one call each). Claude is used only as the judge (official SDK, about US$ 0.009 per judged answer with passages + tool results) |
+
+Rule written before measuring a new model: it becomes the default only if it is not worse than `gemini-3.5-flash-lite` on pass^3, p50 latency and cost per question **at the same time**; otherwise it stays a column. When to switch: set `LLM_MODEL=gemini-3.8-flash` when a wrong or incomplete answer costs more than waiting about 5× longer and paying about 2.3× more per question; keep the default for chat-speed answers and the free tier.
+
+
+Reading: the stronger model passes one more scenario (10/10 vs 9/10, inside the ±2 noise), its Claude-judge scores are mixed (correctness 4.4 vs 4.3, groundedness 4.5 vs 4.8), and it costs 2.3× more with about 5× the p50 latency. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
 
 What changed from the leaky-prompt pass^3 (7/10 with S06 0/3): S06 now passes 11 of 12 runs because the router writes the help pages' wording ("antecipação de **vendas**", not "de recebíveis"; the right page went from 6th to 1st in an offline retrieval check). The Knowledge prompt now answers a yes/no question from what the passages show; S04 still fails most runs (the answer names Get Conta but misses expected facts). Both fixes were diagnosed on the 10 challenge scenarios, so these scenarios are a tuning set for them; the sealed set and the held-out retrieval set were not used and were not re-run.
 
