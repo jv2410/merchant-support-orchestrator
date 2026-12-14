@@ -160,6 +160,9 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 152 | 17:28 | 1236 | fix | `acb3514` fix(evals): lint in judge.py and no second replay command in the README (gate) |
 | 153 | 17:32 | 1241 | fix | `8b7be42` fix(answers): an error code is never explained without its official page or the merchant's data |
 | 154 | 17:33 | 1241 | tests | `4e7db6c` test(evals): 10 new two-intent cases for the second-plan-step ablation, committed before any run |
+| 155 | 17:39 | 1248 | tests | `76376d3` test(rag): stable seed for the fake embedder (hash() changed between processes and made a test flaky) |
+| 156 | 17:39 | 1248 | tests | `7922eeb` test(evals): second-plan-step ablation on 10 new cases x 3 runs (9/10 with, 0/10 without); fresh2 39/49 |
+| 157 | 17:52 | 1260 | setup | `059d263` chore: the repository is now jv2410/merchant-support-orchestrator |
 
 This commit and later ones follow the table; run the script for the full list.
 

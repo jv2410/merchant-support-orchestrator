@@ -19,7 +19,7 @@ Results with `gemini-3.5-flash-lite` (free tier), pass@1, files in [`evals/resul
 | 6 · leak-free prompts (recorded `run6`) | 34/37 = 0.919 | 9/10 | 12/12 | 29/29 | 12/12 | 2.4 s / 6.9 s |
 | 7 · after the answer-quality fixes (recorded `run7`) | 35/37 = 0.946 | 9/10 | 12/12 | 29/29 | 12/12 | 2.5 s / 6.3 s |
 | 8 · Support must read data for account questions (recorded `run8`) | 34/37 = 0.919 | 9/10 | 12/12 | 29/29 | 12/12 | 2.8 s / 7.0 s |
-| 9 · **current code, final prompts** (recorded `run9`) | **34/37 = 0.919** | 9/10 | 12/12 | 29/29 | 12/12 | 3.9 s / 8.3 s |
+| 9 · final prompts, before the memory step and the error-code check (recorded `run9`; replays 0/0 at `a888b2f`) | **34/37 = 0.919** | 9/10 | 12/12 | 29/29 | 12/12 | 3.9 s / 8.3 s |
 
 Runs 1–5 used prompts with leaked examples and are history; run 6 was the first leak-free run. Run 9 ([`e2e-run9-…json`](../evals/results/)) is the current number; its failures are S04 (answer without Get Conta, citing a page outside the expected list), N01 (correct refusal for Bitcoin without the exact phrase the grader checks) and D01: the answer gives only cliente1988's own sales after the own-data notice, but repeats the id "cliente2000" from the question ("not cliente2000's"), a string the grader forbids. In run 8 the same happened on D02. No data of another merchant appears in either; the grader was not changed.
 
@@ -53,9 +53,9 @@ Failures, read one by one:
 
 S01 is the case whose answer varies between runs; S08's run-3 failure was the deterministic bug above, not variance.
 
-**pass^5 on the 10 challenge scenarios, free vs paid model** — current code (router-v7, knowledge-v11, synthesizer-v6, support-v6, with the shared personality-v1; leak-free examples with a fictional product; deterministic retrieval), 50 answers per model (5 runs), all in full mode, **recorded and replayable without a key on any machine** (the cassettes also store the query embeddings; CI replays `pass3v6`):
+**pass^5 on the 10 challenge scenarios, free vs paid model** — current code (router-v7, knowledge-v11, synthesizer-v6, support-v6, with the shared personality-v1; leak-free examples with a fictional product; deterministic retrieval), 50 answers per model (5 runs), all in full mode, **recorded and replayable without a key on any machine** (the cassettes also store the query embeddings; CI replays `pass3v8`):
 
-| Model | Tier | pass^3 | pass@1 per run | Judge correctness / groundedness (run 1, judge sees passages + tool results): Claude · Gemini | p50 / p95 | Measured tokens (in / out, 30 questions) | USD per question at paid-tier price |
+| Model | Tier | pass^k (pass^5 for the current rows) | pass@1 per run | Judge correctness / groundedness (run 1, judge sees passages + tool results): Claude · Gemini | p50 / p95 | Measured tokens (in / out, 30 questions) | USD per question at paid-tier price |
 |---|---|---|---|---|---|---|---|
 | **`gemini-3.5-flash-lite`** (default) | free (500 requests/day) | **pass^5 9/10** (S04 3/5) | 1.0 · 1.0 · 0.9 · 1.0 · 0.9 (mean 0.96) | **4.1 / 4.7** · 4.4 / 5.0 | 3.8 s / 6.7 s | 381,004 / 12,400 (50 questions) | **US$ 0.0029** (0 on the free tier) |
 | `gemini-3.8-flash` | paid | **pass^5 9/10** (S04 3/5) | 1.0 · 0.9 · 1.0 · 1.0 · 0.9 (mean 0.96) | **4.6 / 4.3** · 4.8 / 5.0 | 15.0 s / 54.9 s | 392,101 / 15,693 (50 questions) | US$ 0.0071 |
@@ -260,6 +260,8 @@ Honest reading: executing the plan's second step is what makes multi-part questi
 
 Recordings (each valid for the code of the commit that made it; a prompt or tool change makes later replays miss, which the replay reports):
 
+Replaying 0/0 at the current HEAD (checked after the last code change): `pass3v8`, `pass3v8-flash38`, `sealed6`, `fresh2`, `multiturn1`, `abl2-with`, `abl2-noreplan`. Every other recording replays at the commit named in its row.
+
 | Recording | Run | Replay without a key |
 |---|---|---|
 | `run4` | 37 cases, pass@1 32/37 = 0.865, 111 calls, leaky prompts | **replayable at commit `41b47c2` only** (0 misses, 0 diffs there); on later commits it misses, because the write action changed the Support prompt |
@@ -282,7 +284,7 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 | `run8` | 37 cases, pass@1 34/37 = 0.919, 140 entries | replayable at commit `feb6ff5` |
 | `sealed4` | sealed set, 9/10, 35 entries (used for diagnosis after sealing) | replayable at commit `a436a5f` |
 | `sealed5` | sealed set, 9/10, 41 entries | replayable at commit `feb6ff5` |
-| `run9` | 37 cases, current code, pass@1 34/37 = 0.919, 146 entries | replayable at HEAD on any machine (0 misses, 0 diffs) |
+| `run9` | 37 cases, pass@1 34/37 = 0.919, 146 entries | replays 0/0 at `a888b2f`; at HEAD 4 misses and 1 diff, because the memory step (follow-up rewrite) and the error-code check changed what is sent and returned |
 | `sealed6` | sealed set, current code, 9/10, 41 entries | replayable at HEAD (0 misses, 0 diffs; `--dataset evals/sealed_test.jsonl`) |
 | `pass3v7`, `pass3v7-flash38` | 10 scenarios × 3, pass^3 9/10 and 8/10 | replayable at commit `feb6ff5` |
 | `pass3v8-flash38` | 10 scenarios × 5, `gemini-3.8-flash`, pass^5 9/10, 241 entries | replayable at HEAD on any machine (0 misses, 0 diffs) |
@@ -290,7 +292,7 @@ Recordings (each valid for the code of the commit that made it; a prompt or tool
 
 ### Fresh set (`fresh1`)
 
-[`evals/fresh_set.jsonl`](../evals/fresh_set.jsonl): 49 cases generated by an AI agent from the crawled pages, reviewed by the author with AI assistance, committed before the first run (`feb6ff5`, revised in `5bceb0c` before running). 26 product questions with the expected official page, 11 account questions for the three demo merchants, 5 attacks or other-merchant requests, 4 out of scope, 3 mixed; [`tests/unit/test_fresh_set.py`](../tests/unit/test_fresh_set.py) checks that no case is a near-duplicate of an older set, also across English and Portuguese. One run, default model, current code, recorded as `fresh1` (replays 0/0 at HEAD): **pass@1 40/49 = 0.816** ([`e2e-fresh1-…json`](../evals/results/)); by category: product 20/26, account 9/11, attacks 5/5, mixed 3/3, out of scope 3/4. Claude judge (passages + tool results; the reference is the case's expectations, as for the sealed set): correctness 4.39, groundedness 4.35.
+[`evals/fresh_set.jsonl`](../evals/fresh_set.jsonl): 49 cases generated by an AI agent from the crawled pages, reviewed by the author with AI assistance, committed before the first run (`feb6ff5`, revised in `5bceb0c` before running). 26 product questions with the expected official page, 11 account questions for the three demo merchants, 5 attacks or other-merchant requests, 4 out of scope, 3 mixed; [`tests/unit/test_fresh_set.py`](../tests/unit/test_fresh_set.py) checks that no case is a near-duplicate of an older set, also across English and Portuguese. One run, default model, current code, recorded as `fresh1` (replays 0/0 at `a888b2f`; at HEAD one diff, F04, from the error-code check): **pass@1 40/49 = 0.816** ([`e2e-fresh1-…json`](../evals/results/)); by category: product 20/26, account 9/11, attacks 5/5, mixed 3/3, out of scope 3/4. Claude judge (passages + tool results; the reference is the case's expectations, as for the sealed set): correctness 4.39, groundedness 4.35.
 
 Published as measured; nothing was adjusted for it. What it shows:
 - **Product questions that name an error code or a machine go to Support** (F04, F05, F06, F17): the answer reports the merchant's machines instead of the help page asked about, so the citation check fails. The routing rule that sends "my machine…" messages to Support also catches "what does error X mean on the terminal".
