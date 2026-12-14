@@ -145,6 +145,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 137 | 15:18 | 1107 | build | `9c6ed52` feat(prompts): the Personality step of the challenge diagram: one shared voice (personality.md) |
 | 138 | 15:19 | 1107 | build | `7ba081e` feat(ops): Grafana dashboard for the /metrics counters (deploy/grafana-dashboard.json) |
 | 139 | 15:37 | 1126 | tests | `a436a5f` test(evals): re-record after the answer-quality fixes: pass^3 9/10 free, 8/10 paid; run7 35/37; sealed4 9/10 |
+| 140 | 15:41 | 1129 | fix | `86f1cd6` fix(support): an account question is never answered without reading the account data |
 
 This commit and later ones follow the table; run the script for the full list.
 
