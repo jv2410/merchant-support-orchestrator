@@ -49,3 +49,14 @@ def test_zero_disables_the_limit(db_path, monkeypatch):
         for _ in range(5)
     }
     assert codes == {200}
+
+
+def test_failed_auth_attempts_are_limited_per_ip(db_path, monkeypatch):
+    monkeypatch.setenv("AUTH_FAIL_PER_MIN", "2")
+    client = TestClient(create_app(db_path=db_path, retriever=StubRetriever([])))
+    body = {"message": "hi", "user_id": "cliente1988"}
+    codes = [
+        client.post("/chat", headers={"X-API-Key": f"guess-{i}"}, json=body).status_code
+        for i in range(3)
+    ]
+    assert codes == [401, 401, 429]

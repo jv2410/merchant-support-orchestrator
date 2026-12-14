@@ -6,8 +6,8 @@ import time
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import PlainTextResponse
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from app.agents.common import TEMPLATES, Deps
@@ -111,6 +111,24 @@ def create_app(
         description="Router, Knowledge (RAG + web) and Customer Support agents.",
         version="0.1.0",
     )
+
+    auth_failures = RateLimiter(int(os.getenv("AUTH_FAIL_PER_MIN", "20")))
+
+    @app.middleware("http")
+    async def limit_failed_auth(request: Request, call_next):
+        """Invalid-key attempts are limited per client IP (the per-key limit needs a key)."""
+        ip = request.client.host if request.client else "unknown"
+        blocked, retry_after = auth_failures.blocked(ip)
+        if blocked:
+            return JSONResponse(
+                {"detail": "too_many_failed_auth"},
+                status_code=429,
+                headers={"Retry-After": str(retry_after)},
+            )
+        response = await call_next(request)
+        if response.status_code == 401:
+            auth_failures.check(ip)
+        return response
 
     @app.get("/health")
     def health():
