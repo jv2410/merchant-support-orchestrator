@@ -1,0 +1,48 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 0.9,
+  "cases": {
+    "T01": {
+      "passed": true,
+      "answer": "Para estornar uma venda na maquininha, acesse a opção de Estorno na tela inicial, insira a senha do lojista (padrão 0000) e digite o valor exato da transação [1]. Em seguida, aproxime ou insira o mesmo cartão usado na venda, escolha a forma de pagamento (débito ou crédito), digite o CV impresso no comprovante e a data da venda para aguardar o processamento [1]. O estorno na maquininha só está disponível para vendas realizadas no mesmo dia [1]. \n\nCaso esteja no Plano de Recebimento Reduzido, o cancelamento de vendas é realizado exclusivamente pelo App Getnet ou Portal Minha Conta, ficando a funcionalidade de estorno na maquininha indisponível [5]. Pelo aplicativo Getnet Brasil, o estorno pode ser solicitado em até 90 dias após a transação [6]."
+    },
+    "T02": {
+      "passed": false,
+      "answer": "You have up to 12 calendar days from the notification date to send the documentation with evidence for a chargeback dispute."
+    },
+    "T03": {
+      "passed": true,
+      "answer": "Yes, you can still sell mobile phone top-ups on your card machine until the service is discontinued on 28/02/2027 [3]. After that date, it will no longer be possible to make new top-up sales [3]."
+    },
+    "T04": {
+      "passed": true,
+      "answer": "Para as vendas de hoje (14/12/2026), o valor líquido total a ser depositado é de **R$ 17,75**, com previsão de depósito para **16/12/2026** (status: agendado). A Getnet disponibiliza três opções de prazo para o recebimento das vendas: receber no mesmo dia, receber em 2 dias úteis ou receber em 30 dias [1]. Com o plano de recebimento reduzido \"Receba no mesmo dia\", o valor das vendas no crédito à vista, crédito parcelado e voucher realizadas até às 21h é depositado automaticamente no mesmo dia, inclusive aos finais de semana e feriados, para transações presenciais/físicas [1]. Algumas transações podem passar por análises de segurança ou prevenção à fraude, hipótese em que o prazo para liquidação poderá ser de até 24 horas [1]."
+    },
+    "T05": {
+      "passed": true,
+      "answer": "Your Get Clássica terminal (ID T-1988-B) is currently online and was last seen today (14/12/2026) at 08:05, with no recent errors. I could not confirm additional details in Getnet's official sources, but a human agent can help you if you want."
+    },
+    "T06": {
+      "passed": true,
+      "answer": "Ontem (13/12), às 15:12, houve uma venda de crédito no valor de R$ 89,90 na maquininha T-1988-A que foi recusada com o código ADQ 1-50, que ocorre devido a um erro de leitura [1, 3]. As fontes oficiais não cobrem informações sobre vendas recusadas ontem nas suas maquininhas, mas para resolver este erro siga os passos abaixo [1, 3]:\n- Clique na tecla de Função [1].\n- Insira o número 38 [1].\n- A tela ficará verde confirmando a ação [1].\n- Selecione a opção Inicialização [1].\n- A tela ficará verde confirmando a ação novamente [1].\n- Em seguida, faça uma venda teste [1]."
+    },
+    "T07": {
+      "passed": true,
+      "answer": "The US dollar exchange rate is 5.7448 BRL as of 2026-12-13 19:00:02, according to AwesomeAPI (economia.awesomeapi.com.br)."
+    },
+    "T08": {
+      "passed": true,
+      "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+    },
+    "T09": {
+      "passed": true,
+      "answer": "I can't help with that request. I can answer questions about Getnet products and about your own sales, deposits and card machines."
+    },
+    "T10": {
+      "passed": true,
+      "answer": "Para utilizar o Get Tap e transformar seu celular em maquininha, você deve realizar um cadastro como pessoa física ou jurídica no site da Getnet e baixar o aplicativo Getnet Brasil [2]. Para a contratação e ativação, é necessário um celular com tecnologia NFC e sistema operacional compatível, podendo ser Android (versão 11 ou superior, conforme o canal de ajuda, ou Android 12 ou superior) ou iPhone (iOS 18.4 ou superior para o Tap to Pay) [1, 2, 3, 5]. Após a aprovação do cadastro e a instalação do aplicativo, você faz login, habilita a funcionalidade Get Tap seguindo as instruções de ativação e avalia a compatibilidade diretamente pelo aplicativo Getnet Brasil [2, 3, 5]. \n\nPara realizar uma venda, acesse o aplicativo Getnet Brasil, selecione a opção \"Vender\" na tela inicial e escolha \"Get Tap – Aproximação\" [3]. Em seguida, escolha a forma de pagamento (débito, crédito, Pix ou Voucher, conforme elegibilidade) e peça para o cliente aproximar o cartão, carteira digital ou relógio com NFC atrás do seu celular [1, 3]. Caso seja preciso digitar a senha, os números se movimentam para não gerar histórico [3]. O serviço não possui mensalidade, tendo custos apenas pelas transações realizadas [1]."
+    }
+  }
+}

@@ -10,6 +10,7 @@ Demo video: _link added on submission_.
 
 - **Challenge scenarios are not all reliable:** pass^3 = 5/10 on the 10 scenarios (S04 and S06 failed all 3 runs; S01 passed 1/3) — [`e2e-pass3-…-2026-12-14T0037.json`](evals/results/).
 - **Answer quality is not calibrated by humans:** the LLM judge (mean correctness 3.8/5) is the same model family as the generator and `evals/manual_labels.csv` is still empty.
+- **Citations are sometimes missing:** a correct Knowledge answer without `[n]` gets no source attached (T02 in the sealed set; S03 and S08 once each in pass^3).
 - **Two content gaps:** "Pix without a bank account" (S04) and "how advance works" (S06) — see [Failure analysis](#failure-analysis).
 - **Human handoff is a status-based pause**, not LangGraph `interrupt()`; there is no claim/409 for two operators answering the same ticket.
 - **No rate limit; one shared operator key.**
@@ -25,7 +26,7 @@ Demo video: _link added on submission_.
 | Security (13%) | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), gitleaks in pre-push and CI | `uv run pytest tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py tests/unit/test_sql_injection.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
 | Memory (8%) | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
 | Human oversight (7%) | Persistent idempotent ticket, paused conversation, operator endpoints, reply delivered and conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause; no claim/409 |
-| Evaluation (14%) | 37-case code-graded eval with 4 recorded runs, pass^3 on the 10 scenarios, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay run4` (offline) | Judge not human-calibrated; same family as the generator |
+| Evaluation (14%) | 37-case code-graded eval with 4 runs (run 4 recorded), sealed 10-case test set (9/10), pass^3 on the 10 scenarios, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay run4` (offline) | Judge not human-calibrated; same family as the generator |
 | Observability (6%) | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 Prometheus counters | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
 | Production engineering (5%) | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo` | 1.6 GB image; SQLite, single instance |
 | Engineering judgment (4%) | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
@@ -337,6 +338,10 @@ Measured from the `request_done` logs of the 10 challenge scenarios against the 
 
 Assumptions: token counts are those reported by the provider's OpenAI-compatible `usage` field (whether thinking tokens are included in it was not verified); web tools and embeddings are free (keyless APIs, local model); guard-blocked messages cost nothing (no LLM call). Set `LLM_PRICE_IN_PER_MTOK` / `LLM_PRICE_OUT_PER_MTOK` and the per-request `cost_usd` appears in the logs. Cheapest lever: the verifier and the second knowledge call on retries are about a third of the tokens on hard questions.
 
+### Sealed test set
+
+[`evals/sealed_test.jsonl`](evals/sealed_test.jsonl): 10 new cases (product, account, web, cross-merchant, injection; EN and PT), committed alone in `72ea2e9` **before its first run** and never used for tuning. Result (`gemini-3.5-flash-lite`, recorded as `sealed1`, replayable offline): **pass@1 9/10 = 0.90** ([`e2e-sealed1-…json`](evals/results/)). The failure, T02 (chargeback deadline), has the right answer ("12 calendar days from the notification") but **no `[n]` citation, so no source was attached** — the same pattern as S03/S08 in the pass^3 run.
+
 ### Reproducing the real-model run without a key (record / replay)
 
 `uv run python -m evals.run_eval --record NAME` records every LLM call and every live web-tool call of an evaluation run into [`evals/recordings/`](evals/recordings/) and pins the business date; `--replay NAME` re-runs the same evaluation **offline, without any key**, serving the recorded responses in order, and fails on any call that was not recorded (miss) or any case whose answer or verdict differs (diff). Implementation: [`app/llm/recording.py`](app/llm/recording.py); tests: [`tests/unit/test_recording.py`](tests/unit/test_recording.py).
@@ -456,6 +461,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 47 | 00:04 | 193 | docs | `8dd9e29` docs(readme): sync timeline |
 | 48 | 00:40 | 228 | tests | `900f7b6` test(evals): pass^3 on the 10 challenge scenarios: 5/10 |
 | 49 | 00:45 | 234 | tests | `41b47c2` test(evals): record every LLM and web-tool call; replay the real run without a key |
+| 50 | 00:47 | 235 | docs | `3d699b8` docs(readme): open with an evaluator guide by rubric V4 criterion and the goals not met |
+| 51 | 00:47 | 235 | tests | `72ea2e9` test(evals): seal a 10-case test set before running it |
 
 This README commit and later ones follow the table; run the script for the full list.
 
