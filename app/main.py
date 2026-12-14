@@ -6,6 +6,7 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from app.agents.common import TEMPLATES, Deps
@@ -14,6 +15,7 @@ from app.config import Settings, load_settings
 from app.data import repository
 from app.data.seed import seed
 from app.graph import build_graph
+from app.metrics import Metrics
 from app.observability import estimated_cost_usd, merchant_ref, setup_logging
 from app.prompts import load_prompt
 from app.state import Handoff, Source, Usage
@@ -66,6 +68,7 @@ def create_app(
 
     deps = Deps(llm=llm, retriever=retriever, db_path=db_path, settings=settings)
     graph = build_graph(deps)
+    metrics = Metrics()
     # Same graph without an LLM: used when no key is set or every provider failed (AC-O5).
     degraded_graph = build_graph(
         Deps(llm=None, retriever=retriever, db_path=db_path, settings=settings)
@@ -134,10 +137,18 @@ def create_app(
             log.exception("graph_failed", extra={"trace_id": trace_id})  # no ids, no message
             try:
                 result = degraded_graph.invoke({**state, "mode": "degraded"})
+                metrics.inc("getnet_llm_fallbacks_total")
             except Exception:
                 log.exception("degraded_failed", extra={"trace_id": trace_id})
                 result = {**state, "answer": TEMPLATES["unavailable"], "mode": "degraded"}
         answer, mode = result["answer"], result.get("mode", "full")
+        metrics.inc("getnet_requests_total", mode, key="mode")
+        if result.get("block_reason"):
+            metrics.inc("getnet_blocked_total", result["block_reason"], key="reason")
+        if result.get("handoff"):
+            metrics.inc("getnet_handoffs_total", result["handoff"].reason, key="reason")
+        for tool in result.get("tools_used", []):
+            metrics.inc("getnet_tool_calls_total", tool, key="tool")
         usage = result.get("usage") or Usage()
         log.info(
             "request_done",
@@ -182,6 +193,12 @@ def create_app(
             "status": repository.conversation_status(db_path, conversation_id),
             "messages": repository.messages(db_path, conversation_id),
         }
+
+    @app.get("/metrics", response_class=PlainTextResponse)
+    def prometheus(x_api_key: str | None = Header(default=None)):
+        """Prometheus text format; operator key required (scrape with the X-API-Key header)."""
+        authenticate(db_path, x_api_key, role="operator")
+        return metrics.render()
 
     @app.get("/operator/tickets")
     def list_tickets(x_api_key: str | None = Header(default=None)):

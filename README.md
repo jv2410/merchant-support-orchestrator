@@ -254,7 +254,17 @@ Not done yet: pass^3 on the challenge scenarios (the S01 variance is exactly wha
 
 ## Observability and production monitoring
 
-**Implemented**: one JSON log line per graph node (duration, trace id) and per request (route, tools, block reason, LLM calls, tokens, estimated cost from configured prices, prompt versions, latency, mode), with `merchant_ref` instead of the user id; `trace_id` returned to the client; `security_event` lines for blocked messages and dropped identity arguments; `/health` and `/ready` (reports the mode and index size).
+**Prometheus `/metrics`** (operator key, scrape with the `X-API-Key` header), five counters ([`app/metrics.py`](app/metrics.py), [`tests/api/test_metrics.py`](tests/api/test_metrics.py)):
+
+| Counter | Labels | What it shows |
+|---|---|---|
+| `getnet_requests_total` | `mode` (full, degraded) | Traffic and how much of it ran without the LLM |
+| `getnet_blocked_total` | `reason` (prompt_injection, sql_injection, guard_error) | Attacks stopped by the guard |
+| `getnet_handoffs_total` | `reason` (requested_by_merchant, fraud_or_chargeback, low_confidence, unverified_answer) | Load on human operators and why |
+| `getnet_llm_fallbacks_total` | — | LLM failures absorbed by the degraded graph |
+| `getnet_tool_calls_total` | `tool` | Which merchant data is being read |
+
+**Implemented**: one JSON log line per graph node (duration, trace id) and per request (route, tools, block reason, LLM calls, tokens, estimated cost from configured prices, prompt versions, latency, mode), with `merchant_ref` instead of the user id; `trace_id` returned to the client; `security_event` lines for blocked messages and dropped identity arguments; `/health` and `/ready` (reports the mode and index size); `/metrics` above.
 
 **Proposed for production** (not built here):
 
@@ -345,7 +355,8 @@ The core (retrieval, support tools, web tools, agents, graph and API, Docker) is
 
 ```
 app/
-  main.py            API: /chat, /conversations/{id}, /operator/tickets, /health, /ready
+  main.py            API: /chat, /conversations/{id}, /operator/tickets, /metrics, /health, /ready
+  metrics.py         Prometheus counters
   graph.py           LangGraph wiring
   state.py           typed state and output contracts
   auth.py            API keys and identity check
