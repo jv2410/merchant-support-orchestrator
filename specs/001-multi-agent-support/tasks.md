@@ -23,7 +23,7 @@ Each task closes with evidence (command + output). ACs refer to `spec.md`.
 ## Phase 2: core (tag `core-start` … `core-end`)
 - [x] T06 Retrieval (BM25 on `search_query_pt` + embeddings + RRF) with unit tests
 - [x] T07 Seed SQLite + support tools (receivables, transactions, terminal_status)
-- [ ] T08 Web tools (weather, fx, search) with fallbacks
+- [x] T08 Web tools (weather, fx, search) with fallbacks
 - [ ] T09 Router, Knowledge, Support, Synthesizer + prompts with contracts
 - [ ] T10 LangGraph wiring + `POST /chat` + `/health` `/ready`
 - [ ] T11 Dockerfile (index + model in image) + compose; `docker compose up` answers scenarios 1 and 3
