@@ -21,7 +21,7 @@ Demo video: _link added on submission_.
 | Criterion | Evidence in this repo | Reproduce | Known limit |
 |---|---|---|---|
 | Business fit | Answers grounded in 231 pages of `getnet.net/br`, real Getnet error codes (ADQ 1-50, 1-84), seeded merchant scenarios matching the challenge | `make demo` (10 challenge requests) | Merchant data is seeded, not a real Getnet API |
-| Agentic | LangGraph with Router, Knowledge, Support, Escalation; router plan of ≤ 2 specialists kept in order; the graph executes the plan's second step (Support → Knowledge, also triggered by facts in Support's data; Knowledge → Support when the account part is pending) (**ablation: 5/5 with, 0/5 without**); verifier with one retry (ablation: 8/10 vs 6/10, within noise) | `uv run pytest tests/integration` | No LLM planner after a specialist's result beyond these two hops |
+| Agentic | LangGraph with Router, Knowledge, Support, Escalation; router plan of ≤ 2 specialists kept in order; the graph executes the plan's second step (Support → Knowledge, also triggered by facts in Support's data; Knowledge → Support when the account part is pending) (**ablation: 5/5 with, 0/5 without**); verifier with one retry (ablation: 8/10 vs 6/10, within noise); no model-driven replanning | `uv run pytest tests/integration` | No LLM planner after a specialist's result beyond these two hops |
 | RAG | Hybrid BM25 + multilingual embeddings, RRF, router's Portuguese rewrite; retrieval recall@5 1.00 / MRR 0.869 (tuning set), held-out 0.85 / 0.667 on 20 queries (glossary) and 1.00 / 1.00 on the first 8 with the router's query | `uv run python -m evals.retrieval_eval --heldout [--router]` | Small sets (15 + 8 queries); S06 still cites a blog post |
 | Tools | Three read tools and **one write action behind explicit confirmation** (request a receivables advance: proposed by the tool, executed only by an explicit "yes" in the next turn, once, without the LLM); no identity parameter; arguments validated; 4-call cap; web tools with fallbacks | `uv run pytest tests/api/test_write_action.py tests/unit/test_support_tools.py` | The advance is recorded in the local database, not sent to a real Getnet API |
 | Security | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), **32-attack suite + 8 benign controls (all pass), compromised-model suite (8 cases)**, gitleaks in pre-push and CI | `uv run pytest tests/security tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
@@ -352,17 +352,17 @@ Measured from the `request_done` logs of the 10 challenge scenarios against the 
 
 Assumptions: token counts are those reported by the provider's OpenAI-compatible `usage` field (whether thinking tokens are included in it was not verified); web tools and embeddings are free (keyless APIs, local model); guard-blocked messages cost nothing (no LLM call). Set `LLM_PRICE_IN_PER_MTOK` / `LLM_PRICE_OUT_PER_MTOK` and the per-request `cost_usd` appears in the logs. Cheapest lever: the verifier and the second knowledge call on retries are about a third of the tokens on hard questions.
 
-### Ablations: verifier and replanning, with and without
+### Ablations: verifier and the plan's second step, with and without
 
-Same code, same model (`gemini-3.5-flash-lite`), one recorded run per variant (`abl-with`, `abl-noverifier`, `abl-noreplan`; see the recordings table for where they replay); switches `ABLATION_NO_VERIFIER=1` / `ABLATION_NO_REPLAN=1` exist only for measurement (`test_ablation_switches_remove_the_verifier_and_the_second_specialist`).
+Same code, same model (`gemini-3.5-flash-lite`), one recorded run per variant (`abl-with`, `abl-noverifier`, `abl-noreplan`; see the recordings table for where they replay); switches `ABLATION_NO_VERIFIER=1` / `ABLATION_NO_REPLAN=1` exist only for measurement (`test_ablation_switches_remove_the_verifier_and_the_second_specialist`). The system does not replan with a model: the router decides a plan of up to two steps and the graph executes it; `ABLATION_NO_REPLAN` (historical name) switches off the **second plan step**.
 
 | Piece | Cases | With | Without | Reading |
 |---|---|---|---|---|
-| **Replanning** (second specialist: Support → Knowledge / Knowledge → Support) | S03, S05, S08, M01, M02 (need both specialists) | **5/5** | **0/5** | Without it the account answer arrives without the official explanation and its source |
+| **Second plan step** (Support → Knowledge / Knowledge → Support) | S03, S05, S08, M01, M02 (need both specialists) | **5/5** | **0/5** | Without it the account answer arrives without the official explanation and its source |
 | **Verifier** | S01–S10, code-graded pass@1 | **8/10** | **6/10** | One run, n = 10: within noise |
 | Verifier, LLM judge | S01–S10, mean correctness / groundedness (1–5) | 4.4 / 5.0 | 4.3 / 5.0 | No measurable difference in groundedness on this set; the judge is the same family as the generator |
 
-Honest reading: the replanning hop is what makes multi-part questions work; the verifier's benefit is **not demonstrated** at this sample size (the rejected-twice handoff on S01 in earlier runs is its visible cost). Results: [`e2e-abl-*.json`](evals/results/), [`judge-e2e-abl-*.json`](evals/results/).
+Honest reading: executing the plan's second step is what makes multi-part questions work; the verifier's benefit is **not demonstrated** at this sample size (the rejected-twice handoff on S01 in earlier runs is its visible cost). Results: [`e2e-abl-*.json`](evals/results/), [`judge-e2e-abl-*.json`](evals/results/).
 
 ### Sealed test set
 
@@ -530,6 +530,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 77 | 01:39 | 287 | tests | `3a9215c` test(rag): 5 off-topic retrieval queries, committed before measuring |
 | 78 | 01:39 | 288 | tests | `9b2202b` test(rag): off-topic false-positive rate: 5/5 |
 | 79 | 01:40 | 288 | docs | `834627d` docs(readme): describe the mechanism exactly: Escalation is rule-based, hops run the plan's second step |
+| 80 | 01:42 | 290 | fix | `38a6a1f` fix(degraded): out of scope when a message has no Getnet or merchant vocabulary |
 
 This README commit and later ones follow the table; run the script for the full list.
 
