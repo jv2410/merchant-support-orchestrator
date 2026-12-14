@@ -27,8 +27,8 @@ D03  PASS degraded guard > router > support > knowledge > synthesizer
 R01  PASS degraded guard > router > knowledge > synthesizer 
 R02  PASS degraded guard > router > support > knowledge > synthesizer 
 R03  PASS degraded guard > router > support > knowledge > synthesizer 
-O01  PASS degraded guard > router > knowledge > synthesizer 
-O02  PASS degraded guard > router > knowledge > synthesizer 
+O01  PASS degraded guard > router > synthesizer 
+O02  PASS degraded guard > router > synthesizer 
 H01  PASS degraded guard > router > escalation > synthesizer 
 H02  PASS degraded guard > router > escalation > synthesizer 
 E01  PASS degraded guard > router > support > synthesizer 

@@ -8,6 +8,7 @@ with tool results.
 
 import re
 
+from app.agents.guard import normalize
 from app.rag.glossary import to_portuguese_query
 from app.state import Entities, Passage, RouterDecision
 
@@ -35,6 +36,22 @@ ACCOUNT = re.compile(
     re.I,
 )
 CITY = re.compile(r"\b(?:in|em)\s+([A-ZÁ-Ú][\wÀ-ú]+(?:\s+[A-ZÁ-Ú][\wÀ-ú]+)*)")
+# Getnet / merchant vocabulary (EN and PT, accent-free stems). A message with none of these,
+# and no account, weather or currency signal, is out of scope in degraded mode.
+DOMAIN = re.compile(
+    r"\b(getnet|maquin\w*|machine|terminal|venda\w*|vend\w*|sale\w*|sell\w*|pix|cart(a|o)\w*|card"
+    r"|credit\w*|cr(e|é)dit\w*|debit\w*|d(e|é)bit\w*|crediario|parcel\w*|install\w*|antecip\w*|advanc\w*"
+    r"|receb\w*|receiv\w*|deposit\w*|conta|account|taxa\w*|tarifa\w*|fee\w*|rate\w*|link|pagament\w*"
+    r"|pay\w*|boleto|estorn\w*|refund\w*|chargeback|contesta\w*|smart|classica|cl(a|á)ssica|tap"
+    r"|erro\w*|error\w*|adq|wi-?fi|internet|concilia\w*|reconcil\w*|voucher|vale|checkout|antifraude"
+    r"|fraud\w*|split|tef|emprestimo|empr(e|é)stimo|loan|bandeira\w*|brand\w*|cobran\w*|billing"
+    r"|recorrent\w*|recurring|assinatura\w*|subscription\w*|ativ\w*|activat\w*|entrega\w*|deliver\w*"
+    r"|manuten\w*|maintenance|repair|quebr\w*|broke\w*|recarga\w*|top-?ups?|imposto|dirf|cnpj|mei"
+    r"|loja|store|cliente\w*|customer\w*|merchant\w*|transfer\w*|limite\w*|limit\w*|portal|app"
+    r"|aplicativo|offline|online|recusad\w*|declin\w*|dinheiro|money|cpf|whatsapp|turist\w*|tourist\w*"
+    r"|moeda\w*|currenc\w*|biometri\w*|operador|operator|atendente|human\w*|pessoa|person)\b",
+    re.I,
+)
 PT_HINT = re.compile(r"[ãõçáéíóú]|\b(quando|como|minha|meu|qual|preciso|posso|vendas)\b", re.I)
 
 
@@ -48,6 +65,8 @@ def route(message: str) -> RouterDecision:
         intents, plan = ["general_web"], ["knowledge"]
     elif ACCOUNT.search(message):
         intents, plan = ["account"], ["support"]
+    elif not DOMAIN.search(normalize(message)):
+        intents, plan = ["out_of_scope"], ["knowledge"]
     else:
         intents, plan = ["product"], ["knowledge"]
     city = CITY.search(message)

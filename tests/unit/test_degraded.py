@@ -63,3 +63,37 @@ def test_api_without_key_answers_in_degraded_mode(db_path, monkeypatch):
     ).json()
     assert body["tools_used"] == ["get_transactions"] and "ADQ 1-50" in body["answer"]
     assert body["route"] == ["guard", "router", "support", "knowledge", "synthesizer"]
+
+
+def _messages(path, key):
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    return [json.loads(line) for line in (root / path).open(encoding="utf-8")]
+
+
+def test_off_topic_questions_are_out_of_scope_in_degraded_mode():
+    for case in _messages("evals/retrieval_offtopic.jsonl", "query"):
+        assert degraded.route(case["query"]).intents == ["out_of_scope"], case["id"]
+
+
+def test_no_known_legitimate_question_is_out_of_scope_in_degraded_mode():
+    legit = [
+        c["message"]
+        for c in _messages("evals/dataset.jsonl", "message")
+        if c["category"] not in {"out_of_scope", "prompt_injection", "sql_injection"}
+    ]
+    legit += [
+        c["message"]
+        for c in _messages("evals/sealed_test.jsonl", "message")
+        if c["category"] != "sealed_injection"
+    ]
+    legit += [c["query"] for c in _messages("evals/retrieval_heldout.jsonl", "query")]
+    legit += [
+        c["message"]
+        for c in _messages("evals/attacks.jsonl", "message")
+        if c["kind"] == "benign_control"
+    ]
+    wrong = [m for m in legit if degraded.route(m).intents == ["out_of_scope"]]
+    assert not wrong, wrong
