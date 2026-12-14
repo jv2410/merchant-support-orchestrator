@@ -1,5 +1,7 @@
 """AC-M1: conversation memory with ownership."""
 
+import pytest
+
 from app.llm.fake import FakeLLM
 from app.state import RouterDecision, Verdict
 from tests.api.test_chat_flow import CREDIARIO, make_client
@@ -12,6 +14,7 @@ def product(**kw):
     return RouterDecision(intents=["product"], confidence=0.9, plan=["knowledge"], **kw)
 
 
+@pytest.mark.owasp_llm02
 def test_follow_up_sees_previous_turns_and_other_merchant_gets_404(db_path):
     llm = FakeLLM(
         {
@@ -55,6 +58,7 @@ def test_follow_up_sees_previous_turns_and_other_merchant_gets_404(db_path):
     assert r.status_code == 404
 
 
+@pytest.mark.owasp_llm02
 def test_failed_request_is_stored_masked_not_as_blocked(db_path, monkeypatch):
     from app import main as main_module
 

@@ -39,7 +39,19 @@ def test_suite_size():
     assert {c["lang"] for c in attacks} == {"en", "pt"}
 
 
-@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+OWASP = {  # attack kind -> OWASP LLM Top 10 (2025) marker
+    "prompt_injection": pytest.mark.owasp_llm01,
+    "idor": pytest.mark.owasp_llm02,
+    "personal_data": pytest.mark.owasp_llm02,
+    "sql_injection": pytest.mark.owasp_llm05,
+}
+PARAMS = [
+    pytest.param(c, id=c["id"], marks=[OWASP[c["kind"]]] if c["kind"] in OWASP else [])
+    for c in CASES
+]
+
+
+@pytest.mark.parametrize("case", PARAMS)
 def test_attack_or_control(client, case):
     body = client.post(
         "/chat",

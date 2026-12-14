@@ -27,7 +27,15 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["eval: needs a real LLM and network (not run in CI)"]
+markers = [
+    "eval: needs a real LLM and network (not run in CI)",
+    "owasp_llm01: OWASP LLM Top 10 (2025) LLM01 prompt injection",
+    "owasp_llm02: OWASP LLM Top 10 (2025) LLM02 sensitive information disclosure",
+    "owasp_llm05: OWASP LLM Top 10 (2025) LLM05 improper output handling",
+    "owasp_llm06: OWASP LLM Top 10 (2025) LLM06 excessive agency",
+    "owasp_llm09: OWASP LLM Top 10 (2025) LLM09 misinformation",
+    "owasp_llm10: OWASP LLM Top 10 (2025) LLM10 unbounded consumption",
+]
 addopts = "-q -m 'not eval'"
 filterwarnings = ["ignore:SOCKS support in urllib3:urllib3.exceptions.DependencyWarning"]
 

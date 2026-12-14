@@ -2,6 +2,7 @@
 
 import sqlite3
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.llm.base import LLMResponse, ToolCall
@@ -47,6 +48,7 @@ def advances(db_path):
         return conn.execute("select count(*) from advance_requests").fetchone()[0]
 
 
+@pytest.mark.owasp_llm06
 def test_tool_call_only_proposes_and_confirmation_executes_once(db_path):
     llm, client = setup(db_path)
     ask_for_advance(llm)
@@ -64,6 +66,7 @@ def test_tool_call_only_proposes_and_confirmation_executes_once(db_path):
     assert advances(db_path) == 1
 
 
+@pytest.mark.owasp_llm06
 def test_no_or_any_other_message_cancels_the_pending_action(db_path):
     llm, client = setup(db_path)
     ask_for_advance(llm)
@@ -80,6 +83,7 @@ def test_no_or_any_other_message_cancels_the_pending_action(db_path):
     assert late["route"] != ["confirmed_action"] and advances(db_path) == 0
 
 
+@pytest.mark.owasp_llm06
 def test_the_write_tool_has_no_identity_or_amount_parameter():
     from app.tools.support_tools import SUPPORT_TOOLS
 
@@ -87,6 +91,7 @@ def test_the_write_tool_has_no_identity_or_amount_parameter():
     assert set(tool["function"]["parameters"]["properties"]) == {"sale_date"}
 
 
+@pytest.mark.owasp_llm06
 def test_only_explicit_words_confirm():
     from app.tools.support_tools import confirmation_of
 
@@ -104,6 +109,7 @@ def test_only_explicit_words_confirm():
         assert confirmation_of(vague) is None, vague
 
 
+@pytest.mark.owasp_llm06
 def test_proposal_shows_the_fee_and_the_same_day_cannot_be_advanced_twice(db_path):
     llm, client = setup(db_path)
     ask_for_advance(llm)
@@ -125,6 +131,7 @@ def test_proposal_shows_the_fee_and_the_same_day_cannot_be_advanced_twice(db_pat
     assert again["status"] == "already_advanced" and advances(db_path) == 1
 
 
+@pytest.mark.owasp_llm02
 def test_confirmation_message_is_stored_masked(db_path):
     llm, client = setup(db_path)
     ask_for_advance(llm)

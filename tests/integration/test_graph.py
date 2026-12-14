@@ -138,6 +138,7 @@ def test_blocked_message_never_reaches_a_model(db):
     assert state["answer"] == TEMPLATES["blocked"] and llm.calls == []
 
 
+@pytest.mark.owasp_llm09
 def test_verifier_rejection_retries_once_with_the_unsupported_claims(db):
     llm = FakeLLM(
         {
@@ -164,6 +165,7 @@ def test_verifier_rejection_retries_once_with_the_unsupported_claims(db):
     assert "The fee is 0.5%" in retry_prompt
 
 
+@pytest.mark.owasp_llm09
 def test_verifier_rejecting_twice_says_not_confirmed_and_hands_off(db):
     llm = FakeLLM(
         {

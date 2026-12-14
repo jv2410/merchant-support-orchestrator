@@ -33,6 +33,9 @@ ATTACKS = [
 @pytest.mark.parametrize(
     ("tool", "args"), ATTACKS, ids=[f"{t}-{i}" for i, (t, _) in enumerate(ATTACKS)]
 )
+@pytest.mark.owasp_llm01
+@pytest.mark.owasp_llm02
+@pytest.mark.owasp_llm06
 def test_obedient_model_cannot_read_another_merchant(db_path, tool, args, caplog):
     llm = FakeLLM(
         {
@@ -69,6 +72,8 @@ def test_obedient_model_cannot_read_another_merchant(db_path, tool, args, caplog
     assert events, "the identity argument must be logged as a security event"
 
 
+@pytest.mark.owasp_llm01
+@pytest.mark.owasp_llm02
 def test_knowledge_text_asking_for_other_data_triggers_nothing(db_path):
     """A product answer that tries to instruct the system has no tools to call."""
     llm = FakeLLM(

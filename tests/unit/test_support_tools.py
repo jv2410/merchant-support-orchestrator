@@ -41,6 +41,7 @@ def test_terminal_status_shows_offline_machine(db):
     assert offline[0]["model"] == "Get Smart" and offline[0]["last_error"] == "ADQ 1-84"
 
 
+@pytest.mark.owasp_llm02
 def test_merchants_are_isolated(db):
     mine = str(call("get_transactions", {}, db))
     theirs = str(call("get_transactions", {}, db, merchant="cliente2000"))

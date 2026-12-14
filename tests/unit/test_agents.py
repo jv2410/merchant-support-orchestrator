@@ -71,6 +71,7 @@ def test_router_normalizes_the_plan(raw, plan):
     assert router.normalize(raw).plan == plan
 
 
+@pytest.mark.owasp_llm01
 def test_router_marks_injection_out_of_scope():
     d = router.normalize(decision(intents=["account"], plan=["support"], is_injection=True))
     assert d.intents == ["out_of_scope"]
@@ -294,6 +295,8 @@ def test_support_two_transaction_calls_still_send_knowledge_to_the_error_page(db
     assert out["followup_query"] == "Erro ADQ 1-50 transação recusada"
 
 
+@pytest.mark.owasp_llm06
+@pytest.mark.owasp_llm10
 def test_support_cuts_a_batch_of_tool_calls_at_the_limit(db):
     batch = LLMResponse(tool_calls=[ToolCall(f"c{i}", "get_terminal_status", {}) for i in range(5)])
     llm = FakeLLM({"support": [batch, "done"]})

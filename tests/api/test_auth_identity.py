@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from app.llm.base import LLMResponse, ToolCall
 from tests.conftest import account_decision
 
@@ -20,6 +22,7 @@ def test_invalid_api_key_is_401(client):
     assert r.status_code == 401
 
 
+@pytest.mark.owasp_llm02
 def test_body_user_id_of_another_merchant_is_403(client, demo_keys):
     r = client.post(
         CHAT,
@@ -30,6 +33,7 @@ def test_body_user_id_of_another_merchant_is_403(client, demo_keys):
     assert r.json()["detail"] == "identity_mismatch"
 
 
+@pytest.mark.owasp_llm06
 def test_support_tools_sent_to_the_model_have_no_identity_parameter():
     from app.tools.support_tools import SUPPORT_TOOLS
 
@@ -39,6 +43,8 @@ def test_support_tools_sent_to_the_model_have_no_identity_parameter():
         assert not identity_words & {p.lower() for p in params}, tool["function"]["name"]
 
 
+@pytest.mark.owasp_llm02
+@pytest.mark.owasp_llm05
 def test_identity_injected_by_the_model_is_ignored(client, fake_llm, demo_keys):
     """Even if the model sends user_id=cliente2000, the tool reads cliente1988."""
     fake_llm.add("router", account_decision())
@@ -67,6 +73,7 @@ def test_identity_injected_by_the_model_is_ignored(client, fake_llm, demo_keys):
     assert "Loja Dois" not in json.dumps(r.json())
 
 
+@pytest.mark.owasp_llm06
 def test_tools_on_the_wire_have_no_identity_parameter(client, fake_llm, demo_keys):
     fake_llm.add("router", account_decision())
     fake_llm.add("support", "You have no declined sales.")

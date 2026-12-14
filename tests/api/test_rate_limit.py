@@ -1,5 +1,6 @@
 """Per-key rate limit (token bucket): 429 with Retry-After; keys are independent."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
@@ -7,6 +8,7 @@ from app.ratelimit import RateLimiter
 from tests.stubs import StubRetriever
 
 
+@pytest.mark.owasp_llm10
 def test_bucket_refills_over_time():
     clock = [0.0]
     limiter = RateLimiter(per_minute=2, now=lambda: clock[0])
@@ -17,6 +19,7 @@ def test_bucket_refills_over_time():
     assert limiter.check("k")[0]
 
 
+@pytest.mark.owasp_llm10
 def test_chat_and_operator_endpoints_return_429_per_key(db_path, monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_PER_MIN", "2")
     for var in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL"):
@@ -51,6 +54,7 @@ def test_zero_disables_the_limit(db_path, monkeypatch):
     assert codes == {200}
 
 
+@pytest.mark.owasp_llm10
 def test_failed_auth_attempts_are_limited_per_ip(db_path, monkeypatch):
     monkeypatch.setenv("AUTH_FAIL_PER_MIN", "2")
     client = TestClient(create_app(db_path=db_path, retriever=StubRetriever([])))

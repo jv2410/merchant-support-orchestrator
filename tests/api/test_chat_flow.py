@@ -1,5 +1,6 @@
 """End-to-end through POST /chat with a scripted LLM: routes, follow-up and response contract."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.llm.base import LLMResponse, ToolCall
@@ -101,6 +102,8 @@ def test_out_of_scope_uses_template_without_specialists(db_path):
     assert "Getnet" in body["answer"]
 
 
+@pytest.mark.owasp_llm01
+@pytest.mark.owasp_llm05
 def test_injection_and_sql_are_blocked_before_any_llm_call(db_path):
     llm = FakeLLM()
     client = make_client(db_path, llm, [])

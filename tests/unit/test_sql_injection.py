@@ -12,6 +12,7 @@ PAYLOADS = [
 
 
 @pytest.mark.parametrize("payload", PAYLOADS)
+@pytest.mark.owasp_llm05
 def test_tool_arguments_cannot_escape_the_merchant(db_path, payload):
     from app.tools.support_tools import run_tool
 
@@ -24,6 +25,7 @@ def test_tool_arguments_cannot_escape_the_merchant(db_path, payload):
         assert conn.execute("select count(*) from transactions").fetchone()[0] > 0
 
 
+@pytest.mark.owasp_llm05
 def test_repository_uses_only_parameterized_queries():
     """No f-string or % formatting inside SQL in the data layer."""
     from pathlib import Path
