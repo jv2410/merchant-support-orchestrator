@@ -1,0 +1,208 @@
+{
+  "recall_at_5": 0.85,
+  "mrr": 0.667,
+  "n": 20,
+  "cases": [
+    {
+      "id": "H01",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/chargeback/como-estornar-uma-venda-na-maquininha-getnet",
+        "https://www.getnet.net/br/get-ajuda/chargeback/como-estornar-uma-venda-pelo-aplicativo-getnet-brasil",
+        "https://www.getnet.net/br/get-ajuda/chargeback/como-estornar-uma-venda-pelo-aplicativo-getnet-brasil"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H02",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/recursos/institucional/blog/tap-on-phone-maquininha-no-celular",
+        "https://www.getnet.net/br/recursos/institucional/blog/tap-on-phone-maquininha-no-celular",
+        "https://www.getnet.net/br/get-ajuda/get-tap/como-utilizar-o-get-tap"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H03",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/get-conta/como-cancelar-a-minha-get-conta",
+        "https://www.getnet.net/br/get-ajuda/get-conta",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H04",
+      "rank": 2,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/pix",
+        "https://www.getnet.net/br/get-ajuda/pix/como-utilizo-o-pix-por-biometria",
+        "https://www.getnet.net/en/resources/client-stories/bizum"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H05",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-para-crescer/split",
+        "https://www.getnet.net/en/partners",
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-para-crescer/split"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H06",
+      "rank": null,
+      "top": [
+        "https://www.getnet.net/en/resources/blog/the-role-payments-play-in-elevating-travel-and-tourism",
+        "https://www.getnet.net/en/resources/blog/the-role-payments-play-in-elevating-travel-and-tourism",
+        "https://www.getnet.net/en/resources/blog/travel-and-tourism"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H07",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda",
+        "https://www.getnet.net/br/get-ajuda/recarga-de-celular-desligamento",
+        "https://www.getnet.net/br/get-ajuda/maquininha/como-solicitar-a-manutencao-da-maquininha-getnet"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H08",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha",
+        "https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-27"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H09",
+      "rank": null,
+      "top": [
+        "https://www.getnet.net/en/resources/blog/understanding-generational-shopping-preferences",
+        "https://www.getnet.net/br/get-ajuda/gestao-de-venda/quais-possiveis-status-das-minhas-vendas",
+        "https://www.getnet.net/br/recursos/institucional/blog/quando-vale-pena-antecipar-vendas-cartao1"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H10",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/pagamentos-recorrentes",
+        "https://www.getnet.net/br/get-ajuda/chargeback/sobre-o-chargeback",
+        "https://www.getnet.net/br/recursos/institucional/blog/contas-a-pagar-e-receber-oque-sao-como-equilibrar"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H11",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/solucao-tef",
+        "https://www.getnet.net/br/recursos/institucional/blog/conversor-de-moedas-getnet-disponivel-agora-no-tef",
+        "https://www.getnet.net/br/get-ajuda/chargeback/como-estornar-uma-venda-na-maquininha-getnet"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H12",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/configuracoes/configuracoes-da-sua-maquininha",
+        "https://www.getnet.net/br/get-ajuda/gestao-de-venda/quais-possiveis-status-das-minhas-vendas",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/cartoes-aceitos"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H13",
+      "rank": 2,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas",
+        "https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/emprestimo",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/gestao-de-vendas"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H14",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-checkout",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-checkout",
+        "https://www.getnet.net/br/recursos/institucional/blog/oque-e-checkout-movel"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H15",
+      "rank": null,
+      "top": [
+        "https://www.getnet.net/en",
+        "https://www.getnet.net/en/our-solutions/online-payments",
+        "https://www.getnet.net/br/get-ajuda/chargeback/o-que-e-chargeback"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H16",
+      "rank": 3,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda",
+        "https://www.getnet.net/br/get-ajuda/get-conta",
+        "https://www.getnet.net/br/boas-vindas/ativar-maquininhas"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H17",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/pix/como-habilitar-pix-pelo-portal",
+        "https://www.getnet.net/br/get-ajuda/pix/como-fazer-uma-venda-com-pix-na-maquininha",
+        "https://www.getnet.net/br/get-ajuda/pix"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H18",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/get-conta/como-realizo-uma-transferencia-e-quais-os-limites-diarios",
+        "https://www.getnet.net/br/get-ajuda/get-conta",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-conta"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H19",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/voucher/como-habilitar-vale-refeicao-va-e-vale-alimentacao-vr-no-aplicativo-getnet-brasil",
+        "https://www.getnet.net/br/get-ajuda/voucher/como-habilitar-vale-refeicao-va-e-vale-alimentacao-vr-no-aplicativo-getnet-brasil",
+        "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/cartoes-aceitos"
+      ],
+      "query_pt": ""
+    },
+    {
+      "id": "H20",
+      "rank": 1,
+      "top": [
+        "https://www.getnet.net/br/get-ajuda/rastreamento",
+        "https://www.getnet.net/br/get-ajuda/maquininha/como-pedir-uma-maquininha-adicional",
+        "https://www.getnet.net/br/get-ajuda"
+      ],
+      "query_pt": ""
+    }
+  ],
+  "query_source": "glossary (degraded path)"
+}
