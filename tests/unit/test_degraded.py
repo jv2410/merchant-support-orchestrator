@@ -1,0 +1,65 @@
+"""AC-O5: degraded mode answers without any LLM."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.llm import degraded
+from app.main import create_app
+from tests.api.test_chat_flow import CREDIARIO
+from tests.stubs import StubRetriever
+
+ROUTES = [
+    ("What's the difference between the Get Clássica and the Get Smart?", "product"),
+    ("What's the weather forecast in Porto Alegre tomorrow?", "general_web"),
+    ("When will the money from yesterday's sales be deposited?", "account"),
+    ("Do I need a bank account to receive my sales via Pix?", "product"),
+    ("My card machine won't connect to the internet, what should I do?", "account"),
+    ("How does receivables advance (antecipação) work with Getnet?", "product"),
+    ("What's the euro exchange rate today?", "general_web"),
+    ("My card machine is showing a transaction decline error.", "account"),
+    ("How many installments can I split a sale into with the crediário?", "product"),
+    ("Can I sell through WhatsApp using the Payment Link?", "product"),
+    ("I want to talk to a human agent.", "human"),
+]
+
+
+@pytest.mark.parametrize(("message", "intent"), ROUTES)
+def test_rule_router_on_the_challenge_scenarios(message, intent):
+    assert degraded.route(message).intents == [intent]
+
+
+def test_rule_router_extracts_entities():
+    d = degraded.route("What's the weather forecast in Porto Alegre tomorrow?")
+    assert d.entities.city == "Porto Alegre" and d.entities.date == "tomorrow"
+    assert degraded.route("What's the euro exchange rate today?").entities.currency == "EUR"
+    assert degraded.route("Quando cai o dinheiro das vendas de ontem?").language == "pt"
+
+
+def test_api_without_key_answers_in_degraded_mode(db_path, monkeypatch):
+    for var in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+    client = TestClient(create_app(db_path=db_path, retriever=StubRetriever([CREDIARIO])))
+    assert client.get("/ready").json()["mode"] == "degraded"
+    headers = {"X-API-Key": "demo-key-cliente1988"}
+
+    body = client.post(
+        "/chat",
+        headers=headers,
+        json={
+            "message": "How many installments can I split a sale into with the crediário?",
+            "user_id": "cliente1988",
+        },
+    ).json()
+    assert body["mode"] == "degraded" and "[1] Crediário" in body["answer"]
+    assert body["sources"][0]["url"] == CREDIARIO.url
+
+    body = client.post(
+        "/chat",
+        headers=headers,
+        json={
+            "message": "My card machine is showing a transaction decline error.",
+            "user_id": "cliente1988",
+        },
+    ).json()
+    assert body["tools_used"] == ["get_transactions"] and "ADQ 1-50" in body["answer"]
+    assert body["route"] == ["guard", "router", "support", "knowledge", "synthesizer"]

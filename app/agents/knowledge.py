@@ -4,6 +4,7 @@ import json
 import re
 
 from app.agents.common import TEMPLATES, Deps, language_rule, track
+from app.llm import degraded
 from app.prompts import load_prompt
 from app.state import GraphState, Passage, Source
 from app.tools import web_tools
@@ -28,6 +29,15 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
     passages: list[Passage] = deps.retriever.search(followup or question, query_pt, k=6)
     if not passages:
         return {"passages": [], "drafts": [*state.get("drafts", []), TEMPLATES["not_found"]]}
+    if deps.llm is None:
+        return {
+            "passages": passages,
+            "drafts": [*state.get("drafts", []), degraded.extractive_answer(passages)],
+            "sources": _merge(
+                state.get("sources", []),
+                [Source(title=p.title, url=p.url) for p in passages[:2]],
+            ),
+        }
 
     _, prompt = load_prompt("knowledge")
     context = "\n\n".join(f"[{p.n}] {p.title} ({p.url})\n{p.text}" for p in passages)
@@ -70,6 +80,17 @@ def _web(state: GraphState, deps: Deps) -> dict:
         name = "web_search"
         result = web_tools.web_search(question, tavily_api_key=deps.settings.tavily_api_key)
 
+    sources = []
+    if "error" not in result:
+        sources = [Source(title=result.get("source", name), url=_source_url(name, result))]
+    base = {
+        "tool_results": [*state.get("tool_results", []), {"tool": name, "result": result}],
+        "tools_used": [*state.get("tools_used", []), name],
+        "sources": _merge(state.get("sources", []), sources),
+    }
+    if deps.llm is None:
+        return {**base, "drafts": [*state.get("drafts", []), degraded.web_answer(name, result)]}
+
     _, prompt = load_prompt("knowledge")
     resp = deps.llm.complete(
         [
@@ -82,14 +103,9 @@ def _web(state: GraphState, deps: Deps) -> dict:
         ],
         agent="knowledge",
     )
-    sources = []
-    if "error" not in result:
-        sources = [Source(title=result.get("source", name), url=_source_url(name, result))]
     return {
-        "tool_results": [*state.get("tool_results", []), {"tool": name, "result": result}],
-        "tools_used": [*state.get("tools_used", []), name],
+        **base,
         "drafts": [*state.get("drafts", []), resp.text.strip()],
-        "sources": _merge(state.get("sources", []), sources),
         "usage": track(state, resp),
     }
 

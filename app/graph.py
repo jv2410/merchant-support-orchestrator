@@ -35,8 +35,10 @@ def after_support(state: GraphState) -> str:
 
 
 def after_knowledge(state: GraphState) -> str:
-    """RAG answers go through the verifier; web answers and 'not found' do not."""
+    """RAG answers go through the verifier; web, 'not found' and degraded extracts do not."""
     drafts = state.get("drafts", [])
+    if state.get("mode") == "degraded":
+        return "synthesizer"
     if state.get("passages") and drafts and drafts[-1] != TEMPLATES["not_found"]:
         return "verifier"
     return "synthesizer"

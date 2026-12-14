@@ -1,6 +1,7 @@
 """Router agent: classifies the message and plans the specialists (structured output)."""
 
 from app.agents.common import Deps, history_messages, track
+from app.llm import degraded
 from app.prompts import load_prompt
 from app.state import GraphState, RouterDecision
 
@@ -21,6 +22,12 @@ def normalize(decision: RouterDecision) -> RouterDecision:
 
 
 def route(state: GraphState, deps: Deps) -> dict:
+    if deps.llm is None:
+        return {
+            "decision": normalize(degraded.route(state["message_masked"])),
+            "mode": "degraded",
+            "route": [*state.get("route", []), "router"],
+        }
     _, prompt = load_prompt("router")
     messages = [{"role": "system", "content": prompt}, *history_messages(state)]
     messages.append({"role": "user", "content": state["message_masked"]})

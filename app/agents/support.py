@@ -3,6 +3,7 @@
 import json
 
 from app.agents.common import Deps, history_messages, language_rule, track
+from app.llm import degraded
 from app.prompts import load_prompt
 from app.state import GraphState
 from app.tools.support_tools import SUPPORT_TOOLS, run_tool
@@ -11,6 +12,8 @@ MAX_TOOL_CALLS = 4
 
 
 def resolve(state: GraphState, deps: Deps) -> dict:
+    if deps.llm is None:
+        return _resolve_degraded(state, deps)
     _, prompt = load_prompt("support")
     messages = [
         {
@@ -57,6 +60,26 @@ def resolve(state: GraphState, deps: Deps) -> dict:
         "tools_used": tools_used,
         "followup_query": followup_for(state, tool_results),
         "usage": usage_state["usage"],
+        "route": [*state.get("route", []), "support"],
+    }
+
+
+def _resolve_degraded(state: GraphState, deps: Deps) -> dict:
+    """No LLM: keyword-chosen tools for the authenticated merchant, templated answer."""
+    results = [
+        {
+            "tool": name,
+            "result": run_tool(
+                name, args, merchant_id=state["merchant_id"], db_path=deps.db_path, today=deps.today
+            ),
+        }
+        for name, args in degraded.support_tools_for(state["message_masked"])
+    ]
+    return {
+        "drafts": [*state.get("drafts", []), degraded.account_answer(results)],
+        "tool_results": [*state.get("tool_results", []), *results],
+        "tools_used": [*state.get("tools_used", []), *[r["tool"] for r in results]],
+        "followup_query": followup_for(state, results),
         "route": [*state.get("route", []), "support"],
     }
 

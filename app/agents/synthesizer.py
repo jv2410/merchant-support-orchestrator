@@ -18,6 +18,8 @@ def synthesize(state: GraphState, deps: Deps) -> dict:
         return {"answer": TEMPLATES["unavailable"], "route": route}
     if len(drafts) == 1:
         return {"answer": drafts[0], "route": route}
+    if deps.llm is None:
+        return {"answer": "\n\n".join(drafts), "route": route}
 
     _, prompt = load_prompt("synthesizer")
     account, product = drafts[0], drafts[1]

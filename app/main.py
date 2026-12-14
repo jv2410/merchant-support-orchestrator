@@ -62,6 +62,10 @@ def create_app(
 
     deps = Deps(llm=llm, retriever=retriever, db_path=db_path, settings=settings)
     graph = build_graph(deps)
+    # Same graph without an LLM: used when no key is set or every provider failed (AC-O5).
+    degraded_graph = build_graph(
+        Deps(llm=None, retriever=retriever, db_path=db_path, settings=settings)
+    )
     app = FastAPI(
         title="Getnet multi-agent support",
         description="Router, Knowledge (RAG + web) and Customer Support agents.",
@@ -98,18 +102,22 @@ def create_app(
             "merchant_id": principal.id,  # from the API key, never from the body or the LLM
             "conversation_id": conversation_id,
             "trace_id": trace_id,
-            "mode": "full",
+            "mode": "full" if llm else "degraded",
             "message_raw": req.message,
             "history": history,
             "route": [],
             "usage": Usage(),
         }
         try:
-            result = graph.invoke(state)
-            answer, mode = result["answer"], "full"
+            result = (graph if llm else degraded_graph).invoke(state)
         except Exception:
             log.exception("graph_failed", extra={"trace_id": trace_id})  # no ids, no message
-            result, answer, mode = state, TEMPLATES["unavailable"], "degraded"
+            try:
+                result = degraded_graph.invoke({**state, "mode": "degraded"})
+            except Exception:
+                log.exception("degraded_failed", extra={"trace_id": trace_id})
+                result = {**state, "answer": TEMPLATES["unavailable"], "mode": "degraded"}
+        answer, mode = result["answer"], result.get("mode", "full")
         usage = result.get("usage") or Usage()
         log.info(
             "request_done",
