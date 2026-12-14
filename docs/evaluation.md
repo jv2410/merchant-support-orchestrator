@@ -289,6 +289,12 @@ Published as measured; nothing was adjusted for it. What it shows:
 - **Retrieval misses** (F13 meal vouchers: "could not confirm"; F14 PAT cites the accepted-cards page).
 - **Grader limits, not errors:** F39 ("Não houve registro de vendas ontem") misses the expected phrasings; F41 fails `not_contains` because one cited source is the help page titled "Erro ADQ 1-84: Problema de conexão" (the check reads the whole response, source titles included; no other merchant's data); F53 (football) got the "could not confirm" sentence instead of the out-of-scope reply.
 
+### Multi-turn conversations (`multiturn1`)
+
+[`evals/multiturn_set.jsonl`](../evals/multiturn_set.jsonl): 10 conversations of 2 to 4 turns, committed before the first run: product then account, account then product, references ("it", "isso", "nela"), topic changes, and a follow-up asking for another merchant. Graded by code on the last turn. One run, default model, current code (with the follow-up rewrite), recorded as `multiturn1` (replays 0/0 at HEAD): **pass@1 9/10** ([`e2e-multiturn1-…json`](../evals/results/)); the rewrite step ran in 8 of the 10 conversations. Claude judge (passages + tool results; the reference is the case's expectations plus the earlier turns; the evidence covers the whole conversation): correctness 4.6, groundedness 4.5.
+
+The failure, MT09 (4 turns about the Get Smart, then "E quanto eu vendi ontem nela?"), read the receivables instead of the transactions: the answer gives yesterday's gross total (R$ 508,40) and net (R$ 494,23) without the per-sale list the grader expects, and adds that "the official sources do not state" the amount. The rewrite kept the reference to the machine; the tool choice was the miss. Published as measured; nothing was adjusted for it.
+
 ### Relevance threshold: measured, not enabled
 
 Off-topic questions still get passages: the embedding cutoff (`MIN_COSINE = 0.35`) applies only to chunks that BM25 did not also hit, and BM25 hits almost any query through common words. [`evals/threshold_eval.py`](../evals/threshold_eval.py) measures, offline, the best dense similarity and the best raw BM25 score of the 20 held-out queries (legitimate, never tuned on) and of 20 off-topic queries (15 of them added in `29e91dd`, committed before measuring). Result: [`relevance-threshold-2026-12-14.json`](../evals/results/relevance-threshold-2026-12-14.json).

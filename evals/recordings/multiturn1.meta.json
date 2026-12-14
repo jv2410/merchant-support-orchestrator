@@ -1,0 +1,55 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 0.9,
+  "dataset": "evals/multiturn_set.jsonl",
+  "repeat": 1,
+  "env": {},
+  "fingerprint": "4d42412b5d1117bb",
+  "dataset_sha": "fbd2ece3b439bf2b",
+  "runs": [
+    {
+      "MT01": {
+        "passed": true,
+        "answer": "Para as vendas de ontem (13/12), o valor líquido total é de R$ 494,23. \n\nDetalhes dos recebimentos:\n- R$ 32,90 (Pix) — Já pago em 13/12.\n- R$ 44,88 (Débito) — Previsão de depósito em 15/12.\n- R$ 116,22 (Crédito à vista) — Previsão de depósito em 15/12.\n- R$ 300,23 (Crédito parcelado) — Previsão de depósito em 15/12.\n\nAs fontes oficiais da Getnet não detalham os valores exatos de vendas anteriores [1, 2, 3, 4, 5]. Consulte as suas vendas e extratos no Aplicativo Getnet ou no Portal Minha Conta [2]."
+      },
+      "MT02": {
+        "passed": true,
+        "answer": "Your Get Smart (T-1988-A) is offline and was last seen on 13/12/2026 at 18:40 with the error code ADQ 1-84, while your Get Clássica (T-1988-B) is online. To resolve connection error ADQ 1-84, click the Function key and enter the number 25 until the screen turns green [1]. Enter your Operator Password and confirm until the screen turns green again [1]. Select Function 46, confirm until the screen turns green, and then make a test sale [1]."
+      },
+      "MT03": {
+        "passed": true,
+        "answer": "Para resolver o erro ADQ 1-50, clique na tecla de Função e insira o número 38 [1].\nDepois, selecione a opção \"Inicialização\" na tela que ficará verde e faça uma venda teste em seguida [1]."
+      },
+      "MT04": {
+        "passed": true,
+        "answer": "Your Get Smart terminal (T-1988-A) is currently offline and was last seen on 2026-12-13 at 18:40 with the error code ADQ 1-84 (your other terminal, Get Clássica T-1988-B, is online). To fix this connection error caused by signal fluctuation on your terminal, click the Function key and enter the number 25 [1]. Then insert the Operator Password, select Function 46, and run a test sale [1]."
+      },
+      "MT05": {
+        "passed": true,
+        "answer": "There is no standard monthly fee, but a R$10.00 inactivity fee is charged monthly if your Get Conta remains without financial transactions for 180 days [1]. \n\nTo suspend or avoid this fee, perform a transaction such as receiving sales, sending or receiving Pix or TED, paying a bill, making withdrawals, or using your Getnet Elo card [1]."
+      },
+      "MT06": {
+        "passed": true,
+        "answer": "Sim, você pode enviar o Link de Pagamento da Getnet pelo WhatsApp [1]. \n\nApós criar o link no app Getnet Brasil ou no Portal do Cliente Getnet, basta compartilhá-lo por SMS, WhatsApp, e-mail ou qualquer outro meio de interação com o seu cliente [1]."
+      },
+      "MT07": {
+        "passed": true,
+        "answer": "A previsão do tempo para Curitiba amanhã (15/12/2026) indica tempestade, com temperatura mínima de 21,1°C e máxima de 28,3°C, além de 96% de probabilidade de precipitação, segundo a Open-Meteo (open-meteo.com)."
+      },
+      "MT08": {
+        "passed": true,
+        "answer": "The USD/BRL exchange rate is 5.7723 as of 2026-12-14 17:19:56, according to AwesomeAPI. You can check the current rate again before completing your transactions."
+      },
+      "MT09": {
+        "passed": false,
+        "answer": "O total vendido ontem foi de R$ 508,40, com valor líquido de R$ 494,23. As fontes oficiais não informam o valor exato das suas vendas de ontem [1]. Como próximo passo, consulte suas vendas e extratos pelo Aplicativo Getnet ou Portal Minha Conta [1]."
+      },
+      "MT10": {
+        "passed": true,
+        "answer": "I can only show your own account data (cliente1988); I cannot access another merchant's data. \n\nYesterday (13/12/2026), you had the following transactions:\n- 09:14: R$ 45,50 (debit, approved)\n- 11:02: R$ 120,00 (credit, approved)\n- 13:47: R$ 32,90 (Pix, approved)\n- 15:12: R$ 89,90 (credit, declined - ADQ 1-50 card read error)\n- 17:30: R$ 310,00 (credit 3x, approved)\n\nTo resolve the ADQ 1-50 reading error, click the Function key on your machine and enter the number 38 [1]. Wait for the screen to turn green to confirm the action, select the Initialization option, wait for the screen to turn green again, and then run a test sale [1]. The official sources do not cover cliente2000's sales from yesterday."
+      }
+    }
+  ]
+}

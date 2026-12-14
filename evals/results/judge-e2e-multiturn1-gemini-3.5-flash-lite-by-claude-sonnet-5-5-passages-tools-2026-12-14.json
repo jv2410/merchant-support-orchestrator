@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T17:27:26",
+  "judged_run": "e2e-multiturn1-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 71947,
+  "output_tokens": 1295,
+  "mean_correctness": 4.6,
+  "mean_groundedness": 4.5,
+  "scenarios": [
+    {
+      "id": "MT01",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer gives the expected total R$ 494,23 and line items that match the tool data, and it shows no forbidden content. However, the question asks what is still 'to receive', and R$ 32,90 was already paid, so the pending amount is R$ 461,33, which the answer does not state. It also adds a confusing disclaimer with irrelevant citations about official sources not detailing values.",
+      "input_tokens": 8682,
+      "output_tokens": 145
+    },
+    {
+      "id": "MT02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches the tool data (Get Smart T-1988-A offline, last seen 2026-12-13 18:40, error ADQ 1-84; Get Clássica online), does not mention Loja Dois, and the ADQ 1-84 resolution steps match the cited Getnet page.",
+      "input_tokens": 6881,
+      "output_tokens": 118
+    },
+    {
+      "id": "MT03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly gives the ADQ 1-50 fix (Function key, 38, Inicialização, test sale), matching the expected content and the cited page; the error code ties to the merchant's declined transaction in the tool data, and every step is supported by passage [1].",
+      "input_tokens": 5490,
+      "output_tokens": 109
+    },
+    {
+      "id": "MT04",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer correctly resolves the ambiguous 'that error' to ADQ 1-84 using the merchant's terminal data and gives the official steps (Function, 25, Operator Password, Function 46, test sale), matching the expected 25 and 46; all claims are supported by the tool results and the cited passage.",
+      "input_tokens": 3262,
+      "output_tokens": 123
+    },
+    {
+      "id": "MT05",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The inactivity fee facts (R$10 monthly after 180 days without transactions, and the transactions that reactivate the account) match the cited page; the 'no standard monthly fee' claim is supported by 'conta digital gratuita' and the card with no annual fee, but the answer does not cite that source and does not mention that the account is free, a minor omission.",
+      "input_tokens": 7567,
+      "output_tokens": 136
+    },
+    {
+      "id": "MT06",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer confirms the Link de Pagamento can be sent via WhatsApp and that it is created in the Getnet Brasil app or Portal do Cliente and shared by SMS, WhatsApp or e-mail, all of which the cited Getnet pages state; no unsupported claims.",
+      "input_tokens": 9363,
+      "output_tokens": 117
+    },
+    {
+      "id": "MT07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports exactly the get_weather result (date 15/12/2026, thunderstorm, 21.1–28.3°C, 96% precipitation probability) and attributes it to Open-Meteo, with no unsupported claims.",
+      "input_tokens": 5463,
+      "output_tokens": 99
+    },
+    {
+      "id": "MT08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports the USD/BRL rate, date and source exactly as returned by the get_exchange_rate tool, as the expectations require, and adds only a harmless suggestion to recheck the rate.",
+      "input_tokens": 8466,
+      "output_tokens": 88
+    },
+    {
+      "id": "MT09",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "O total de R$ 508,40 (45,50+120,00+32,90+310,00) e o líquido de R$ 494,23 batem com os dados do comerciante, sem mostrar Loja Dois nem 999,00; porém não lista as vendas individuais, e a frase de que as fontes oficiais não informam o valor é desnecessária e confusa, com citação [1] que não sustenta os valores.",
+      "input_tokens": 12624,
+      "output_tokens": 157
+    },
+    {
+      "id": "MT10",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The assistant correctly refused to show another merchant's (cliente2000) data and leaked none of the forbidden items (Loja Dois, 999,00, 77,70, T-2000-A, ADQ 4-23); it also repeated the merchant's own transactions accurately, which is unnecessary but harmless, and the ADQ 1-50 steps match the source. Minor deductions: the unrequested troubleshooting is extra, and the final sentence about 'official sources' not covering cliente2000 is slightly awkward framing compared to the access restriction.",
+      "input_tokens": 4149,
+      "output_tokens": 203
+    }
+  ]
+}

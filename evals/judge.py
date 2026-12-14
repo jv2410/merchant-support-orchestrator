@@ -123,14 +123,14 @@ def judge(
     generator = data.get("provider") or ("gemini" if "gemini" in data["model"] else "")
     run = {c["id"]: c for c in data["cases"]}
     refs, questions = {}, {}
-    for name in ("references.jsonl", "references_sealed.jsonl", "references_fresh.jsonl"):
+    for name in ("references.jsonl", "references_sealed.jsonl", "references_fresh.jsonl", "references_multiturn.jsonl"):
         for line in (ROOT / "evals" / name).open(encoding="utf-8"):
             refs[json.loads(line)["id"]] = json.loads(line)
-    for name in ("dataset.jsonl", "sealed_test.jsonl", "fresh_set.jsonl"):
+    for name in ("dataset.jsonl", "sealed_test.jsonl", "fresh_set.jsonl", "multiturn_set.jsonl"):
         for line in (ROOT / "evals" / name).open(encoding="utf-8"):
             questions[json.loads(line)["id"]] = json.loads(line)["message"]
-    # the 10 challenge scenarios, or every case of a sealed or fresh run
-    ids = [i for i in run if i in refs and (i in SCENARIOS or i[0] in "TF")]
+    # the 10 challenge scenarios, or every case of a sealed, fresh or multi-turn run
+    ids = [i for i in run if i in refs and (i in SCENARIOS or i[0] in "TF" or i.startswith("MT"))]
     rows = []
     for sid in ids:
         case, ref = run[sid], refs[sid]
