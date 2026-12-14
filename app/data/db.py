@@ -107,3 +107,11 @@ def init_db(db_path: str) -> None:
     with connect(db_path) as conn:
         conn.execute("PRAGMA journal_mode = WAL")  # readers do not block the writer
         conn.executescript(SCHEMA)
+        _add_column(conn, "tickets", "claimed_by", "TEXT")
+
+
+def _add_column(conn, table: str, column: str, decl: str) -> None:
+    """Additive, idempotent migration: adds a column only if it is missing."""
+    columns = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+    if column not in columns:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")

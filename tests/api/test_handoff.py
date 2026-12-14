@@ -101,3 +101,49 @@ def test_operator_sees_ticket_detail_with_masked_history(db_path):
     assert detail["status"] == "awaiting_operator"
     contents = " ".join(m["content"] for m in detail["messages"])
     assert "[CPF]" in contents and "529.982.247-25" not in contents
+
+
+def _ticket(client, llm):
+    llm.add("router", RouterDecision(intents=["human"], confidence=0.9, plan=["escalation"]))
+    first = client.post(
+        "/chat", headers=MERCHANT, json={"message": "I want a human", "user_id": "cliente1988"}
+    ).json()
+    return first["handoff"]["ticket_id"], first["conversation_id"]
+
+
+def test_claim_is_atomic_and_a_second_claim_gets_409(db_path):
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, _ = _ticket(client, llm)
+    ok = client.post(f"/operator/tickets/{tid}/claim", headers=OPERATOR, json={"operator": "ana"})
+    assert ok.status_code == 200 and ok.json()["claimed_by"] == "ana"
+    again = client.post(
+        f"/operator/tickets/{tid}/claim", headers=OPERATOR, json={"operator": "bruno"}
+    )
+    assert again.status_code == 409
+    bad = client.post(
+        f"/operator/tickets/{tid}/claim", headers=OPERATOR, json={"operator": "x; drop"}
+    )
+    assert bad.status_code == 422  # operator id validated
+    # Only the operator who claimed it can answer.
+    other = client.post(
+        f"/operator/tickets/{tid}/reply",
+        headers=OPERATOR,
+        json={"message": "hi", "operator": "bruno"},
+    )
+    assert other.status_code == 409
+
+
+def test_two_replies_to_the_same_ticket_one_wins(db_path):
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, cid = _ticket(client, llm)
+    first = client.post(
+        f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "Resolvido."}
+    )
+    second = client.post(
+        f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "Resposta duplicada."}
+    )
+    assert sorted([first.status_code, second.status_code]) == [200, 409]
+    messages = client.get(f"/conversations/{cid}", headers=MERCHANT).json()["messages"]
+    assert [m["content"] for m in messages if m["role"] == "operator"] == ["Resolvido."]

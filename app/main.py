@@ -34,8 +34,16 @@ class ChatRequest(BaseModel):
     conversation_id: str | None = Field(default=None, max_length=64)
 
 
+OPERATOR_ID = r"^[A-Za-z0-9._-]{1,40}$"
+
+
 class OperatorReply(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
+    operator: str | None = Field(default=None, pattern=OPERATOR_ID)
+
+
+class OperatorClaim(BaseModel):
+    operator: str = Field(pattern=OPERATOR_ID)
 
 
 class ChatResponse(BaseModel):
@@ -261,12 +269,23 @@ def create_app(
     def reply(ticket_id: str, body: OperatorReply, x_api_key: str | None = Header(default=None)):
         authenticate(db_path, x_api_key, role="operator")
         found = repository.ticket(db_path, ticket_id)
-        if not found or found["status"] != "awaiting_operator":
+        if not found:
             raise HTTPException(status_code=404, detail="ticket_not_found")
+        # Atomic: a second reply, or a reply by someone other than the claimer, gets 409.
+        if not repository.answer_ticket(db_path, ticket_id, body.operator):
+            raise HTTPException(status_code=409, detail="ticket_not_answerable")
         now = datetime.now(UTC).isoformat(timespec="seconds")
         repository.add_message(db_path, found["conversation_id"], "operator", body.message, now)
-        repository.set_ticket_status(db_path, ticket_id, "answered")
         repository.set_conversation_status(db_path, found["conversation_id"], "open")
         return {"ticket_id": ticket_id, "status": "answered"}
+
+    @app.post("/operator/tickets/{ticket_id}/claim")
+    def claim(ticket_id: str, body: OperatorClaim, x_api_key: str | None = Header(default=None)):
+        authenticate(db_path, x_api_key, role="operator")
+        if not repository.ticket(db_path, ticket_id):
+            raise HTTPException(status_code=404, detail="ticket_not_found")
+        if not repository.claim_ticket(db_path, ticket_id, body.operator):
+            raise HTTPException(status_code=409, detail="ticket_already_claimed_or_closed")
+        return {"ticket_id": ticket_id, "claimed_by": body.operator}
 
     return app

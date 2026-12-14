@@ -233,3 +233,25 @@ def ticket_detail(db_path: str, ticket_id: str) -> dict | None:
             (ticket_id,),
         ).fetchone()
     return dict(row) if row else None
+
+
+def claim_ticket(db_path: str, ticket_id: str, operator: str) -> bool:
+    """Atomic claim: only an open, unclaimed ticket can be claimed."""
+    with connect(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE tickets SET claimed_by = ? WHERE ticket_id = ?"
+            " AND status = 'awaiting_operator' AND claimed_by IS NULL",
+            (operator, ticket_id),
+        )
+        return cur.rowcount == 1
+
+
+def answer_ticket(db_path: str, ticket_id: str, operator: str | None) -> bool:
+    """Atomic answer: succeeds once, and only for the claiming operator if it was claimed."""
+    with connect(db_path) as conn:
+        cur = conn.execute(
+            "UPDATE tickets SET status = 'answered' WHERE ticket_id = ?"
+            " AND status = 'awaiting_operator' AND (claimed_by IS NULL OR claimed_by = ?)",
+            (ticket_id, operator),
+        )
+        return cur.rowcount == 1
