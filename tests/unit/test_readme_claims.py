@@ -1,4 +1,4 @@
-"""The README's headline numbers and replay commands must match the files they cite."""
+"""The README's and docs/' headline numbers and replay commands must match the files they cite."""
 
 import json
 import re
@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-README = (ROOT / "README.md").read_text(encoding="utf-8")
+DOCS = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+README = "\n".join(p.read_text(encoding="utf-8") for p in DOCS)
 RESULTS = ROOT / "evals/results"
 
 

@@ -1,0 +1,133 @@
+# Spec-driven development timeline
+
+[← README](../README.md)
+
+The spec (constitution, spec with acceptance criteria, plan, tasks) was the first commit and is kept in sync with the code: changes made while building are listed in [Deviations, as built](../specs/001-multi-agent-support/spec.md#deviations-as-built); failing security tests came before the implementation; each task is one commit. Generated with `python3 scripts/sdd_timeline.py`:
+
+| # | Time | +min | Phase | Commit |
+|---|---|---|---|---|
+| 1 | 20:51 | 0 | spec | `3679c7d` docs(spec): constitution, spec, plan and tasks for multi-agent support |
+| 2 | 20:54 | 2 | setup | `fc0e8bf` chore(scaffold): project layout, lockfile, typed graph state and LLM interface |
+| 3 | 20:56 | 5 | setup | `0ce04cb` chore(security): gitleaks secret scan in a pre-push hook |
+| 4 | 21:23 | 31 | data prep | `ea650ff` chore(data): crawl Getnet pages and build the hybrid index |
+| 5 | 21:24 | 32 | tests | `9404e28` test(evals): evaluation dataset with 37 cases and integrity checks |
+| 6 | 21:25 | 34 | tests | `257e0d1` test(security): failing tests for auth, identity, guard, privacy and SQL injection **[core-start]** |
+| 7 | 21:30 | 38 | build | `f99e18a` feat(rag): hybrid retrieval with RRF, Portuguese query and error-code boost (T06) |
+| 8 | 21:32 | 40 | build | `9de326f` feat(support): seeded merchant data and support tools without identity params (T07) |
+| 9 | 21:33 | 42 | build | `2c16ce8` feat(web): weather, exchange rate and web search tools with fallbacks (T08) |
+| 10 | 21:36 | 44 | build | `6d940ec` feat(agents): router, knowledge, support and synthesizer with prompt contracts (T09) |
+| 11 | 21:42 | 50 | build | `d0645ab` feat(api): LangGraph orchestration and POST /chat (T10) |
+| 12 | 21:52 | 61 | build | `a0781b3` feat(docker): image with index and embedding model baked in, compose up (T11) **[core-end]** |
+| 13 | 21:53 | 61 | fix | `9f2d471` fix(evals): write core-end smoke evidence as one JSON response per line |
+| 14 | 21:55 | 63 | build | `14be7ff` feat(auth): API keys, identity check and demo keys (T12) |
+| 15 | 21:56 | 64 | build | `1683cad` feat(guard): deterministic guard node that masks PII and fails closed (T13) |
+| 16 | 21:56 | 65 | build | `238562f` feat(memory): conversation memory owned by the merchant (T16) |
+| 17 | 21:57 | 66 | build | `dec700e` feat(observability): JSON logs per node and per request, pseudonymous ids (T18) |
+| 18 | 21:58 | 66 | tests | `cbbbaa1` test(integration): every path through the compiled graph (T03) |
+| 19 | 21:59 | 68 | build | `47007c4` feat(verifier): independent fact check of RAG answers with one retry (T14) |
+| 20 | 22:01 | 69 | build | `96e39a3` feat(degraded): answers without any LLM key or when every provider fails (T26, T15) |
+| 21 | 22:02 | 70 | build | `2c8341c` feat(handoff): persistent tickets, paused conversation and operator reply (T17) |
+| 22 | 22:03 | 72 | ci | `7945734` ci: lint, offline tests, secret scan, image build and keyless smoke test (T21) |
+| 23 | 22:04 | 72 | setup | `e30f9c0` chore(security): allowlist the documented demo API keys in gitleaks |
+| 24 | 22:13 | 81 | tests | `db90809` test(evals): end-to-end evaluation with Gemini and eval-driven fixes (T20) |
+| 25 | 22:20 | 89 | tests | `29d2742` test(evals): run 2 after the eval-driven fixes: pass@1 32/37 = 0.865 |
+| 26 | 22:20 | 89 | docs | `7449bfa` docs(readme): quick start, requirements to evidence, architecture, RAG, security and governance, testing, evaluation, observability, SDD timeline (T22, T19) |
+| 27 | 22:35 | 104 | tests | `a28c0ca` test(evals): verifier-v2 and run 3: pass@1 34/37 = 0.919; clean-clone test passed (T23) |
+| 28 | 22:41 | 109 | spec | `1974c97` docs(spec): align spec, plan and tasks with the status-based handoff pause |
+| 29 | 22:45 | 113 | tests | `26d09e6` test(evals): LLM judge of correctness and groundedness on the 10 scenarios |
+| 30 | 22:45 | 113 | tests | `898c351` test(rag): 8 held-out retrieval queries reported separately |
+| 31 | 22:45 | 113 | ci | `464dcfb` ci: eval gate on the 37 dataset cases in degraded mode |
+| 32 | 22:45 | 113 | build | `55ae0f8` feat(observability): /metrics with five Prometheus counters |
+| 33 | 22:49 | 117 | tests | `2a6519d` test(e2e): the 10 challenge scenarios against the container, outputs saved |
+| 34 | 22:49 | 118 | docs | `dec646e` docs(readme): failure analysis of every failed eval case |
+| 35 | 22:50 | 118 | docs | `3a9cec3` docs(readme): threat model (IDOR, prompt injection, PII, SQL, quota, provider down) |
+| 36 | 22:51 | 119 | docs | `33be434` docs(readme): measured cost per question, free and paid tiers |
+| 37 | 23:23 | 151 | fix | `8826f0c` fix(support): keep findings from every tool call when a tool runs twice |
+| 38 | 23:24 | 152 | docs | `a003b40` docs(readme): every number matches a file or a test |
+| 39 | 23:25 | 153 | fix | `365a937` fix(memory): send operator replies to the LLM as assistant turns |
+| 40 | 23:25 | 154 | build | `c6c7f64` feat(memory): conversation history reaches Knowledge and the Synthesizer |
+| 41 | 23:26 | 155 | build | `0d32d1f` feat(guard): normalized matching, wider injection patterns, CNPJ/e-mail/phone masking |
+| 42 | 23:27 | 155 | fix | `84eb75c` fix(support,escalation): enforce the 4-call cap per batch; keep Support's answer on handoff |
+| 43 | 23:28 | 156 | build | `42d9539` feat(prompts): examples for Support and Synthesizer; Knowledge refusal detected by code |
+| 44 | 23:30 | 158 | build | `4c69eac` feat(graph): respect the router's plan; Knowledge -> Support hop decided in code |
+| 45 | 00:03 | 191 | tests | `22765dd` test(evals): held-out retrieval with the router's query; pass^3 attempt invalid (free-tier quota) |
+| 46 | 00:04 | 193 | spec | `24c7db4` docs(spec): collaboration rule matches the graph (router plan kept, both hops) |
+| 47 | 00:04 | 193 | docs | `8dd9e29` docs(readme): sync timeline |
+| 48 | 00:40 | 228 | tests | `900f7b6` test(evals): pass^3 on the 10 challenge scenarios: 5/10 |
+| 49 | 00:45 | 234 | tests | `41b47c2` test(evals): record every LLM and web-tool call; replay the real run without a key |
+| 50 | 00:47 | 235 | docs | `797b8fe` docs(readme): open with an evaluator guide by criterion and the goals not met |
+| 51 | 00:47 | 235 | tests | `a6370e6` test(evals): seal a 10-case test set before running it |
+| 52 | 00:48 | 236 | tests | `f5ae2a3` test(evals): sealed test set result: 9/10 |
+| 53 | 00:48 | 237 | tests | `d9508c7` test(security): 32 attacks in EN and PT plus 8 benign controls |
+| 54 | 00:50 | 238 | build | `a63c6dd` feat(support): receivables advance as a write action behind explicit confirmation |
+| 55 | 00:56 | 244 | tests | `670f069` test(evals): ablations of replanning and the verifier |
+| 56 | 01:14 | 262 | tests | `18ffee7` test(evals): recorded pass^3 on the 10 challenge scenarios: 7/10; CI replays it |
+| 57 | 01:14 | 262 | spec | `a66ae0a` docs(spec): state that the spec reviewer was our own independent agent |
+| 58 | 01:16 | 264 | tests | `452b8a6` test(evals): fingerprint of prompts, tool schemas and dataset in every recording |
+| 59 | 01:17 | 266 | fix | `2a63a34` fix(support): exact confirmation, no double advance, masked confirmation message |
+| 60 | 01:18 | 267 | fix | `715e794` fix: ask for the city, check log extras, SQLite WAL, honest memory label |
+| 61 | 01:19 | 267 | docs | `2399f1e` docs(readme): update commit references after rewording a local commit message |
+| 62 | 01:21 | 269 | docs | `4b37c33` docs(readme): attack suite split is 19 EN / 13 PT |
+| 63 | 01:26 | 274 | build | `9f342ce` feat(handoff): operator ticket detail with reason and masked conversation |
+| 64 | 01:27 | 275 | build | `d907246` feat(handoff): atomic operator claim; a second claim or reply gets 409 |
+| 65 | 01:28 | 276 | build | `e3dadd4` feat(handoff): deliver the operator's reply to the merchant once |
+| 66 | 01:30 | 278 | tests | `19d1dc5` test(security): compromised-model suite: an obedient model still cannot read another merchant |
+| 67 | 01:31 | 279 | build | `bf828ee` feat(security): per-key rate limit with 429 and Retry-After |
+| 68 | 01:31 | 280 | build | `fe09da6` feat(security): flag the default log HMAC secret in full mode |
+| 69 | 01:32 | 280 | fix | `df3fc25` fix(handoff): record who answered; reply, ticket and conversation in one transaction |
+| 70 | 01:33 | 281 | build | `fea8237` feat(security): limit failed authentications per client IP |
+| 71 | 01:35 | 283 | fix | `6838ecc` fix(handoff): operator id required; deliver the ticket's own reply; concurrency and migration tests |
+| 72 | 01:36 | 284 | build | `d3b93c0` feat(observability): request latency histogram and seconds per graph node |
+| 73 | 01:36 | 285 | tests | `651034c` test(rag): 12 new held-out retrieval queries, committed before running them |
+| 74 | 01:37 | 285 | tests | `692c652` test(rag): extended held-out retrieval result: recall@5 0.85, MRR 0.667 on 20 queries |
+| 75 | 01:38 | 286 | tests | `bfd8e7e` test(rag): split the held-out result by query wording |
+| 76 | 01:39 | 287 | fix | `90af7b1` fix(observability): count the /chat turns that return before the graph |
+| 77 | 01:39 | 287 | tests | `3a9215c` test(rag): 5 off-topic retrieval queries, committed before measuring |
+| 78 | 01:39 | 288 | tests | `9b2202b` test(rag): off-topic false-positive rate: 5/5 |
+| 79 | 01:40 | 288 | docs | `834627d` docs(readme): describe the mechanism exactly: Escalation is rule-based, hops run the plan's second step |
+| 80 | 01:42 | 290 | fix | `38a6a1f` fix(degraded): out of scope when a message has no Getnet or merchant vocabulary |
+| 81 | 01:42 | 290 | docs | `168c9c0` docs(readme): call the ablated piece the plan's second step, not replanning |
+| 82 | 01:43 | 291 | spec | `fac167f` docs(spec): AC-T1 and a deviation row for the write action; note on the plan's times |
+| 83 | 01:43 | 292 | setup | `b452e66` chore(deps): remove the unused langgraph-checkpoint-sqlite and checkpointer parameter |
+| 84 | 01:43 | 292 | spec | `1794dc1` docs(spec): justify the write action on its own terms |
+| 85 | 01:44 | 293 | fix | `9d0f93e` fix(degraded): own-account phrasings go to Support; invoice questions are in scope |
+| 86 | 01:45 | 294 | docs | `451bfee` docs(readme): current judge first (4.4 / 5.0), run-3 judge as history; explain judge vs grader on S06 |
+| 87 | 02:23 | 331 | build | `05a1c1a` feat(auth): impossible to miss the API key: explanatory 401, Swagger Authorize, curl first |
+| 88 | 02:35 | 344 | fix | `2ea7328` fix(prompts): router uses help-page wording; knowledge answers yes/no from what passages show |
+| 89 | 02:39 | 347 | fix | `3518cdf` fix(prompts): no eval question in any prompt; generic yes/no rule; leakage test |
+| 90 | 02:43 | 351 | tests | `39781ad` test(evals): pass^3 9/10 after router-v6/knowledge-v5 with leak-free prompts (pass3v2) |
+| 91 | 03:00 | 368 | tests | `0da0f62` test(evals): free vs paid model on the 10 scenarios, measured cost; README discloses the leaky prompts |
+| 92 | 03:03 | 371 | fix | `81fc785` fix(rag): deterministic embedding rank across CPUs (rounded cosine, index tie-break) |
+| 93 | 03:05 | 374 | setup | `b9230fd` chore(evals): REPLAY_DEBUG prints the request of a replay miss; on in CI |
+| 94 | 03:10 | 378 | fix | `c63128e` fix(rag): break BM25 and RRF ties by chunk index; snapshot test of the ranking |
+| 95 | 03:12 | 381 | fix | `ca8cf2e` fix(rag): cosine in float64 rounded to 3 decimals |
+| 96 | 03:17 | 386 | fix | `6d91c5b` fix(evals): recordings store query embeddings; snapshot ranks with stored vectors |
+| 97 | 03:41 | 409 | tests | `9051ea8` test(evals): re-record with deterministic retrieval: pass^3 7/10 free, 8/10 paid; README shows the variance |
+| 98 | 11:02 | 850 | other | `f04ecbb` style: ruff format readme_sync |
+| 99 | 11:02 | 850 | build | `d6e0fbc` feat(evals): judge provider and model are configurable (JUDGE_PROVIDER, JUDGE_MODEL) |
+| 100 | 11:08 | 856 | tests | `80e9977` test(evals): Claude judge (another family) on pass3v3 free and paid and run 3, beside the Gemini judge |
+| 101 | 11:08 | 857 | build | `165578c` feat(evals): make agreement compares every run-3 judge with the human labels once they are filled |
+| 102 | 11:09 | 858 | docs | `bf2277e` docs(evals): measured cost per question and per judged answer; no Claude answer column |
+| 103 | 11:15 | 863 | tests | `31de8d6` test(evals): re-record the 37-case eval (run5, 35/37) and the sealed set (sealed2, 9/10) with the clean prompts |
+| 104 | 11:25 | 873 | tests | `7ebc77f` test(evals): judge sees the passages and tool results the assistant had; both judges under both protocols |
+| 105 | 11:29 | 877 | tests | `aa0dc8d` test(evals): run-3 judges on judge-v2 (cited excerpts); make agreement uses them |
+| 106 | 12:25 | 933 | build | `8a2398e` feat(knowledge): support-agent tone (knowledge-v6): direct answer first, then the next step |
+| 107 | 12:35 | 943 | docs | `e44aadd` docs(security): map every security test to the OWASP LLM Top 10 (2025) with pytest markers |
+| 108 | 13:09 | 977 | tests | `3066c67` test(knowledge): attempt knowledge-v7, one layout for tool answers (value first, source on its own line) |
+| 109 | 13:10 | 979 | other | `a17a5f4` revert(knowledge): back to knowledge-v6; CI replays pass3v4 again |
+| 110 | 13:12 | 980 | tests | `d015109` test(evals): human check on pass3v4 run 1 vs both judges (make agreement) |
+| 111 | 13:15 | 984 | fix | `ad86b5b` fix(api): load the embedder at startup; /ready is 503 until warm; CI measures a cold start without network |
+| 112 | 13:19 | 987 | fix | `4807eaf` fix(degraded): answer in the message's language, plain degraded-mode notice, say when another merchant's data was asked |
+| 113 | 13:20 | 988 | docs | `3533ff1` docs(readme): model choice table; Gemini 4 Hydrogen not measured (HTTP 402 billing on every Gemini call) |
+| 114 | 13:20 | 989 | docs | `b169fcb` docs(readme): evaluator guide rows named after the challenge's areas |
+| 115 | 13:23 | 991 | docs | `ecbd6d8` docs: fix the 41 coherence-audit findings (README, spec deviations, plan, research) |
+| 116 | 13:24 | 992 | tests | `b182f67` test(docs): README headline numbers and replay commands must match the result files |
+| 117 | 13:26 | 995 | docs | `184bad7` docs(readme): clean-clone Docker timings measured on Apple Silicon (build 212 s, ready 38 s, first answer 0.48 s) |
+| 118 | 13:31 | 999 | docs | `7f43bce` docs(readme): shorter goals not met; the remaining prompt leak stated; S06 17/18; 61 min from spec to core-end |
+| 119 | 13:32 | 1001 | fix | `4e21a9b` fix(prompts): second leak pass: synthesizer, knowledge and support examples use invented products, values, codes and terminals |
+| 120 | 13:32 | 1001 | docs | `f47e94a` docs(readme): the prompt leak was fixed in two passes; results before the next recording used leaky examples |
+| 121 | 14:08 | 1036 | tests | `57c10b6` test(evals): re-record with leak-free prompts: pass^3 9/10 free, 10/10 paid, 9/10 Gemini 4 Hydrogen; run6 34/37; sealed3 9/10 |
+
+This commit and later ones follow the table; run the script for the full list.
+
+The core (retrieval, support tools, web tools, agents, graph and API, Docker) is the range between the tags `core-start` and `core-end`: **24 minutes** between the tags' creation times (21:28 → 21:52); 27 minutes between the tagged commits (21:25 → 21:52), since `core-start` points at the last failing-test commit. That is within the 60-minute limit; from the spec commit (`3679c7d`, 20:51) to `core-end` (21:52) it was 61 minutes. Data preparation (crawl and index) happened before `core-start`. Everything after `core-end` (hardening, evaluation, documentation) was done afterwards under the same spec-driven process, largely by Claude Code agents that the author directed and reviewed; every step is a separate commit in the timeline above.
