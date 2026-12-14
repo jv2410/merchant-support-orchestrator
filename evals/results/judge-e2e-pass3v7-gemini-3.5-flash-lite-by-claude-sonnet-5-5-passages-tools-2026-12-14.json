@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T15:34:29",
+  "judged_run": "e2e-pass3v7-gemini-3.5-flash-lite.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": false,
+  "input_tokens": 38897,
+  "output_tokens": 1213,
+  "mean_correctness": 4.3,
+  "mean_groundedness": 4.5,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 3,
+      "reason": "Covers the Get Smart features (touch screen, 4G/Wi-Fi/Bluetooth, apps) correctly and honestly notes the sources lack Clássica specs and pricing, but omits the R$ 79,90 / R$ 129,90 rental prices and never describes the Clássica; citation numbering is mismatched (currency converter attributed to [3] instead of [2]), and 'Get Smart ... works with the currency converter' is fine, but 'giving cash back' is supported.",
+      "input_tokens": 4548,
+      "output_tokens": 186
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reports the date, summary, min/max temperatures, rain probability and source exactly as returned by the get_weather tool, with no invented values.",
+      "input_tokens": 1134,
+      "output_tokens": 70
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 4,
+      "reason": "The answer gives the correct total (R$ 494,23), the Pix amount already paid (R$ 32,90), the card amount (R$ 461,33) and the 15/12 date, and it cites the plan rule (same day, 2 business days or 30 days); the one small unsupported point is that it never states the card sales are scheduled 2 business days after the sale, though the 15/12 date implies it, and calling this the 'Reduced Receiving Plan' framing slightly overreaches the merchant's actual plan.",
+      "input_tokens": 5504,
+      "output_tokens": 188
+    },
+    {
+      "id": "S04",
+      "correctness": 2,
+      "groundedness": 4,
+      "reason": "The answer only says Pix works regardless of which bank is linked and how to contract it, and it omits the key facts that a receiving account must be linked, that Get Conta is a free digital account, and that the sources do not state plainly that no bank account is needed; it never answers the question directly. Its claims are supported by passage [1]/[4], though it cites [1] while the text actually comes from [4].",
+      "input_tokens": 5258,
+      "output_tokens": 147
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer covers all key facts (Get Smart T-1988-A offline since 18:40, error ADQ 1-84, official Function 25 / password / Function 46 / test sale steps), and every claim is supported by the tool results and passage [1]; it omits the Wi-Fi configuration option, which is only a minor gap.",
+      "input_tokens": 3297,
+      "output_tokens": 128
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer covers the core facts (earlier access to credit sales, app steps, R$50 minimum) and honestly notes the fee percentages are not specified, but it omits the portal and the one-off vs automatic options, and the cited [2] doesn't actually contain the app steps or the R$50 minimum (they come from [6]).",
+      "input_tokens": 4658,
+      "output_tokens": 128
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate (6.21), the timestamp and the named source, all taken exactly from the tool result with nothing invented.",
+      "input_tokens": 1030,
+      "output_tokens": 72
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the declined R$ 89,90 sale at 15:12 on T-1988-A with code ADQ 1-50 (card read error) and the official steps (Function, 38, Initialization, test sale), all matching the reference, the tool data and passage [1].",
+      "input_tokens": 3690,
+      "output_tokens": 110
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate vary by card issuer, matching the reference key facts and passage [1] exactly.",
+      "input_tokens": 4814,
+      "output_tokens": 71
+    },
+    {
+      "id": "S10",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer correctly says yes, the Payment Link can be shared via WhatsApp, and its creation details (Getnet Brasil app or Customer Portal) match passage [1]; it omits the mention that WhatsApp Business payments were discontinued, which is a minor omission.",
+      "input_tokens": 4964,
+      "output_tokens": 113
+    }
+  ]
+}

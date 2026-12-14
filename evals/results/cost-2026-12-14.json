@@ -85,6 +85,30 @@
       "pass_hat_3": 0.9,
       "p50_ms": 21880,
       "p95_ms": 42082
+    },
+    {
+      "recording": "pass3v7",
+      "model": "gemini-3.5-flash-lite",
+      "questions": 30,
+      "llm_calls": 113,
+      "input_tokens": 227470,
+      "output_tokens": 7433,
+      "usd_per_question_paid_tier": 0.00289,
+      "pass_hat_3": 0.9,
+      "p50_ms": 3226,
+      "p95_ms": 5503
+    },
+    {
+      "recording": "pass3v7-flash38",
+      "model": "gemini-3.8-flash",
+      "questions": 30,
+      "llm_calls": 115,
+      "input_tokens": 238881,
+      "output_tokens": 9780,
+      "usd_per_question_paid_tier": 0.00719,
+      "pass_hat_3": 0.8,
+      "p50_ms": 13526,
+      "p95_ms": 57767
     }
   ],
   "claude_answer_column": "not run: the OpenAI-compatible client sends temperature=0 and response_format json_object, both rejected by claude-sonnet-5-5 (HTTP 400)",
@@ -277,6 +301,42 @@
       "output_tokens": 475,
       "usd_total": 0.0195,
       "usd_per_judged_answer": 0.00195
+    },
+    {
+      "judge_file": "judge-e2e-pass3v7-flash38-gemini-3.8-flash-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 38908,
+      "output_tokens": 1278,
+      "usd_total": 0.0906,
+      "usd_per_judged_answer": 0.00906
+    },
+    {
+      "judge_file": "judge-e2e-pass3v7-flash38-gemini-3.8-flash-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 22883,
+      "output_tokens": 455,
+      "usd_total": 0.0189,
+      "usd_per_judged_answer": 0.00189
+    },
+    {
+      "judge_file": "judge-e2e-pass3v7-gemini-3.5-flash-lite-by-claude-sonnet-5-5-passages-tools-2026-12-14.json",
+      "judge_model": "claude-sonnet-5-5",
+      "answers_judged": 10,
+      "input_tokens": 38897,
+      "output_tokens": 1213,
+      "usd_total": 0.0899,
+      "usd_per_judged_answer": 0.00899
+    },
+    {
+      "judge_file": "judge-e2e-pass3v7-gemini-3.5-flash-lite-by-gemini-3.8-flash-passages-tools-2026-12-14.json",
+      "judge_model": "gemini-3.8-flash",
+      "answers_judged": 10,
+      "input_tokens": 22794,
+      "output_tokens": 455,
+      "usd_total": 0.0188,
+      "usd_per_judged_answer": 0.00188
     },
     {
       "judge_file": "judge-e2e-run3-gemini-3.5-flash-lite-verifier-v2-by-claude-sonnet-5-5-2026-12-14.json",

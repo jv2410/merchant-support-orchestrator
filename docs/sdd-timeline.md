@@ -143,6 +143,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 135 | 15:16 | 1105 | fix | `67bae1a` fix(knowledge): "how do I" questions open with the steps, not with yes or no (knowledge-v10) |
 | 136 | 15:17 | 1106 | fix | `66a2dc3` fix(router): a request for own data that also names another merchant answers the own part |
 | 137 | 15:18 | 1107 | build | `9c6ed52` feat(prompts): the Personality step of the challenge diagram: one shared voice (personality.md) |
+| 138 | 15:19 | 1107 | build | `7ba081e` feat(ops): Grafana dashboard for the /metrics counters (deploy/grafana-dashboard.json) |
 
 This commit and later ones follow the table; run the script for the full list.
 

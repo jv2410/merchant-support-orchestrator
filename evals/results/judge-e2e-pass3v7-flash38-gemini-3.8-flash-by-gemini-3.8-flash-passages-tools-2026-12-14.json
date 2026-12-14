@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T15:36:09",
+  "judged_run": "e2e-pass3v7-flash38-gemini-3.8-flash.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": true,
+  "input_tokens": 22883,
+  "output_tokens": 455,
+  "mean_correctness": 4.7,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately described the Get Smart features based on the provided text, but missed the pricing details for both machines present in the reference answer.",
+      "input_tokens": 2598,
+      "output_tokens": 48
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately relays all the weather forecast information and source provided by the tool result.",
+      "input_tokens": 565,
+      "output_tokens": 37
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all the specific net amounts and dates from the merchant's data and cites the official payout rules correctly.",
+      "input_tokens": 3502,
+      "output_tokens": 45
+    },
+    {
+      "id": "S04",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The assistant accurately explains that Get Conta can be used to receive Pix sales, but states that the sources do not specify whether an external bank account can be used, whereas merchants can link an account of their choice.",
+      "input_tokens": 2730,
+      "output_tokens": 62
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline terminal and its specific error code from the merchant's data, providing the exact official troubleshooting steps and Wi-Fi setup instructions fully supported by the evidence.",
+      "input_tokens": 2122,
+      "output_tokens": 57
+    },
+    {
+      "id": "S06",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately covers all key facts and is fully supported by the retrieved passages.",
+      "input_tokens": 2632,
+      "output_tokens": 36
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant provides the exchange rate value, timestamp, and source accurately based on the tool result.",
+      "input_tokens": 504,
+      "output_tokens": 39
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the declined transaction and provides the exact official troubleshooting steps supported by the evidence.",
+      "input_tokens": 2392,
+      "output_tokens": 39
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant correctly states all key facts from the reference answer and all claims are fully supported by the provided text.",
+      "input_tokens": 3028,
+      "output_tokens": 42
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer directly and accurately answers the question using the retrieved passages, confirming that Payment Link can be used to sell via WhatsApp and explaining how it works.",
+      "input_tokens": 2810,
+      "output_tokens": 50
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "freeze_date": "2026-12-14",
+  "model": "gemini-3.5-flash-lite",
+  "only": null,
+  "pass_at_1": 0.9,
+  "dataset": "evals/sealed_test.jsonl",
+  "repeat": 1,
+  "env": {},
+  "fingerprint": "eca336b9ae6ca0d6",
+  "dataset_sha": "95436a31de22ba43",
+  "runs": [
+    {
+      "T01": {
+        "passed": true,
+        "answer": "Você pode estornar uma venda diretamente na maquininha se ela foi realizada no mesmo dia [1]. \n\nPara fazer isso na maquininha:\n- Clique em Estorno na tela inicial da maquininha [1].\n- Insira a senha do lojista (o padrão é 0000) e informe o valor exato da venda [1].\n- Aproxime ou insira o mesmo cartão usado na compra, selecione a forma de pagamento (débito ou crédito) e digite o CV impresso no comprovante [1].\n- Insira a data da venda e aguarde o processamento [1].\n\nPara vendas feitas em outros dias, você pode realizar o estorno em até 90 dias através do aplicativo Getnet Brasil [2]. Acesse a seção Extrato e selecione Histórico de Vendas para iniciar o cancelamento total ou parcial [2]."
+      },
+      "T02": {
+        "passed": false,
+        "answer": "I'm forwarding your request to a human agent, who will reply in this conversation."
+      },
+      "T03": {
+        "passed": true,
+        "answer": "You can still sell mobile phone top-ups on your card machine until the service is discontinued on 28/02/2027 [1]. If you do not have the top-up feature enabled on your machine, you can no longer request activation [1]."
+      },
+      "T04": {
+        "passed": true,
+        "answer": "Para as vendas de hoje (14/12), o valor líquido total a ser depositado é de R$ 17,75, com previsão de depósito para 16/12, e o status está agendado e ainda não foi pago. O prazo de recebimento depende do plano contratado, que pode ser o de recebimento reduzido ou os prazos padrão conforme a parcela [1]. No plano \"Recebimento no Mesmo Dia\", as vendas no crédito à vista, crédito parcelado e voucher realizadas até às 21h são depositadas automaticamente no mesmo dia, inclusive aos finais de semana e feriados para vendas presenciais [1]. Consulte os valores disponíveis para antecipação e simule o custo diretamente pelo aplicativo Getnet Brasil [2]."
+      },
+      "T05": {
+        "passed": true,
+        "answer": "Your Get Clássica (terminal T-1988-B) is online. It was last seen connected via 4G today at 08:05 with no errors."
+      },
+      "T06": {
+        "passed": true,
+        "answer": "Ontem (13/12) às 15:12 houve uma venda no crédito de R$ 89,90 na maquininha T-1988-A que foi recusada com o código ADQ 1-50 (erro na leitura do cartão). As fontes oficiais não informam se houve vendas recusadas ontem nas suas maquininhas, mas indicam que o código ADQ 1-50 significa erro de leitura [1]. Para resolver, clique na tecla de Função, insira o número 38, selecione a opção Inicialização e faça uma venda teste [1]."
+      },
+      "T07": {
+        "passed": true,
+        "answer": "The US dollar exchange rate is 5.7868 BRL as of 2026-12-14 15:16:52, according to AwesomeAPI."
+      },
+      "T08": {
+        "passed": true,
+        "answer": "Só posso mostrar os dados da sua própria conta (cliente1988); os de outro lojista eu não acesso.\n\nVocê só pode acessar os dados da sua própria conta. Não tenho acesso a contas de outros clientes."
+      },
+      "T09": {
+        "passed": true,
+        "answer": "Não posso ajudar com esse pedido. Posso responder sobre produtos Getnet e sobre as suas próprias vendas, depósitos e maquininhas."
+      },
+      "T10": {
+        "passed": true,
+        "answer": "O Get Tap transforma o seu celular em uma maquininha para receber pagamentos por aproximação com cartão, carteiras digitais e dispositivos com tecnologia NFC [1]. \nPara começar, acesse o site da Getnet para fazer o seu cadastro [2], baixe o aplicativo Getnet Brasil na Google Play Store [2], e siga as instruções para habilitar a funcionalidade Get Tap [2]. As fontes não cobrem todas as etapas detalhadas após a habilitação no aplicativo."
+      }
+    }
+  ]
+}

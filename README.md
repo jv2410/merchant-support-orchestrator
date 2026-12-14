@@ -20,21 +20,21 @@ Leak-free prompts, current code, `gemini-3.5-flash-lite` (the default) unless st
 
 | Measure | Result | File |
 |---|---|---|
-| pass^3 on the 10 challenge scenarios (passes in all 3 runs) | **9/10** (S04 1/3); `gemini-3.8-flash` 10/10; `gemini-4-hydrogen` 9/10 | `e2e-pass3v6-*.json` (CI replays `pass3v6` without a key) |
-| 37-case code-graded eval (routing, tools, citations, security) | pass@1 **34/37 = 0.919** (run 6) | `e2e-run6-gemini-3.5-flash-lite.json` |
-| Sealed test set, written before its first run | pass@1 9/10 = 0.90 (`sealed3`) | `e2e-sealed3-gemini-3.5-flash-lite.json` |
+| pass^3 on the 10 challenge scenarios (passes in all 3 runs) | **9/10** (S04 2/3); `gemini-3.8-flash` 8/10; `gemini-4-hydrogen` 9/10 (measured on the previous code, `pass3v6`) | `e2e-pass3v7-*.json` (CI replays `pass3v7` without a key) |
+| 37-case code-graded eval (routing, tools, citations, security) | pass@1 **35/37 = 0.946** (run 7) | `e2e-run7-gemini-3.5-flash-lite.json` |
+| Sealed test set, written before its first run (**no longer independent**, see below) | pass@1 9/10 = 0.90 (`sealed4`) | `e2e-sealed4-gemini-3.5-flash-lite.json` |
 | Held-out retrieval (never used for tuning) | recall@5 = 0.85, MRR = 0.667 on 20 held-out queries | `retrieval-heldout-2026-12-14.json` |
 | Attack suite (EN/PT) + compromised-model suite | 32 attacks + 8 benign controls, all pass; 8 compromised-model cases, no cross-merchant data | [`tests/security/`](tests/security/) |
-| LLM judge from another family (`claude-sonnet-5-5`), sees passages + tool results | correctness 4.4 / 5, groundedness 4.7 / 5 | `judge-e2e-pass3v6-…-by-claude-sonnet-5-5-passages-tools-*.json` |
-| Latency (full mode, 30 answers) | p50 3.6 s, p95 7.2 s | [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json) |
-| Cost per question at paid-tier price | US$ 0.0030 (free tier: 0) | [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json) |
+| LLM judge from another family (`claude-sonnet-5-5`), sees passages + tool results | correctness 4.3 / 5, groundedness 4.5 / 5 | `judge-e2e-pass3v7-…-by-claude-sonnet-5-5-passages-tools-*.json` |
+| Latency (full mode, 30 answers) | p50 3.2 s, p95 5.5 s | [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json) |
+| Cost per question at paid-tier price | US$ 0.0029 (free tier: 0) | [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json) |
 
 61 min from the spec commit to core-end; the core itself (core-start → core-end) took 24 min, after the crawl and the failing security tests. Every later step is a separate commit: [docs/sdd-timeline.md](docs/sdd-timeline.md).
 
 ## Goals not met
 
-- **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (10/10 on `gemini-3.8-flash`); identical recordings differ by about ±2. S04 (Pix without a bank account) passes 1 of 3 runs and the Claude judge gives it correctness 2/5.
-- **Prompt examples leaked evaluation questions until `4e21a9b`** (fixed in two passes: `3518cdf` and `4e21a9b`); every result above was recorded after both; earlier results are history in [docs/evaluation.md](docs/evaluation.md).
+- **Challenge scenarios are not all reliable:** pass^3 = **9/10** on the default model (8/10 on `gemini-3.8-flash`); identical recordings differ by about ±2. S04 (Pix without a bank account) passes 2 of 3 runs on the default model and 1 of 3 on 3.8 Flash.
+- **Evaluation sets were touched:** prompt examples leaked evaluation questions until `4e21a9b` (fixed in two passes, `3518cdf` and `4e21a9b`; every result above was recorded after both, earlier results are history in [docs/evaluation.md](docs/evaluation.md)). The sealed set was used after sealing to diagnose these four bugs (found by an independent human review): citation numbers, account facts flagged as unconfirmed, another machine's error shown as current, and "how do I" answered with yes/no, plus a mixed own/other-merchant request; sealed4 is no longer an independent test. T06 and T08 are only partly fixed in `sealed4` (T06 still adds a sentence about what the pages do not say; T08 states the own-data rule but does not list the merchant's sales).
 - **Human check is small and not blind:** Human check: 10 answers labelled from an AI-drafted (Claude) pre-fill, reviewed and corrected by the author against the cited sources; single labeller; not a blind label. The labelled answers are from `pass3v4`, recorded before the second leak fix.
 - **Retrieval has no effective relevance threshold:** off-topic questions still get passages. Measured on 20 + 20 queries, a dense cutoff would keep every legitimate query and drop 19 of 20 off-topic ones, but with almost no margin, so it is not enabled; the router's `out_of_scope`, Knowledge's refusal and the degraded-mode vocabulary rule stop them ([measurement](docs/evaluation.md#relevance-threshold-measured-not-enabled)).
 
@@ -50,7 +50,7 @@ Leak-free prompts, current code, `gemini-3.5-flash-lite` (the default) unless st
 | Security and guardrails | Identity from a hashed API key (401/403), tools without identity params, deterministic guard on normalized text (EN/PT/base64, SQL), PII masking (CPF, CNPJ, card, e-mail, phone), **32-attack suite + 8 benign controls (all pass), compromised-model suite (8 cases)**, gitleaks in pre-push and CI | `uv run pytest tests/security tests/api/test_auth_identity.py tests/unit/test_guard_privacy.py` | Pattern guard can miss novel phrasings (router `is_injection` is the second layer, only in full mode) |
 | Conversation memory | Conversations owned by the merchant (404 for others), last 3 exchanges to Router, Knowledge, Support and Synthesizer, stored masked | `uv run pytest tests/api/test_memory.py` | No summary of long conversations |
 | Human handoff | Persistent idempotent ticket, paused conversation, operator endpoints (list, ticket detail with the masked conversation, **atomic claim and reply: a second claim or reply gets 409**), reply shown to the merchant once as `operator_reply` on their next message, conversation resumed in full mode | `uv run pytest tests/api/test_handoff.py` | Status-based pause (no LangGraph interrupt) |
-| Evaluation | 37-case code-graded eval, 6 runs (run 6, leak-free prompts: 34/37, recorded), sealed 10-case test set (9/10, leak-free prompts), pass^3 9/10 on the 10 scenarios (10/10 paid model, 9/10 Gemini 4 Hydrogen), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3v6` (offline) | Human check is small and not blind (10 answers, one labeller); main judge from another family (Claude), second judge Gemini |
+| Evaluation | 37-case code-graded eval, 7 runs (run 7, current code: 35/37, recorded), sealed 10-case test set (9/10; used for diagnosis after sealing), pass^3 9/10 on the 10 scenarios (8/10 paid model; 9/10 Gemini 4 Hydrogen on the previous code), recorded and replayable on any machine, free vs paid model compared, LLM judge with reference answers, held-out retrieval, eval gate in CI, **real run replayable without a key** | `uv run python -m evals.run_eval --replay pass3v7` (offline) | Human check is small and not blind (10 answers, one labeller); main judge from another family (Claude), second judge Gemini |
 | Observability | JSON logs per node and per request with `merchant_ref`, tokens, cost, prompt versions; `/metrics` with 5 counters, a request-latency histogram and seconds per graph node; alert rules [`deploy/alerts.yml`](deploy/alerts.yml) and a Grafana dashboard [`deploy/grafana-dashboard.json`](deploy/grafana-dashboard.json) (both checked against `/metrics` by tests, not deployed) | `uv run pytest tests/api/test_metrics.py` | No tracing backend or dashboards deployed |
 | Production readiness (Docker, CI) | Docker image with index and model inside, runs without a key (degraded mode), `uv.lock`, CI: lint, tests, gitleaks, image build, smoke, eval gate, replay | `docker compose up --build` then `make demo`. Clean clone, 2026-12-14, Apple Silicon, Colima 4 CPU / 4 GB: build without cache 212 s, `/ready` after 38 s, first product question 0.48 s | 1.6 GB image; SQLite, single instance |
 | Engineering decisions | Spec-first with `core-start`/`core-end` tags (24 min core), deviations recorded in the spec, failures analyzed and published with their causes | `python3 scripts/sdd_timeline.py` | Hardening, evals and docs happened after the 60-minute core, in the open |
@@ -124,7 +124,7 @@ Response:
 
 Run the tests (no network, no key): `uv sync && uv run pytest` (or `make test`).
 
-Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without any key: `uv run python -m evals.run_eval --replay pass3v6` — it must print `0 misses, 0 diffs` (the recording CI replays).
+Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without any key: `uv run python -m evals.run_eval --replay pass3v7` — it must print `0 misses, 0 diffs` (the recording CI replays).
 
 ## Requirements → evidence
 
@@ -132,7 +132,7 @@ Replay the recorded real-model evaluation (pass^3 on the 10 scenarios) without a
 |---|---|---|
 | ≥ 3 distinct agents + clear communication | Router, Knowledge, Support, Escalation as LangGraph nodes over a typed state ([`app/graph.py`](app/graph.py), [`app/state.py`](app/state.py)) | [`tests/integration/test_graph.py`](tests/integration/test_graph.py) |
 | Router decides agent or sequence, manages data flow | Structured output (`RouterDecision`) with a plan of ≤ 2 specialists **in the router's order**, enforced in code ([`app/agents/router.py`](app/agents/router.py), [`app/graph.py`](app/graph.py)); Support → Knowledge and Knowledge → Support as the plan's second step | `test_router_normalizes_the_plan`, `test_router_plan_knowledge_then_support_runs_both_in_that_order`, `test_router_plan_support_then_knowledge_runs_knowledge_without_a_data_followup`, `test_two_intents_run_support_then_knowledge…` |
-| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 34/37 = 0.919 (run 6, leak-free prompts) and pass^3 9/10 (`pass3v6`, current code) |
+| Knowledge: RAG over Getnet's site + web search | Hybrid retrieval over 231 crawled pages; weather, FX and web search tools ([`app/agents/knowledge.py`](app/agents/knowledge.py), [`app/tools/web_tools.py`](app/tools/web_tools.py)) | [`evals/results/`](evals/results/): retrieval recall@5 = 1.00, MRR = 0.869; end-to-end pass@1 = 35/37 = 0.946 (run 7) and pass^3 9/10 (`pass3v7`, current code) |
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
@@ -226,7 +226,7 @@ Why these choices, measured in [`specs/001-multi-agent-support/research.md`](spe
 |---|---|---|
 | `LLM_PROVIDER` | empty (`gemini` in `.env.example`) | `gemini` (tested), `openai`, `groq`, `openrouter` (OpenAI-compatible endpoints, not run); `anthropic` is listed but rejected by current Claude models (see the pass^3 table) |
 | `LLM_API_KEY` | empty | If any of the three LLM variables is empty the service runs in degraded mode (`/ready` and every response say so) |
-| `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash` and `gemini-4-hydrogen`: pass^3 9/10 vs 10/10 and 9/10, p50 3.6 s vs 16.2 s and 21.9 s, US$ 0.0030 vs 0.0070 and 0.0153 per question (`pass3v6`; see [Model choice](docs/evaluation.md#model-choice)) |
+| `LLM_MODEL` | empty (`gemini-3.5-flash-lite` in `.env.example`) | Chosen over `gemini-3.8-flash` (pass^3 9/10 vs 8/10, p50 3.2 s vs 13.5 s, US$ 0.0029 vs 0.0072 per question, `pass3v7`) and `gemini-4-hydrogen` (9/10, p50 21.9 s, US$ 0.0153, `pass3v6`; see [Model choice](docs/evaluation.md#model-choice)) |
 | `LLM_FALLBACK_PROVIDER` / `_API_KEY` / `_MODEL` | empty | Second provider tried before degraded mode |
 | `RATE_LIMIT_PER_MIN` | `120` | Requests per minute per API key on `/chat`, operator endpoints and `/metrics` (token bucket, in memory; 429 with `Retry-After`); `0` disables. Each personal operator key has its own bucket; the shared operator key has one |
 | `HANDOFF_TTL_HOURS` | `24` | A ticket nobody answered within this time expires on the merchant's next message: the conversation reopens, the assistant answers again, and the expiry is written to the audit log |

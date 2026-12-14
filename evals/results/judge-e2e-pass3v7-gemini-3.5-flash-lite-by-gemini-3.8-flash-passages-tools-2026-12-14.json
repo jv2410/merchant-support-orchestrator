@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T15:35:06",
+  "judged_run": "e2e-pass3v7-gemini-3.5-flash-lite.json",
+  "judge_provider": "gemini",
+  "judge_model": "gemini-3.8-flash",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.5-flash-lite",
+  "same_family_as_generator": true,
+  "input_tokens": 22794,
+  "output_tokens": 455,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 5.0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 5,
+      "reason": "The assistant accurately describes the Get Smart based on the provided text, but misses the rental pricing differences and the basic characteristics of the Get Clássica.",
+      "input_tokens": 2645,
+      "output_tokens": 50
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately provides all the forecast details for tomorrow directly from the tool output, including the date, temperatures, and source.",
+      "input_tokens": 567,
+      "output_tokens": 45
+    },
+    {
+      "id": "S03",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer accurately covers all key facts from the reference and tool results, correctly citing the official receiving plan rules.",
+      "input_tokens": 3455,
+      "output_tokens": 42
+    },
+    {
+      "id": "S04",
+      "correctness": 2,
+      "groundedness": 5,
+      "reason": "The answer fails to directly address whether a bank account is required to receive Pix sales, omitting the option of Get Conta and the nuance that an account still needs to be linked.",
+      "input_tokens": 2957,
+      "output_tokens": 55
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identifies the offline terminal and its specific error code, and provides the exact official troubleshooting steps supported by the evidence.",
+      "input_tokens": 2038,
+      "output_tokens": 45
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 5,
+      "reason": "The answer accurately describes how advance works and provides grounded step-by-step app instructions, but it misses mentioning the portal and the automatic advance modality.",
+      "input_tokens": 2672,
+      "output_tokens": 50
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer provides the exact exchange rate, timestamp, and source from the tool results, meeting all requirements.",
+      "input_tokens": 500,
+      "output_tokens": 41
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant accurately identified the declined transaction details and provided the correct official troubleshooting steps for error code ADQ 1-50 based on the provided evidence.",
+      "input_tokens": 2351,
+      "output_tokens": 51
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant's answer fully covers all key facts accurately and is completely grounded in the provided source.",
+      "input_tokens": 2871,
+      "output_tokens": 40
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The assistant directly and correctly answers the question, fully supported by the provided text.",
+      "input_tokens": 2738,
+      "output_tokens": 36
+    }
+  ]
+}

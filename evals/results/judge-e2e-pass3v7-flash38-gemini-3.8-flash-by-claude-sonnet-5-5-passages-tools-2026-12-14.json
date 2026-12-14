@@ -1,0 +1,96 @@
+{
+  "run_at": "2026-12-14T15:35:34",
+  "judged_run": "e2e-pass3v7-flash38-gemini-3.8-flash.json",
+  "judge_provider": "anthropic",
+  "judge_model": "claude-sonnet-5-5",
+  "judge_prompt": "judge-v2",
+  "evidence_protocol": "passages+tools",
+  "generator_model": "gemini-3.8-flash",
+  "same_family_as_generator": false,
+  "input_tokens": 38908,
+  "output_tokens": 1278,
+  "mean_correctness": 4.4,
+  "mean_groundedness": 4.4,
+  "scenarios": [
+    {
+      "id": "S01",
+      "correctness": 3,
+      "groundedness": 4,
+      "reason": "The answer correctly lists Get Smart features (touchscreen, 4G/Wi-Fi/Bluetooth, apps, battery, kiosk) and notes there is no full comparison, but omits the rental prices (R$ 79,90 vs R$ 129,90) and any Clássica description; citation numbering is slightly off (currency claim cited as [3] instead of [2]) though supported by the evidence.",
+      "input_tokens": 4491,
+      "output_tokens": 158
+    },
+    {
+      "id": "S02",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer reproduces the tool result exactly (date 2026-12-15, thunderstorm, 21.7-28.4°C, 75% precipitation probability) and names Open-Meteo as the source, with no invented values.",
+      "input_tokens": 1135,
+      "output_tokens": 95
+    },
+    {
+      "id": "S03",
+      "correctness": 4,
+      "groundedness": 4,
+      "reason": "The answer matches the reference totals (R$ 494,23 net, R$ 32,90 Pix paid, R$ 461,33 scheduled for 12/15, which is 2 business days after) and cites the plan options, but it never says '2 business days' for the card deposit. It also asserts a '31 days' standard term, which the source only implies through its credit-à-vista example. Its debit/credit split (44,88 and 416,45) is correct, since 116,22 + 300,23 = 416,45, and it is supported by the tool data.",
+      "input_tokens": 5549,
+      "output_tokens": 195
+    },
+    {
+      "id": "S04",
+      "correctness": 3,
+      "groundedness": 3,
+      "reason": "It correctly mentions Get Conta and the need for a registered receiving account, but it asserts 'you do not need an external bank account', which the sources do not state and which contradicts the reference's point that sources don't say plainly; the closing caveat partly contradicts this and it never says an account from a bank of choice can be linked.",
+      "input_tokens": 4779,
+      "output_tokens": 124
+    },
+    {
+      "id": "S05",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches the key facts (Get Smart T-1988-A offline since 18:40, ADQ 1-84, the other terminal online, and the Function 25/password/Function 46/test sale steps), and every claim is supported by the tool data or the retrieved passages.",
+      "input_tokens": 3407,
+      "output_tokens": 110
+    },
+    {
+      "id": "S06",
+      "correctness": 4,
+      "groundedness": 3,
+      "reason": "The answer covers the key facts (earlier receipt of credit sales, app/portal, R$50 minimum, fee) and mentions automatic advance, but it does not clearly present one-off vs automatic; it also attributes the fee calculation factors (transaction type, volume, segment) and 'how far away the payout date is' to the advance fee, though the cited sources describe those factors for MDR fees generally, and the payout-date factor comes from a separate passage.",
+      "input_tokens": 4632,
+      "output_tokens": 170
+    },
+    {
+      "id": "S07",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer gives the EUR/BRL rate (6.21), the timestamp and the named source, all matching the tool result, with no invented values.",
+      "input_tokens": 1037,
+      "output_tokens": 68
+    },
+    {
+      "id": "S08",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer matches all key facts (R$ 89,90 at 15:12, ADQ 1-50 card read error, official steps Function, 38, Initialization, test sale), and every claim is supported by the tool results and passage [1]; citing [2] for the error classification is a minor mismatch, since the classification actually appears in passage [3].",
+      "input_tokens": 3740,
+      "output_tokens": 132
+    },
+    {
+      "id": "S09",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer states up to 48x and that the maximum term and interest rate vary by card issuer, matching the reference; the MDR lookup in the app or Customer Portal is also supported by passage [1].",
+      "input_tokens": 5064,
+      "output_tokens": 87
+    },
+    {
+      "id": "S10",
+      "correctness": 5,
+      "groundedness": 5,
+      "reason": "The answer confirms that the Payment Link can be shared via WhatsApp, which matches the reference key facts; every claim (no website or machine needed, created in the Getnet Brasil app or Customer Portal, secure checkout page) is supported by passages [1] and [2]. It omits the WhatsApp Business discontinuation context, which is a minor omission.",
+      "input_tokens": 5074,
+      "output_tokens": 139
+    }
+  ]
+}
