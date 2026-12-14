@@ -119,8 +119,10 @@ def run_tool(
         day = _resolve_day(args.get("date"), today)
         status = args.get("status")
         if not day or status not in (None, "approved", "declined"):
-            return {"error": "date must be 'yesterday', 'today' or YYYY-MM-DD; status "
-                    "'approved' or 'declined'"}
+            return {
+                "error": "date must be 'yesterday', 'today' or YYYY-MM-DD; status "
+                "'approved' or 'declined'"
+            }
         rows = repository.transactions(db_path, merchant_id, day, status)
         for r in rows:
             r["amount_brl"] = _brl(r["amount"])

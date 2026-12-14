@@ -35,3 +35,12 @@ Measured with `python -m evals.retrieval_eval` on the 15 eval cases with expecte
 
 - `multilingual-e5-small` is not available in fastembed 0.9.1 (only MiniLM 0.22 GB, mpnet 1 GB, e5-large 2.24 GB). Kept MiniLM: recall is already 1.0 with hybrid search and embedding both EN and PT queries; mpnet would quadruple the image size for MRR only.
 - A long chargeback FAQ matched generic terms in many queries; capped at 2 chunks per URL instead of removing a legitimate page.
+
+## 2026-12-13 · First real runs with Gemini (T10)
+
+- **Gemini tool loop failed with HTTP 400 on the second call.** Gemini (thinking models) attaches a `thought_signature` to each tool call and requires it back. Rebuilding the assistant message dropped it. Fix: keep the provider's own assistant message (`LLMResponse.assistant_message`) and echo it verbatim. 4xx errors are no longer retried.
+- **English question answered in Portuguese** (tool results and dates are Portuguese). Fix: the router returns `language`; every agent gets an explicit "Reply in English" / "Responda em português" line.
+- **Scenario 1 (Get Clássica vs Get Smart) answered "could not confirm".** No page compares the two machines; the facts are spread over a blog post (Smart features), the PJ page terms (rental conditions) and a help page. Fixes: chunks under 250 characters (menus listing machine names) weighted ×0.5; Knowledge takes 6 passages; router adds the aspects to compare to `search_query_pt`; knowledge prompt v2 lists what sources say about each item in comparisons.
+- **Grouped citations `[2, 5]` were not parsed**, so cited pages were missing from `sources`. Fixed with a test.
+- Model choice for the default: `gemini-3.5-flash-lite` answered scenario 1 well in ~4 s; `gemini-3.8-flash` gave a similar answer in ~43 s. Default stays flash-lite.
+- Retrieval eval after the short-chunk factor: recall@5 1.00, MRR 0.791.

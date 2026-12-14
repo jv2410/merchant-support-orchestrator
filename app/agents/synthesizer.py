@@ -1,6 +1,6 @@
 """Synthesizer: one reply from up to two specialist drafts (LLM only when there are two)."""
 
-from app.agents.common import TEMPLATES, Deps, track
+from app.agents.common import TEMPLATES, Deps, language_rule, track
 from app.prompts import load_prompt
 from app.state import GraphState
 
@@ -26,8 +26,8 @@ def synthesize(state: GraphState, deps: Deps) -> dict:
             {"role": "system", "content": prompt},
             {
                 "role": "user",
-                "content": f"Question: {state['message_masked']}\n\nAccount answer:\n{account}"
-                f"\n\nProduct answer:\n{product}",
+                "content": f"{language_rule(state)}\nQuestion: {state['message_masked']}"
+                f"\n\nAccount answer:\n{account}\n\nProduct answer:\n{product}",
             },
         ],
         agent="synthesizer",

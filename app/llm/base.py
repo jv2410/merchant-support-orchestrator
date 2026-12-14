@@ -29,6 +29,9 @@ class LLMResponse:
     input_tokens: int = 0
     output_tokens: int = 0
     model: str = ""
+    # Provider's own assistant message, echoed back verbatim in tool loops: some providers
+    # attach fields to tool calls that must round-trip (e.g. Gemini thought signatures).
+    assistant_message: dict[str, Any] | None = None
 
 
 class LLMClient(Protocol):

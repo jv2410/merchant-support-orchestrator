@@ -11,6 +11,7 @@ from app.llm.base import LLMResponse, ToolCall
 from app.llm.fake import FakeLLM
 from app.prompts import load_prompt
 from app.state import Entities, Passage, RouterDecision
+from tests.stubs import StubRetriever
 
 TODAY = date(2026, 12, 16)
 
@@ -19,15 +20,6 @@ def decision(**kw):
     return RouterDecision(
         **({"intents": ["product"], "confidence": 0.9, "plan": ["knowledge"]} | kw)
     )
-
-
-class StubRetriever:
-    def __init__(self, passages):
-        self.passages, self.queries = passages, []
-
-    def search(self, query, query_pt="", k=5):
-        self.queries.append((query, query_pt))
-        return self.passages
 
 
 PASSAGES = [
@@ -95,6 +87,12 @@ def test_knowledge_sources_are_only_the_cited_passages():
     assert [s.url for s in out["sources"]] == ["https://www.getnet.net/br/crediario"]
     prompt = llm.calls[0]["messages"][1]["content"]
     assert "[1] Crediário (https://www.getnet.net/br/crediario)" in prompt
+
+
+def test_knowledge_parses_grouped_citations():
+    llm = FakeLLM({"knowledge": ["Smart has a touch screen [1, 2]."]})
+    out = knowledge.answer({"decision": decision(), "message_masked": "smart?"}, deps(llm))
+    assert len(out["sources"]) == 2
 
 
 def test_knowledge_without_passages_says_it_could_not_confirm():

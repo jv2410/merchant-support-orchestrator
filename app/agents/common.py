@@ -42,5 +42,13 @@ def track(state: GraphState, resp: LLMResponse) -> Usage:
     )
 
 
+LANGUAGE = {"en": "Reply in English.", "pt": "Responda em português do Brasil."}
+
+
+def language_rule(state: GraphState) -> str:
+    decision = state.get("decision")
+    return LANGUAGE[decision.language if decision else "en"]
+
+
 def history_messages(state: GraphState, limit: int = 6) -> list[dict]:
     return [{"role": m["role"], "content": m["content"]} for m in state.get("history", [])[-limit:]]

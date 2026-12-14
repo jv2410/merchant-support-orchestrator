@@ -16,6 +16,7 @@ CANDIDATES = 20
 BLOG_FACTOR = 0.8  # official help and product pages rank above blog posts
 MIN_COSINE = 0.35  # below this, an embedding-only hit is not relevant
 MAX_PER_URL = 2
+SHORT_CHARS, SHORT_FACTOR = 250, 0.5  # menu-like chunks: names without content
 CODE_BOOST = 3.0  # page titled with the exact error code asked about
 ERROR_CODE = re.compile(r"\b(?:ADQ|S)\s?-?\s?\d{1,4}(?:-\d{1,4})?\b", re.I)
 
@@ -51,6 +52,8 @@ class Retriever:
         for idx in fused:
             if "/blog/" in self.chunks[idx]["url"]:
                 fused[idx] *= BLOG_FACTOR
+            if len(self.chunks[idx]["text"]) < SHORT_CHARS:
+                fused[idx] *= SHORT_FACTOR
             title = self.chunks[idx]["title"].upper().replace(" ", "")
             if codes and any(code in title for code in codes):
                 fused[idx] *= CODE_BOOST

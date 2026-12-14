@@ -30,10 +30,12 @@ def fake_llm():
 
 @pytest.fixture
 def client(db_path, fake_llm):
-    from app.main import create_app
     from fastapi.testclient import TestClient
 
-    return TestClient(create_app(llm=fake_llm, db_path=db_path))
+    from app.main import create_app
+    from tests.stubs import StubRetriever
+
+    return TestClient(create_app(llm=fake_llm, db_path=db_path, retriever=StubRetriever([])))
 
 
 def account_decision(**kw):

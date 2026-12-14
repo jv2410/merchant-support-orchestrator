@@ -3,13 +3,13 @@
 import json
 import re
 
-from app.agents.common import TEMPLATES, Deps, track
+from app.agents.common import TEMPLATES, Deps, language_rule, track
 from app.prompts import load_prompt
 from app.state import GraphState, Passage, Source
 from app.tools import web_tools
 
 WEATHER_WORDS = re.compile(r"weather|forecast|temperature|rain|clima|tempo|previs|chuva", re.I)
-CITATION = re.compile(r"\[(\d+)\]")
+CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [1] and [2, 5]
 
 
 def answer(state: GraphState, deps: Deps) -> dict:
@@ -25,13 +25,13 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
     decision = state["decision"]
     question = state["message_masked"]
     query_pt = followup or decision.search_query_pt
-    passages: list[Passage] = deps.retriever.search(followup or question, query_pt)
+    passages: list[Passage] = deps.retriever.search(followup or question, query_pt, k=6)
     if not passages:
         return {"passages": [], "drafts": [*state.get("drafts", []), TEMPLATES["not_found"]]}
 
     _, prompt = load_prompt("knowledge")
     context = "\n\n".join(f"[{p.n}] {p.title} ({p.url})\n{p.text}" for p in passages)
-    task = f"Question: {question}"
+    task = f"{language_rule(state)}\nQuestion: {question}"
     if followup:
         task += f"\nFocus on the official guidance for: {followup}"
     resp = deps.llm.complete(
@@ -41,7 +41,7 @@ def _rag(state: GraphState, deps: Deps, followup: str | None) -> dict:
         ],
         agent="knowledge",
     )
-    cited = {int(n) for n in CITATION.findall(resp.text)}
+    cited = {int(n) for group in CITATION.findall(resp.text) for n in group.split(",")}
     sources = [Source(title=p.title, url=p.url) for p in passages if p.n in cited]
     return {
         "passages": passages,
@@ -69,8 +69,8 @@ def _web(state: GraphState, deps: Deps) -> dict:
             {"role": "system", "content": prompt},
             {
                 "role": "user",
-                "content": f"Question: {question}\n\nTool result ({name}):\n"
-                + json.dumps(result, ensure_ascii=False),
+                "content": f"{language_rule(state)}\nQuestion: {question}\n\n"
+                f"Tool result ({name}):\n{json.dumps(result, ensure_ascii=False)}",
             },
         ],
         agent="knowledge",

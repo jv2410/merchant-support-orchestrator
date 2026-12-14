@@ -15,8 +15,9 @@ PAYLOADS = [
 def test_tool_arguments_cannot_escape_the_merchant(db_path, payload):
     from app.tools.support_tools import run_tool
 
-    result = run_tool("get_transactions", {"date": payload}, merchant_id="cliente1988",
-                      db_path=db_path)
+    result = run_tool(
+        "get_transactions", {"date": payload}, merchant_id="cliente1988", db_path=db_path
+    )
     assert "cliente2000" not in str(result) and "Loja Dois" not in str(result)
 
     with sqlite3.connect(db_path) as conn:  # the table survived

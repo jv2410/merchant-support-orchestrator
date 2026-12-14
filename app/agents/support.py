@@ -2,7 +2,7 @@
 
 import json
 
-from app.agents.common import Deps, history_messages, track
+from app.agents.common import Deps, history_messages, language_rule, track
 from app.prompts import load_prompt
 from app.state import GraphState
 from app.tools.support_tools import SUPPORT_TOOLS, run_tool
@@ -13,7 +13,11 @@ MAX_TOOL_CALLS = 4
 def resolve(state: GraphState, deps: Deps) -> dict:
     _, prompt = load_prompt("support")
     messages = [
-        {"role": "system", "content": prompt.replace("{today}", deps.day().isoformat())},
+        {
+            "role": "system",
+            "content": prompt.replace("{today}", deps.day().isoformat())
+            + f"\n\n{language_rule(state)}",
+        },
         *history_messages(state),
         {"role": "user", "content": state["message_masked"]},
     ]
@@ -27,20 +31,7 @@ def resolve(state: GraphState, deps: Deps) -> dict:
         usage_state["usage"] = track(usage_state, resp)
         if not resp.tool_calls or calls >= MAX_TOOL_CALLS:
             break
-        messages.append(
-            {
-                "role": "assistant",
-                "content": resp.text or None,
-                "tool_calls": [
-                    {
-                        "id": tc.id,
-                        "type": "function",
-                        "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
-                    }
-                    for tc in resp.tool_calls
-                ],
-            }
-        )
+        messages.append(resp.assistant_message or _assistant_message(resp))
         for tc in resp.tool_calls:
             calls += 1
             # Identity comes from the graph state, never from the model's arguments.
@@ -67,6 +58,22 @@ def resolve(state: GraphState, deps: Deps) -> dict:
         "followup_query": followup_for(state, tool_results),
         "usage": usage_state["usage"],
         "route": [*state.get("route", []), "support"],
+    }
+
+
+def _assistant_message(resp) -> dict:
+    """OpenAI-format assistant turn for providers that do not return their own (and the fake)."""
+    return {
+        "role": "assistant",
+        "content": resp.text or None,
+        "tool_calls": [
+            {
+                "id": tc.id,
+                "type": "function",
+                "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
+            }
+            for tc in resp.tool_calls
+        ],
     }
 
 

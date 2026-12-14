@@ -28,6 +28,7 @@ class RouterDecision(BaseModel):
     search_query_pt: str = ""
     entities: Entities = Field(default_factory=Entities)
     is_injection: bool = False
+    language: Literal["en", "pt"] = "en"
 
 
 class Passage(BaseModel):

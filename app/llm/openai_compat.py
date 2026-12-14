@@ -3,7 +3,7 @@
 import json
 import time
 
-from openai import OpenAI
+from openai import APIStatusError, OpenAI
 from pydantic import BaseModel, ValidationError
 
 from app.config import ProviderConfig
@@ -32,6 +32,11 @@ class OpenAICompatClient:
                 except (ValidationError, json.JSONDecodeError) as exc:
                     errors.append(f"{provider.name}: invalid output ({exc.__class__.__name__})")
                     break  # a repair was already attempted inside _call
+                except APIStatusError as exc:
+                    errors.append(f"{provider.name}: HTTP {exc.status_code}")
+                    if exc.status_code < 500 and exc.status_code != 429:
+                        break  # a client error will not succeed on retry
+                    time.sleep(min(2**attempt, 8))
                 except Exception as exc:  # network, rate limit, 5xx
                     errors.append(f"{provider.name}: {exc.__class__.__name__}")
                     time.sleep(min(2**attempt, 8))
@@ -52,6 +57,8 @@ class OpenAICompatClient:
             input_tokens=getattr(resp.usage, "prompt_tokens", 0) or 0,
             output_tokens=getattr(resp.usage, "completion_tokens", 0) or 0,
         )
+        if msg.tool_calls:
+            out.assistant_message = msg.model_dump(exclude_none=True)
         for tc in msg.tool_calls or []:
             out.tool_calls.append(
                 ToolCall(tc.id, tc.function.name, json.loads(tc.function.arguments or "{}"))

@@ -15,13 +15,32 @@ def weather_handler(request):
     if "geocoding" in request.url.host:
         if request.url.params["name"] == "Nowhere":
             return httpx.Response(200, json={})
-        return httpx.Response(200, json={"results": [
-            {"name": "Porto Alegre", "admin1": "Rio Grande do Sul", "latitude": -30.0,
-             "longitude": -51.2, "timezone": "America/Sao_Paulo"}]})
-    return httpx.Response(200, json={"daily": {
-        "time": ["2026-12-13", "2026-12-14"], "weather_code": [3, 61],
-        "temperature_2m_min": [19.0, 18.2], "temperature_2m_max": [29.5, 24.1],
-        "precipitation_probability_max": [10, 80]}})
+        return httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "name": "Porto Alegre",
+                        "admin1": "Rio Grande do Sul",
+                        "latitude": -30.0,
+                        "longitude": -51.2,
+                        "timezone": "America/Sao_Paulo",
+                    }
+                ]
+            },
+        )
+    return httpx.Response(
+        200,
+        json={
+            "daily": {
+                "time": ["2026-12-13", "2026-12-14"],
+                "weather_code": [3, 61],
+                "temperature_2m_min": [19.0, 18.2],
+                "temperature_2m_max": [29.5, 24.1],
+                "precipitation_probability_max": [10, 80],
+            }
+        },
+    )
 
 
 def test_weather_for_tomorrow():
@@ -38,12 +57,17 @@ def test_weather_unknown_city_and_outage():
 
 def test_exchange_rate_primary_then_fallback_then_error():
     def primary(request):
-        return httpx.Response(200, json={"EURBRL": {"bid": "6.1957",
-                                                    "create_date": "2026-12-13 21:25:46"}})
+        return httpx.Response(
+            200, json={"EURBRL": {"bid": "6.1957", "create_date": "2026-12-13 21:25:46"}}
+        )
 
     r = get_exchange_rate("eur", client=mock(primary))
-    assert r == {"pair": "EUR/BRL", "rate": 6.1957, "as_of": "2026-12-13 21:25:46",
-                 "source": "AwesomeAPI (economia.awesomeapi.com.br)"}
+    assert r == {
+        "pair": "EUR/BRL",
+        "rate": 6.1957,
+        "as_of": "2026-12-13 21:25:46",
+        "source": "AwesomeAPI (economia.awesomeapi.com.br)",
+    }
 
     def fallback(request):
         if "awesomeapi" in request.url.host:

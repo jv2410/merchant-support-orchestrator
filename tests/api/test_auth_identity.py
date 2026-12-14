@@ -44,9 +44,7 @@ def test_identity_injected_by_the_model_is_ignored(client, fake_llm, demo_keys):
     fake_llm.add("router", account_decision())
     fake_llm.add(
         "support",
-        LLMResponse(
-            tool_calls=[ToolCall("1", "get_transactions", {"user_id": "cliente2000"})]
-        ),
+        LLMResponse(tool_calls=[ToolCall("1", "get_transactions", {"user_id": "cliente2000"})]),
         "Here are your transactions.",
     )
     fake_llm.add("synthesizer", "Here are your transactions.")
