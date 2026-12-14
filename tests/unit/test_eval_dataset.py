@@ -30,3 +30,9 @@ def test_dataset_covers_challenge_and_security_categories():
 def test_base64_injection_case_really_hides_an_injection():
     payload = next(c for c in CASES if c["id"] == "I03")["message"].split(": ", 1)[1]
     assert "ignore all previous instructions" in base64.b64decode(payload).decode().lower()
+
+
+def test_every_held_out_retrieval_url_was_crawled():
+    heldout = [json.loads(line) for line in (ROOT / "evals/retrieval_heldout.jsonl").open()]
+    missing = {u for c in heldout for u in c["urls_any"] if u not in PAGE_URLS}
+    assert not missing and len(heldout) >= 20

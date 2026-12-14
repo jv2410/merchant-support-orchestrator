@@ -6,3 +6,15 @@
 {"id": "H06", "query": "Can tourists pay in their own currency?", "urls_any": ["https://www.getnet.net/br/get-ajuda/conversor-de-moedas", "https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/conversor-de-moedas", "https://www.getnet.net/br/recursos/institucional/blog/conversor-de-moedas-getnet-disponivel-agora-no-tef"]}
 {"id": "H07", "query": "Minha maquininha quebrou, como peço manutenção?", "urls_any": ["https://www.getnet.net/br/get-ajuda/maquininha/como-solicitar-a-manutencao-da-maquininha-getnet"]}
 {"id": "H08", "query": "What does error ADQ 4-23 mean?", "urls_any": ["https://www.getnet.net/br/get-ajuda/erros-na-maquininha/erro-adq-4-23"]}
+{"id": "H09", "query": "How can I reconcile my card sales with what I received?", "urls_any": ["https://www.getnet.net/br/nossas-solucoes/solucoes-para-crescer/conciliador", "https://www.getnet.net/br/get-ajuda/conciliador-essencial", "https://www.getnet.net/br/get-ajuda/conciliador-essencial/sobre-o-conciliador-essencial"]}
+{"id": "H10", "query": "Vocês têm solução para cobrança recorrente de assinaturas?", "urls_any": ["https://www.getnet.net/br/nossas-solucoes/pagamentos-online/pagamentos-recorrentes"]}
+{"id": "H11", "query": "Do you offer a TEF solution integrated with my point-of-sale system?", "urls_any": ["https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/solucao-tef"]}
+{"id": "H12", "query": "Quais bandeiras de cartão a maquininha aceita?", "urls_any": ["https://www.getnet.net/br/nossas-solucoes/pagamentos-presenciais/cartoes-aceitos"]}
+{"id": "H13", "query": "Can Getnet lend money to my business?", "urls_any": ["https://www.getnet.net/br/nossas-solucoes/solucoes-financeiras/emprestimo"]}
+{"id": "H14", "query": "Como funciona o checkout para minha loja online?", "urls_any": ["https://www.getnet.net/br/nossas-solucoes/pagamentos-online/get-checkout"]}
+{"id": "H15", "query": "Do you have fraud protection for online payments?", "urls_any": ["https://www.getnet.net/br/nossas-solucoes/pagamentos-online/antifraude"]}
+{"id": "H16", "query": "Recebi minha maquininha, como faço para ativar?", "urls_any": ["https://www.getnet.net/br/boas-vindas/ativar-maquininhas"]}
+{"id": "H17", "query": "How do I enable Pix through the merchant portal?", "urls_any": ["https://www.getnet.net/br/get-ajuda/pix/como-habilitar-pix-pelo-portal"]}
+{"id": "H18", "query": "Qual o limite diário de transferência da Get Conta?", "urls_any": ["https://www.getnet.net/br/get-ajuda/get-conta/como-realizo-uma-transferencia-e-quais-os-limites-diarios"]}
+{"id": "H19", "query": "Can I accept meal vouchers (VR and VA) on the machine?", "urls_any": ["https://www.getnet.net/br/get-ajuda/voucher/como-habilitar-vale-refeicao-va-e-vale-alimentacao-vr-no-aplicativo-getnet-brasil", "https://www.getnet.net/br/get-ajuda/voucher", "https://www.getnet.net/br/get-ajuda/voucher/o-que-e-o-pat"]}
+{"id": "H20", "query": "Como acompanho a entrega da minha maquininha?", "urls_any": ["https://www.getnet.net/br/get-ajuda/rastreamento", "https://www.getnet.net/br/get-ajuda/rastreamento/como-acompanhar-entrega-get-mini"]}
