@@ -46,3 +46,15 @@ def test_results_are_numbered_capped_per_url_and_limited(retriever):
 
 def test_irrelevant_query_returns_nothing_from_bm25_side(retriever):
     assert retriever.search("zzzz qqqq", "zzzz qqqq") == []
+
+
+def test_help_page_wording_ranks_the_advance_help_pages_on_top(retriever):
+    # Fake embeddings here (random cosine side), so the bar is top 3; with the real model
+    # the help page is 1st (measured offline).
+    hits = retriever.search("antecipação de vendas como antecipar pelo app")
+    assert any("/get-ajuda/antecipacao-de-vendas" in h.url for h in hits[:3])
+
+
+def test_get_conta_query_finds_a_get_conta_page_in_the_top_3(retriever):
+    hits = retriever.search("receber vendas Pix sem conta bancária Get Conta conta digital")
+    assert any("get-conta" in h.url for h in hits[:3])
