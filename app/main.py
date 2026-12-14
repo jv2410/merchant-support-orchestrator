@@ -55,6 +55,7 @@ class ChatResponse(BaseModel):
     sources: list[Source]
     handoff: Handoff | None
     pending_action: dict | None = None
+    operator_reply: dict | None = None  # shown once, on the first turn after a human reply
     trace_id: str
     latency_ms: int
 
@@ -163,6 +164,7 @@ def create_app(
                 trace_id=trace_id,
                 latency_ms=int((time.perf_counter() - started) * 1000),
             )
+        operator_reply = repository.take_undelivered_reply(db_path, conversation_id, now)
         state = {
             "merchant_id": principal.id,  # from the API key, never from the body or the LLM
             "conversation_id": conversation_id,
@@ -222,6 +224,7 @@ def create_app(
             answer=answer,
             conversation_id=conversation_id,
             mode=mode,
+            operator_reply=operator_reply,
             pending_action=_pending_view(
                 repository.pending_action(db_path, conversation_id, principal.id)
             ),

@@ -108,6 +108,7 @@ def init_db(db_path: str) -> None:
         conn.execute("PRAGMA journal_mode = WAL")  # readers do not block the writer
         conn.executescript(SCHEMA)
         _add_column(conn, "tickets", "claimed_by", "TEXT")
+        _add_column(conn, "tickets", "reply_delivered_at", "TEXT")
 
 
 def _add_column(conn, table: str, column: str, decl: str) -> None:

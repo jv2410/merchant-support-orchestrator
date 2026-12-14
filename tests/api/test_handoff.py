@@ -147,3 +147,29 @@ def test_two_replies_to_the_same_ticket_one_wins(db_path):
     assert sorted([first.status_code, second.status_code]) == [200, 409]
     messages = client.get(f"/conversations/{cid}", headers=MERCHANT).json()["messages"]
     assert [m["content"] for m in messages if m["role"] == "operator"] == ["Resolvido."]
+
+
+def test_operator_reply_is_delivered_once_on_the_next_chat(db_path):
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, cid = _ticket(client, llm)
+    client.post(
+        f"/operator/tickets/{tid}/reply",
+        headers=OPERATOR,
+        json={"message": "Protocolo 777 aberto."},
+    )
+
+    def ask():
+        llm.add(
+            "router", RouterDecision(intents=["out_of_scope"], confidence=0.9, plan=["knowledge"])
+        )
+        return client.post(
+            "/chat",
+            headers=MERCHANT,
+            json={"message": "ok", "user_id": "cliente1988", "conversation_id": cid},
+        ).json()
+
+    first = ask()
+    assert first["operator_reply"]["text"] == "Protocolo 777 aberto."
+    assert first["operator_reply"]["at"]
+    assert ask()["operator_reply"] is None  # delivered once

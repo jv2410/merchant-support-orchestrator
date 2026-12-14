@@ -255,3 +255,28 @@ def answer_ticket(db_path: str, ticket_id: str, operator: str | None) -> bool:
             (ticket_id, operator),
         )
         return cur.rowcount == 1
+
+
+def take_undelivered_reply(db_path: str, conversation_id: str, now: str) -> dict | None:
+    """The operator's latest reply not yet shown to the merchant; marks it delivered (once)."""
+    with connect(db_path) as conn:
+        ticket = conn.execute(
+            "SELECT ticket_id FROM tickets WHERE conversation_id = ? AND status = 'answered'"
+            " AND reply_delivered_at IS NULL ORDER BY created_at DESC LIMIT 1",
+            (conversation_id,),
+        ).fetchone()
+        if not ticket:
+            return None
+        cur = conn.execute(
+            "UPDATE tickets SET reply_delivered_at = ? WHERE ticket_id = ?"
+            " AND reply_delivered_at IS NULL",
+            (now, ticket["ticket_id"]),
+        )
+        if cur.rowcount != 1:
+            return None
+        msg = conn.execute(
+            "SELECT content, created_at FROM messages WHERE conversation_id = ?"
+            " AND role = 'operator' ORDER BY id DESC LIMIT 1",
+            (conversation_id,),
+        ).fetchone()
+    return {"text": msg["content"], "at": msg["created_at"]} if msg else None
