@@ -32,7 +32,10 @@ CURRENCY = {
 ACCOUNT = re.compile(
     r"\b(yesterday|ontem|declin\w*|recusad\w*|won't connect|n[aã]o conecta|deposited|"
     r"cai (o |meu )?dinheiro|my (card )?machine|minha maquininha|my receivables|"
-    r"meus receb[ií]veis)\b",
+    r"meus receb[ií]veis)\b"
+    r"|vendas? de hoje|today'?s sales|sales (from|of) today|esta semana|this week|\bis my\b"
+    r"|right now|tenho (para|a) receber|meu dep[oó]sito|my deposits?\b"
+    r"|\bmy (get )?(smart|cl[aá]ssica|machines?)\b|minhas? maquininhas?",
     re.I,
 )
 CITY = re.compile(r"\b(?:in|em)\s+([A-ZÁ-Ú][\wÀ-ú]+(?:\s+[A-ZÁ-Ú][\wÀ-ú]+)*)")
@@ -49,7 +52,8 @@ DOMAIN = re.compile(
     r"|manuten\w*|maintenance|repair|quebr\w*|broke\w*|recarga\w*|top-?ups?|imposto|dirf|cnpj|mei"
     r"|loja|store|cliente\w*|customer\w*|merchant\w*|transfer\w*|limite\w*|limit\w*|portal|app"
     r"|aplicativo|offline|online|recusad\w*|declin\w*|dinheiro|money|cpf|whatsapp|turist\w*|tourist\w*"
-    r"|moeda\w*|currenc\w*|biometri\w*|operador|operator|atendente|human\w*|pessoa|person)\b",
+    r"|moeda\w*|currenc\w*|biometri\w*|operador|operator|atendente|human\w*|pessoa|person"
+    r"|nota fiscal|notas fiscais|invoice\w*|nfe?)\b",
     re.I,
 )
 PT_HINT = re.compile(r"[ãõçáéíóú]|\b(quando|como|minha|meu|qual|preciso|posso|vendas)\b", re.I)

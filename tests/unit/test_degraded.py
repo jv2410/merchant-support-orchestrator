@@ -97,3 +97,24 @@ def test_no_known_legitimate_question_is_out_of_scope_in_degraded_mode():
     ]
     wrong = [m for m in legit if degraded.route(m).intents == ["out_of_scope"]]
     assert not wrong, wrong
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Quanto eu tenho para receber das vendas de hoje?",
+        "Is my Get Clássica online right now?",
+        "Quanto vendi esta semana?",
+        "Is my machine offline?",
+        "Meu depósito de hoje já caiu?",
+    ],
+)
+def test_own_account_questions_go_to_support_in_degraded_mode(message):
+    assert degraded.route(message).intents == ["account"]
+
+
+@pytest.mark.parametrize(
+    "message", ["Preciso de nota fiscal das taxas", "Can I get an invoice?", "Como emito a NF?"]
+)
+def test_invoice_questions_are_in_scope(message):
+    assert degraded.route(message).intents != ["out_of_scope"]
