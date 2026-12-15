@@ -19,6 +19,7 @@
 ## Limitations and next steps
 
 - Merchant data is seeded; the repository layer is where real Getnet APIs would plug in.
+- `LOW_CONFIDENCE = 0.4` (below it the router's classification goes to a human) compares the confidence the LLM declares about itself; it was not calibrated against real outcomes.
 - API keys stand in for production auth (OAuth/JWT with the merchant from the token).
 - No page on the site compares Get Clássica and Get Smart directly, so that answer is assembled from several pages and can vary between runs.
 - The evaluation is pass@1 on 37 cases with code-graded checks plus an LLM judge on the 10 challenge scenarios (main judge `claude-sonnet-5-5`, another family, beside a Gemini judge; a human check of 20 answers scored blind by the author, one labeller); S01's answer varies between runs.
