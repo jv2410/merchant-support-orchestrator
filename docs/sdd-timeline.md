@@ -170,6 +170,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 162 | 21:31 | 1479 | tests | `b845d9b` test: leakage check also covers multi-turn history and example question lines |
 | 163 | 21:43 | 1491 | fix | `71bd8e1` fix(write-action): a proposed advance expires and is checked again before it runs |
 | 164 | 21:43 | 1492 | fix | `a991195` fix(operator): the shared demo key acts as shared-operator-key, never as a named operator |
+| 165 | 21:44 | 1492 | fix | `7d48798` fix(support): at the tool-call limit the answer is written from the data already read |
 
 This commit and later ones follow the table; run the script for the full list.
 

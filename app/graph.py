@@ -31,6 +31,11 @@ def after_guard(state: GraphState) -> str:
     return "router"
 
 
+def after_guard_memory(state: GraphState) -> str:
+    """The rewritten message passed the guard again; blocked → the standard refusal."""
+    return "synthesizer" if state.get("blocked") else "router"
+
+
 def after_router(state: GraphState) -> str:
     decision = state["decision"]
     if decision.is_injection or decision.intents == ["out_of_scope"]:
@@ -114,7 +119,7 @@ def build_graph(deps: Deps, on_node=None):
 
     g.add_edge(START, "guard")
     g.add_conditional_edges("guard", after_guard, ["router", "memory", "synthesizer"])
-    g.add_edge("memory", "router")
+    g.add_conditional_edges("memory", after_guard_memory, ["router", "synthesizer"])
     g.add_conditional_edges(
         "router",
         after_router,

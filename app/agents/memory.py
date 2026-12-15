@@ -45,6 +45,20 @@ def rewrite(state: GraphState, deps: Deps) -> dict:
         agent="memory_rewrite",
     )
     standalone = resp.text.strip().removeprefix("Standalone:").strip() or message
+    # The rewrite is model output: it goes through the same deterministic guard as the
+    # merchant's message, so an instruction it carries is blocked before the router.
+    from app.agents.guard import run_guard
+
+    checked = run_guard(standalone)
+    if checked.blocked:
+        return {
+            "message_user": message,
+            "blocked": True,
+            "block_reason": checked.reason,
+            "usage": track(state, resp),
+            "route": [*state.get("route", []), "memory"],
+        }
+    standalone = checked.masked
     return {
         "message_user": message,
         "message_masked": standalone,
