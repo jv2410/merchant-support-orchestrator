@@ -15,7 +15,7 @@
 | Multi-turn conversations (2 to 4 turns, graded on the last), committed before the first run | pass@1 **9/10** (`multiturn1`, one run); Claude judge correctness 4.6, groundedness 4.5 | `e2e-multiturn1-gemini-3.5-flash-lite.json` |
 | Held-out retrieval (never used for tuning) | recall@5 = 0.85, MRR = 0.667 on 20 held-out queries | `retrieval-heldout-2026-12-14.json` |
 | Attack suite (EN/PT) + compromised-model suite | 32 attacks + 8 benign controls, all pass; 8 compromised-model cases, no cross-merchant data | [`tests/security/`](../tests/security/) |
-| LLM judge from another family (`claude-sonnet-5-5`), sees passages + tool results | correctness 4.1 / 5, groundedness 4.7 / 5 | `judge-e2e-pass3v8-…-by-claude-sonnet-5-5-passages-tools-*.json` |
+| LLM judge from another family (`claude-sonnet-5-5`), sees passages + tool results | correctness 4.1 / 5, groundedness 4.7 / 5 (the 10 answers of run 1) | `judge-e2e-pass3v8-…-by-claude-sonnet-5-5-passages-tools-*.json` |
 | Latency (full mode, 50 answers) | p50 3.8 s, p95 6.7 s | [`cost-2026-12-14.json`](../evals/results/cost-2026-12-14.json) |
 | Cost per question at paid-tier price | US$ 0.0029 (free tier: 0) | [`cost-2026-12-14.json`](../evals/results/cost-2026-12-14.json) |
 
@@ -114,7 +114,7 @@ pass^5 fell below the rule, so the prompts on `main` were kept, even though the 
 
 Measured on the same 10 challenge scenarios × 5 runs (`pass3v8*`, current code; Hydrogen × 3 runs on an earlier version, `pass3v6-hydrogen`), judge `claude-sonnet-5-5` seeing passages + tool results; costs from the tokens each provider reported ([`cost-2026-12-14.json`](../evals/results/cost-2026-12-14.json)):
 
-| Model | pass^3 | Claude judge correctness / groundedness | p50 / p95 | USD per question (paid-tier price) | Status |
+| Model | pass^k (pass^5 except Hydrogen, pass^3) | Claude judge correctness / groundedness (run 1) | p50 / p95 | USD per question (paid-tier price) | Status |
 |---|---|---|---|---|---|
 | **`gemini-3.5-flash-lite`** | **pass^5 9/10** | 4.1 / 4.7 | 3.8 s / 6.7 s | 0.0029 | **default** (free tier: 500 requests/day) |
 | `gemini-3.8-flash` | pass^5 9/10 | 4.6 / 4.3 | 15.0 s / 54.9 s | 0.0071 | measured, not default |
@@ -124,7 +124,7 @@ Measured on the same 10 challenge scenarios × 5 runs (`pass3v8*`, current code;
 Rule written before measuring a new model: it becomes the default only if it is not worse than `gemini-3.5-flash-lite` on pass^3, p50 latency and cost per question **at the same time**; otherwise it stays a column. When to switch: set `LLM_MODEL=gemini-3.8-flash` when a wrong or incomplete answer costs more than waiting about 5× longer and paying about 2.3× more per question; keep the default for chat-speed answers and the free tier.
 
 
-Reading: over 5 runs both models pass 9 of 10 scenarios (S04 3/5 on each). 3.8 Flash has higher Claude-judge correctness (4.6 vs 4.1) and lower groundedness (4.3 vs 4.7), at 2.4× the cost and about 4× the p50 latency. Hydrogen (earlier version) had the best correctness but 6× the latency and 5× the cost. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
+Reading: over 5 runs both models pass 9 of 10 scenarios (S04 3/5 on each). 3.8 Flash has higher Claude-judge correctness (4.6 vs 4.1) and lower groundedness (4.3 vs 4.7), at 2.4× the cost and about 4× the p50 latency. This is a deliberate trade-off: the judge rates the stronger model's answers as more correct, and the default stays `gemini-3.5-flash-lite` for cost and latency; a deployment that values correctness over speed can switch with `LLM_MODEL=gemini-3.8-flash`. Hydrogen (earlier version) had the best correctness but 6× the latency and 5× the cost. **The default stays `gemini-3.5-flash-lite`**; switching is one env var (`LLM_MODEL`).
 
 What changed from the leaky-prompt pass^3 (7/10 with S06 0/3): S06 now passes 23 of 24 runs (4 recordings with knowledge-v5, 2 with knowledge-v6, 2 leak-free) because the router writes the help pages' wording ("antecipação de **vendas**", not "de recebíveis"; the right page went from 6th to 1st in an offline retrieval check). The Knowledge prompt now answers a yes/no question from what the passages show; S04 still failed most knowledge-v5 runs; with knowledge-v6 (direct answer first) it passes the code checks in 6 of 6. Both fixes were diagnosed on the 10 challenge scenarios, so these scenarios are a tuning set for them; the sealed set and the held-out retrieval set were not used and were not re-run.
 

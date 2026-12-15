@@ -21,7 +21,7 @@
 - Merchant data is seeded; the repository layer is where real Getnet APIs would plug in.
 - `LOW_CONFIDENCE = 0.4` (below it the router's classification goes to a human) compares the confidence the LLM declares about itself; it was not calibrated against real outcomes.
 - API keys stand in for production auth (OAuth/JWT with the merchant from the token).
-- No page on the site compares Get Clássica and Get Smart directly, so that answer is assembled from several pages and can vary between runs.
-- The evaluation is pass@1 on 37 cases with code-graded checks plus an LLM judge on the 10 challenge scenarios (main judge `claude-sonnet-5-5`, another family, beside a Gemini judge; a human check of 20 answers scored blind by the author, one labeller); S01's answer varies between runs.
+- Get Clássica vs Get Smart (S01): the page `nossas-solucoes/pagamentos-presenciais/maquininhas-pessoa-juridica` lists both machines with their rental prices, but retrieval often does not bring that passage, so the answer is assembled from other pages, omits the prices and varies between runs. The gap is in retrieval, not in the site's content.
+- The evaluation: a structural regression gate (route, tools, citation, safety) on the 10 challenge scenarios × 5 runs (pass^5 9/10) and on 37 cases, a sealed set used after sealing for diagnosis, a fresh set of 49 cases, 10 multi-turn conversations and an ablation of the plan's second step; answer quality from an LLM judge of another family (`claude-sonnet-5-5`, beside a Gemini judge) and a human check of 20 answers scored blind by the author (one labeller). The structural gate does not measure correctness, and S01 varies between runs.
 - Content freshness: a scheduled re-crawl with a diff report before re-indexing.
 - Tracing export (OpenTelemetry) and dashboards are described, not deployed.

@@ -17,7 +17,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 9 | 21:33 | 42 | build | `2c16ce8` feat(web): weather, exchange rate and web search tools with fallbacks (T08) |
 | 10 | 21:36 | 44 | build | `6d940ec` feat(agents): router, knowledge, support and synthesizer with prompt contracts (T09) |
 | 11 | 21:42 | 50 | build | `d0645ab` feat(api): LangGraph orchestration and POST /chat (T10) |
-| 12 | 21:52 | 61 | build | `a0781b3` feat(docker): image with index and embedding model baked in, compose up (T11) **[core-end]** |
+| 12 | 21:52 | 61 | build | `a0781b3` feat(docker): image with index and embedding model baked in, compose up (T11) **[v1-core]** |
 | 13 | 21:53 | 61 | fix | `9f2d471` fix(evals): write core-end smoke evidence as one JSON response per line |
 | 14 | 21:55 | 63 | build | `14be7ff` feat(auth): API keys, identity check and demo keys (T12) |
 | 15 | 21:56 | 64 | build | `1683cad` feat(guard): deterministic guard node that masks PII and fails closed (T13) |
@@ -32,7 +32,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 24 | 22:13 | 81 | tests | `db90809` test(evals): end-to-end evaluation with Gemini and eval-driven fixes (T20) |
 | 25 | 22:20 | 89 | tests | `29d2742` test(evals): run 2 after the eval-driven fixes: pass@1 32/37 = 0.865 |
 | 26 | 22:20 | 89 | docs | `7449bfa` docs(readme): quick start, requirements to evidence, architecture, RAG, security and governance, testing, evaluation, observability, SDD timeline (T22, T19) |
-| 27 | 22:35 | 104 | tests | `a28c0ca` test(evals): verifier-v2 and run 3: pass@1 34/37 = 0.919; clean-clone test passed (T23) |
+| 27 | 22:35 | 104 | tests | `a28c0ca` test(evals): verifier-v2 and run 3: pass@1 34/37 = 0.919; clean-clone test passed (T23) **[v1-spec-complete]** |
 | 28 | 22:41 | 109 | spec | `1974c97` docs(spec): align spec, plan and tasks with the status-based handoff pause |
 | 29 | 22:45 | 113 | tests | `26d09e6` test(evals): LLM judge of correctness and groundedness on the 10 scenarios |
 | 30 | 22:45 | 113 | tests | `898c351` test(rag): 8 held-out retrieval queries reported separately |
@@ -150,7 +150,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 142 | 15:53 | 1141 | tests | `feb6ff5` test(evals): fresh set of 60 cases, committed before any run |
 | 143 | 15:54 | 1142 | fix | `e5bbc05` fix(prompts): examples use a fictional product (Maquininha Exemplo X1), not the real Get Lite |
 | 144 | 16:03 | 1151 | other | `5bceb0c` evals(fresh): remove 11 near-duplicates of older sets and tighten 4 expectations, before the first run |
-| 145 | 16:31 | 1180 | tests | `a888b2f` test(evals): final recording: pass^5 9/10 on both models; run9 34/37; sealed6 9/10; fresh set 40/49 |
+| 145 | 16:31 | 1180 | tests | `a888b2f` test(evals): final recording: pass^5 9/10 on both models; run9 34/37; sealed6 9/10; fresh set 40/49 **[v1-evals]** |
 | 146 | 16:38 | 1187 | other | `fa3d92b` evals(labels): 20 answers scored blind by the author, committed before computing agreement |
 | 147 | 16:38 | 1187 | tests | `4c257b4` test(evals): blind human labels vs both judges on the same 20 answers |
 | 148 | 16:39 | 1188 | docs | `8378a9d` docs(readme): blind human check on 20 answers and agreement with both judges |
@@ -178,6 +178,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 170 | 21:48 | 1497 | build | `abd414b` feat(config): SEED_DEMO_KEYS (true in the demo compose); false creates no demo keys |
 | 171 | 21:49 | 1497 | docs | `e71cd34` docs: pass^5 presented as the structural regression gate beside the judge's answer quality; LOW_CONFIDENCE not calibrated |
 | 172 | 22:06 | 1514 | docs | `bbefc4c` docs(postman): collection and environment in demo order, validated with newman (25 requests, 50/50 assertions) |
+| 173 | 22:11 | 1519 | docs | `34ae5a2` docs: how to read the commit history; the core was written with agents too |
 
 This commit and later ones follow the table; run the script for the full list.
 
