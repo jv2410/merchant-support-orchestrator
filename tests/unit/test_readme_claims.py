@@ -7,7 +7,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCS = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [  # the timeline is generated from commit messages, not written claims
+    ROOT / "README.md",
+    *sorted(p for p in (ROOT / "docs").glob("*.md") if p.name != "sdd-timeline.md"),
+]
 README = "\n".join(p.read_text(encoding="utf-8") for p in DOCS)
 RESULTS = ROOT / "evals/results"
 

@@ -190,7 +190,7 @@ def propose_action(
 def pending_action(db_path: str, conversation_id: str, merchant_id: str) -> dict | None:
     with connect(db_path) as conn:
         row = conn.execute(
-            "SELECT id, conversation_id, action, args, summary FROM pending_actions"
+            "SELECT id, conversation_id, action, args, summary, created_at FROM pending_actions"
             " WHERE conversation_id = ?"
             " AND merchant_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1",
             (conversation_id, merchant_id),

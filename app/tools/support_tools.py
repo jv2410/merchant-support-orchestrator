@@ -6,6 +6,7 @@ tool does not declare (an injected `user_id`, `merchantId`, ...).
 """
 
 import logging
+import os
 import re
 from datetime import date, timedelta
 
@@ -164,6 +165,16 @@ def run_tool(
     return result
 
 
+def _advanceable(db_path: str, merchant_id: str, day: str) -> tuple[float, float]:
+    """Net and gross of the card receivables of a sale day that are still scheduled."""
+    rows = [
+        r
+        for r in repository.receivables(db_path, merchant_id, day)
+        if r["status"] == "scheduled" and r["method"] != "pix"
+    ]
+    return round(sum(r["net"] for r in rows), 2), round(sum(r["gross"] for r in rows), 2)
+
+
 def _propose_advance(args, merchant_id, db_path, today, conversation_id, ignored) -> dict:
     """Write action, step 1: compute what would be advanced and store it as pending."""
     import json
@@ -177,15 +188,9 @@ def _propose_advance(args, merchant_id, db_path, today, conversation_id, ignored
     if repository.advance_exists(db_path, merchant_id, day):
         # Business idempotency: the same sale day is never advanced twice.
         return {"status": "already_advanced", "sale_date": day}
-    rows = [
-        r
-        for r in repository.receivables(db_path, merchant_id, day)
-        if r["status"] == "scheduled" and r["method"] != "pix"
-    ]
-    if not rows:
+    net, gross = _advanceable(db_path, merchant_id, day)
+    if not net:
         return {"status": "nothing_to_advance", "sale_date": day}
-    net = round(sum(r["net"] for r in rows), 2)
-    gross = round(sum(r["gross"] for r in rows), 2)
     summary = (
         f"Advance {_brl(net)} of card sales from {day} (scheduled receivables; gross "
         f"{_brl(gross)} minus the sale fees already applied). The advance fee is set by your "
@@ -253,9 +258,31 @@ def execute_pending(db_path: str, action: dict, merchant_id: str) -> str:
     from datetime import UTC, datetime
 
     args = json.loads(action["args"])
-    if repository.advance_exists(db_path, merchant_id, args["sale_date"]):
+    day = args["sale_date"]
+    if repository.advance_exists(db_path, merchant_id, day):
         repository.close_action(db_path, action["id"], "cancelled")
-        return f"The sales from {args['sale_date']} were already advanced; nothing was done."
+        return f"The sales from {day} were already advanced; nothing was done."
+    # The merchant confirmed what they were shown: an old proposal, or an amount that changed
+    # since (a receivable was paid in the meantime), is not executed.
+    ttl = float(os.getenv("PENDING_ACTION_TTL_MINUTES", "10"))
+    age = datetime.now(UTC) - datetime.fromisoformat(action["created_at"])
+    expired = age.total_seconds() > ttl * 60
+    net, _ = _advanceable(db_path, merchant_id, day)
+    if expired or net != args["net"]:
+        repository.close_action(db_path, action["id"], "cancelled")
+        why = "That proposal expired" if expired else "The amount available changed"
+        if not net:
+            return (
+                f"{why}; nothing was done. The card receivables from {day} are no longer "
+                "available to advance (already paid)."
+            )
+        _propose_advance(
+            {"sale_date": day}, merchant_id, db_path, None, action.get("conversation_id"), []
+        )
+        return (
+            f"{why}; nothing was done. Now {_brl(net)} of card sales from {day} can be advanced. "
+            "Reply 'yes' to confirm or 'no' to cancel."
+        )
     if not repository.close_action(db_path, action["id"], "executed"):
         return "That request was already handled."
     repository.record_advance(

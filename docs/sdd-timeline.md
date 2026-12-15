@@ -164,6 +164,10 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 156 | 17:39 | 1248 | tests | `7922eeb` test(evals): second-plan-step ablation on 10 new cases x 3 runs (9/10 with, 0/10 without); fresh2 39/49 |
 | 157 | 17:52 | 1260 | setup | `059d263` chore: the repository is now jv2410/merchant-support-orchestrator |
 | 158 | 18:09 | 1278 | docs | `2b0bb7e` docs: final review fixes: which recordings replay at HEAD, memory in the diagram, spec deviations |
+| 159 | 18:21 | 1289 | docs | `e4bcc0b` docs: remaining final-review items; --replay reads the dataset of the recording |
+| 160 | 18:28 | 1296 | docs | `3694f46` docs: the default_hmac_secret warning on /ready is expected in the demo |
+| 161 | 18:37 | 1306 | docs | `d99d31e` docs(evals): prompt-consistency attempt recorded, not merged (pass^5 8/10 against the 9/10 rule) |
+| 162 | 21:31 | 1479 | tests | `b845d9b` test: leakage check also covers multi-turn history and example question lines |
 
 This commit and later ones follow the table; run the script for the full list.
 

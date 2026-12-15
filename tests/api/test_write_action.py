@@ -152,3 +152,48 @@ def test_executed_write_is_in_the_audit_log(db_path):
     assert len(rows) == 1 and rows[0]["actor"] == "cliente1988"
     assert rows[0]["conversation_id"] == first["conversation_id"]
     assert "request_receivables_advance" in rows[0]["detail"]
+
+
+def _proposal(llm, client):
+    ask_for_advance(llm)
+    return chat(client, "Can I advance yesterday's sales?")["conversation_id"]
+
+
+def _sql(db_path, statement):
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(statement)
+
+
+def test_an_expired_proposal_is_not_executed_and_a_new_one_is_offered(db_path):
+    llm, client = setup(db_path)
+    cid = _proposal(llm, client)
+    _sql(db_path, "UPDATE pending_actions SET created_at = '2020-01-01T00:00:00+00:00'")
+    reply = chat(client, "Sim, confirmo", cid)
+    assert advances(db_path) == 0
+    assert reply["answer"].startswith("That proposal expired; nothing was done.")
+    assert "R$ 461,33" in reply["answer"]  # the current amount, proposed again
+    assert chat(client, "Sim, confirmo", cid)["route"] == ["confirmed_action"]
+    assert advances(db_path) == 1
+
+
+def test_a_changed_amount_is_not_executed(db_path):
+    llm, client = setup(db_path)
+    cid = _proposal(llm, client)
+    # one of yesterday's card receivables was paid in the meantime
+    _sql(
+        db_path,
+        "UPDATE receivables SET status = 'paid' WHERE merchant_id = 'cliente1988' AND net = 116.22",
+    )
+    reply = chat(client, "yes", cid)
+    assert advances(db_path) == 0
+    assert reply["answer"].startswith("The amount available changed; nothing was done.")
+    assert "R$ 345,11" in reply["answer"]
+
+
+def test_receivables_already_paid_are_not_advanced(db_path):
+    llm, client = setup(db_path)
+    cid = _proposal(llm, client)
+    _sql(db_path, "UPDATE receivables SET status = 'paid' WHERE merchant_id = 'cliente1988'")
+    reply = chat(client, "yes", cid)
+    assert advances(db_path) == 0
+    assert "no longer available to advance" in reply["answer"]
