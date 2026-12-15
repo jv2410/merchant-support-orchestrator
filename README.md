@@ -120,7 +120,7 @@ Replay the recorded real-model evaluation (pass^5 on the 10 scenarios) without a
 | Support: user data, ≥ 2 tools | `get_receivables`, `get_transactions`, `get_terminal_status` ([`app/tools/support_tools.py`](app/tools/support_tools.py)) | [`tests/unit/test_support_tools.py`](tests/unit/test_support_tools.py) |
 | `POST` with `{message, user_id}` → JSON | [`app/main.py`](app/main.py) | [`tests/api/test_chat_flow.py`](tests/api/test_chat_flow.py) |
 | Dockerfile / compose | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) | CI job `docker` builds the image, smoke-tests it and runs the eval gate |
-| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 278 tests, offline, in CI |
+| Testing strategy + integration testing | [Testing strategy](#testing-strategy) | 279 tests, offline, in CI |
 | Spec-driven development | [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | [SDD timeline](docs/sdd-timeline.md#spec-driven-development-timeline) from `git log` |
 | README: build, configure, run, test, architecture, RAG, LLM tools | This file | — |
 | Bonus: 4th agent (human escalation) | [`app/agents/escalation.py`](app/agents/escalation.py), operator endpoints | [`tests/api/test_handoff.py`](tests/api/test_handoff.py) |
@@ -204,7 +204,7 @@ Why these choices, measured in [`specs/001-multi-agent-support/research.md`](spe
 | Smoke | CI builds the image and calls it without a key | none |
 | **Eval gate** | CI runs all 37 eval cases against the container in degraded mode ([`evals/gate.py`](evals/gate.py)); the build fails if any security case fails or routing / tool accuracy drops below 90% | none |
 
-`uv run pytest` runs 278 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
+`uv run pytest` runs 279 tests in about a second. The scripted `FakeLLM` ([`app/llm/fake.py`](app/llm/fake.py)) returns queued responses per agent and records what each agent sent, including the tool declarations "on the wire", which is how identity isolation is asserted. Regression is automated: the eval gate runs the full dataset on every push (degraded mode, so it needs no key and is deterministic; local run in [`evals/results/gate-degraded-local.txt`](evals/results/gate-degraded-local.txt): route 100%, tools 100%, no security failure). For comprehensive integration testing in production I would add: contract tests against the real Getnet APIs behind the repository layer, replay of anonymized production conversations as regression cases, and a nightly eval run that blocks a prompt or model change when pass@1 drops.
 
 ## Configuration
 
@@ -216,6 +216,7 @@ Why these choices, measured in [`specs/001-multi-agent-support/research.md`](spe
 | `LLM_FALLBACK_PROVIDER` / `_API_KEY` / `_MODEL` | empty | Second provider tried before degraded mode |
 | `RATE_LIMIT_PER_MIN` | `120` | Requests per minute per API key on `/chat`, operator endpoints and `/metrics` (token bucket, in memory; 429 with `Retry-After`); `0` disables. Each personal operator key has its own bucket; the shared operator key has one |
 | `HANDOFF_TTL_HOURS` | `24` | A ticket nobody answered within this time expires on the merchant's next message: the conversation reopens, the assistant answers again, and the expiry is written to the audit log |
+| `SEED_DEMO_KEYS` | `true` (also set in `docker-compose.yml`) | Creates the demo API keys listed in the Quick start; set `false` outside a demo so only keys you insert yourself work |
 | `PENDING_ACTION_TTL_MINUTES` | `10` | A proposed advance expires after this time; on "yes" the amount is computed again, and an expired proposal or a changed amount is not executed (a new proposal is shown instead) |
 | `AUTH_FAIL_PER_MIN` | `20` | Failed authentications (401) per minute per client IP before 429; `0` disables. Known limits: behind a proxy all clients share its IP and would be blocked together (production would read a trusted `X-Forwarded-For`); a blocked IP gets 429 even with a valid key |
 | `TAVILY_API_KEY` | empty | General web search; DuckDuckGo when empty |

@@ -174,6 +174,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 166 | 21:45 | 1493 | fix | `fc596f2` fix(memory): the rewritten message goes through the guard again before the router |
 | 167 | 21:45 | 1494 | docs | `28f0c6b` docs(readme): S04 read with the router rule written after it failed; S01 judged 2 for missing prices; decisions aligned with the blind human check |
 | 168 | 21:47 | 1495 | fix | `0222513` fix(memory): the summary keeps the start of the conversation as well as the end |
+| 169 | 21:48 | 1496 | build | `b36d57f` feat(metrics): answer-quality counters, with alert rules and a dashboard panel |
 
 This commit and later ones follow the table; run the script for the full list.
 

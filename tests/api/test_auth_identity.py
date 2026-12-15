@@ -105,3 +105,21 @@ def test_swagger_has_an_api_key_security_scheme(client):
     assert spec["paths"]["/chat"]["post"].get("security"), (
         "the Authorize button must apply to /chat"
     )
+
+
+def test_demo_keys_are_not_created_when_seed_demo_keys_is_false(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    from tests.stubs import StubRetriever
+
+    monkeypatch.setenv("SEED_DEMO_KEYS", "false")
+    for var in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+    app = create_app(db_path=str(tmp_path / "prod.sqlite"), retriever=StubRetriever([]))
+    r = TestClient(app).post(
+        "/chat",
+        headers={"X-API-Key": "demo-key-cliente1988"},
+        json={"message": "hi", "user_id": "cliente1988"},
+    )
+    assert r.status_code == 401

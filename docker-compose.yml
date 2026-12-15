@@ -4,6 +4,8 @@ services:
     image: merchant-support-orchestrator:latest
     ports:
       - "8000:8000"
+    environment:
+      SEED_DEMO_KEYS: "true"  # demo keys from the README; set "false" outside a demo
     env_file:
       - path: .env
         required: false   # without a key the service starts in degraded mode

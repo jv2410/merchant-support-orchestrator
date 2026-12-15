@@ -7,6 +7,7 @@ receivables from yesterday's sales. `cliente2000` exists to prove isolation;
 """
 
 import hashlib
+import os
 from datetime import date, datetime, time, timedelta
 
 from app import clock
@@ -50,10 +51,11 @@ def seed(db_path: str, today: date | None = None) -> None:
     yesterday = today - timedelta(days=1)
     init_db(db_path)
     with connect(db_path) as conn:
-        conn.executemany(  # additive: a database seeded before a key existed gets it too
-            "INSERT OR IGNORE INTO api_keys VALUES (?, ?, ?)",
-            [(hash_key(key), principal, _role(principal)) for principal, key in DEMO_KEYS.items()],
-        )
+        if os.getenv("SEED_DEMO_KEYS", "true").strip().lower() not in ("0", "false", "no"):
+            conn.executemany(  # additive: a database seeded before a key existed gets it too
+                "INSERT OR IGNORE INTO api_keys VALUES (?, ?, ?)",
+                [(hash_key(k), principal, _role(principal)) for principal, k in DEMO_KEYS.items()],
+            )
         if conn.execute("SELECT 1 FROM merchants LIMIT 1").fetchone():
             return  # already seeded
         conn.executemany(
