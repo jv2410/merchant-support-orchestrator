@@ -115,11 +115,9 @@ def test_claim_is_atomic_and_a_second_claim_gets_409(db_path):
     llm = FakeLLM()
     client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
     tid, _ = _ticket(client, llm)
-    ok = client.post(f"/operator/tickets/{tid}/claim", headers=OPERATOR, json={"operator": "ana"})
+    ok = client.post(f"/operator/tickets/{tid}/claim", headers=ANA, json={"operator": "ana"})
     assert ok.status_code == 200 and ok.json()["claimed_by"] == "ana"
-    again = client.post(
-        f"/operator/tickets/{tid}/claim", headers=OPERATOR, json={"operator": "bruno"}
-    )
+    again = client.post(f"/operator/tickets/{tid}/claim", headers=BRUNO, json={"operator": "bruno"})
     assert again.status_code == 409
     bad = client.post(
         f"/operator/tickets/{tid}/claim", headers=OPERATOR, json={"operator": "x; drop"}
@@ -128,7 +126,7 @@ def test_claim_is_atomic_and_a_second_claim_gets_409(db_path):
     # Only the operator who claimed it can answer.
     other = client.post(
         f"/operator/tickets/{tid}/reply",
-        headers=OPERATOR,
+        headers=BRUNO,
         json={"message": "hi", "operator": "bruno"},
     )
     assert other.status_code == 409
@@ -189,14 +187,14 @@ def test_reply_records_who_answered_and_is_one_transaction(db_path, monkeypatch)
     tid, cid = _ticket(client, llm)
     ok = client.post(
         f"/operator/tickets/{tid}/reply",
-        headers=OPERATOR,
-        json={"message": "Feito.", "operator": "carla"},
+        headers=ANA,
+        json={"message": "Feito.", "operator": "ana"},
     )
     assert ok.status_code == 200
     with sqlite3.connect(db_path) as conn:
         assert (
             conn.execute("select answered_by from tickets where ticket_id=?", (tid,)).fetchone()[0]
-            == "carla"
+            == "ana"
         )
 
     # If writing the message fails, the ticket must not end up answered (single transaction).
@@ -509,3 +507,25 @@ def test_after_a_human_answered_thanks_does_not_open_a_new_ticket_but_a_new_requ
 
     again = say("quero falar com outro atendente", cid)
     assert again["handoff"] is not None and again["handoff"]["ticket_id"] != tid
+
+
+def test_the_shared_key_cannot_act_in_a_named_operators_name(db_path):
+    from app.data import repository
+
+    llm = FakeLLM()
+    client = TestClient(create_app(llm=llm, db_path=db_path, retriever=StubRetriever([])))
+    tid, _ = _ticket(client, llm)
+    claim = client.post(
+        f"/operator/tickets/{tid}/claim", headers=OPERATOR, json={"operator": "ana"}
+    )
+    assert claim.json()["claimed_by"] == "shared-operator-key"  # not "ana"
+    taken = client.post(
+        f"/operator/tickets/{tid}/reply", headers=ANA, json={"message": "x", "operator": "ana"}
+    )
+    assert taken.status_code == 409  # Ana did not claim it; the shared key did
+    reply = client.post(
+        f"/operator/tickets/{tid}/reply", headers=OPERATOR, json={"message": "ok", "operator": "x"}
+    )
+    assert reply.status_code == 200
+    actors = {(r["actor"], r["detail"]) for r in repository.audit_entries(db_path, tid)}
+    assert actors == {("operator", "shared-operator-key")}

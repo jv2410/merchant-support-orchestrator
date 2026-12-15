@@ -37,6 +37,7 @@ class ChatRequest(BaseModel):
 
 
 OPERATOR_ID = r"^[A-Za-z0-9._-]{1,40}$"
+SHARED_OPERATOR = "shared-operator-key"  # who acts when the shared demo key is used
 
 
 class OperatorReply(BaseModel):
@@ -358,8 +359,11 @@ def create_app(
         return {**found, "messages": repository.messages(db_path, found["conversation_id"])}
 
     def operator_name(principal, claimed: str) -> str:
-        """A personal operator key fixes who acts; the shared key keeps the name in the body."""
-        if principal.id != "operator" and claimed != principal.id.removeprefix("operator-"):
+        """A personal operator key fixes who acts (another name is 403). The shared demo key
+        cannot act in a named operator's name: it is recorded as "shared-operator-key"."""
+        if principal.id == "operator":
+            return SHARED_OPERATOR
+        if claimed != principal.id.removeprefix("operator-"):
             raise HTTPException(status_code=403, detail="operator_mismatch")
         return claimed
 
