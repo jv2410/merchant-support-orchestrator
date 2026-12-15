@@ -475,3 +475,28 @@ def test_the_notice_follows_the_message_language():
         "Não encontrei a página oficial do código ADQ 9-99; posso mostrar os passos gerais ou "
         "chamar um atendente."
     )
+
+
+def _two(prefix):
+    return LLMResponse(
+        tool_calls=[ToolCall(f"{prefix}{i}", "get_terminal_status", {}) for i in range(2)]
+    )
+
+
+def test_at_the_tool_limit_the_answer_is_written_from_the_data_already_read(db):
+    more = LLMResponse(tool_calls=[ToolCall("c0", "get_transactions", {})])
+    llm = FakeLLM({"support": [_two("a"), _two("b"), more, "T-1988-A is offline."]})
+    out = support.resolve(_account_state("Are my machines ok?"), deps(llm, db_path=db))
+    assert out["tools_used"] == ["get_terminal_status"] * 4  # the 5th call was not executed
+    assert out["drafts"][-1] == "T-1988-A is offline."
+    last = llm.calls[-1]
+    assert last["tools"] is None  # the closing call offers no tools
+    assert "limit of 4 tool calls" in last["messages"][-1]["content"]
+
+
+def test_at_the_tool_limit_an_empty_reply_falls_back_to_the_data(db):
+    more = LLMResponse(tool_calls=[ToolCall("c0", "get_transactions", {})])
+    llm = FakeLLM({"support": [_two("a"), _two("b"), more, ""]})
+    out = support.resolve(_account_state("Are my machines ok?"), deps(llm, db_path=db))
+    assert out["drafts"][-1].startswith("Your account data:")
+    assert "T-1988-A" in out["drafts"][-1]

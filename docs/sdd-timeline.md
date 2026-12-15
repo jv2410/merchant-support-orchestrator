@@ -169,6 +169,7 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 161 | 18:37 | 1306 | docs | `d99d31e` docs(evals): prompt-consistency attempt recorded, not merged (pass^5 8/10 against the 9/10 rule) |
 | 162 | 21:31 | 1479 | tests | `b845d9b` test: leakage check also covers multi-turn history and example question lines |
 | 163 | 21:43 | 1491 | fix | `71bd8e1` fix(write-action): a proposed advance expires and is checked again before it runs |
+| 164 | 21:43 | 1492 | fix | `a991195` fix(operator): the shared demo key acts as shared-operator-key, never as a named operator |
 
 This commit and later ones follow the table; run the script for the full list.
 

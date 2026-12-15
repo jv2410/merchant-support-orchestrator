@@ -38,7 +38,14 @@ def resolve(state: GraphState, deps: Deps) -> dict:
             reminded = True
             messages += [{"role": "assistant", "content": resp.text}, NEEDS_DATA]
             continue
-        if not resp.tool_calls or calls >= MAX_TOOL_CALLS:
+        if not resp.tool_calls:
+            break
+        if calls >= MAX_TOOL_CALLS:
+            # The model still wants tools after the cap: one last call without tools, so the
+            # answer is written from the data already read (never an empty reply).
+            messages.append(TOOL_LIMIT_REACHED)
+            resp = deps.llm.complete(messages, agent="support")
+            usage_state["usage"] = track(usage_state, resp)
             break
         messages.append(resp.assistant_message or _assistant_message(resp))
         for tc in resp.tool_calls:
@@ -66,6 +73,8 @@ def resolve(state: GraphState, deps: Deps) -> dict:
                 }
             )
     text = resp.text.strip()
+    if not text and tool_results:  # still nothing written: the data itself, templated
+        text = degraded.account_answer(tool_results, lang=_lang(state))
     if calls == 0 and _asks_about_account(state):
         text = degraded.TEXT[_lang(state)]["no_account_data"]  # never an account answer sans data
     return {
@@ -101,6 +110,11 @@ def _resolve_degraded(state: GraphState, deps: Deps) -> dict:
     }
 
 
+TOOL_LIMIT_REACHED = {
+    "role": "user",
+    "content": f"(Note from the system, not the merchant.) The limit of {MAX_TOOL_CALLS} tool "
+    "calls was reached. Answer now, only from the tool results above; say what is missing.",
+}
 NEEDS_DATA = {
     "role": "user",
     "content": "(Note from the system, not the merchant.) This is a question about the "
