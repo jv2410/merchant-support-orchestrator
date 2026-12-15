@@ -27,7 +27,7 @@ Leak-free prompts, current code, `gemini-3.5-flash-lite` (the default) unless st
 | Blind human check: 20 answers (`pass3v6` run 1, `sealed3`) scored by the author vs the judges | Claude judge: correctness 75% exact, 95% within ±1; groundedness 70% / 90%. Gemini judge: 80% / 100%; 95% / 100% | `agreement-blind-human-vs-judges-pass3v6-sealed3.json` |
 | Latency and cost (full mode, 50 answers) | p50 3.8 s, p95 6.7 s; US$ 0.0029 per question at paid-tier price (free tier: 0) | [`cost-2026-12-14.json`](evals/results/cost-2026-12-14.json) |
 
-The core (core-start → core-end) took 24 min, after the crawl and the failing security tests; 61 min from the spec commit to core-end. Every later step is a separate commit: [docs/sdd-timeline.md](docs/sdd-timeline.md).
+The core (core-start → core-end) took 24 min, after the crawl and the failing security tests; 61 min from the spec commit to core-end. All of it, the core included, was written with Claude Code agents under the spec (every commit has a `Co-Authored-By: Claude` trailer); the decisions, the review and the measurements are the author's. [How to read the history](docs/history-guide.md); every commit: [docs/sdd-timeline.md](docs/sdd-timeline.md).
 
 ## Goals not met
 
