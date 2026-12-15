@@ -253,6 +253,49 @@
           "legendFormat": "{{mode}}{{node}}{{reason}}{{tool}}"
         }
       ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Answer quality signals",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(getnet_verifier_rejections_total[1h]))",
+          "legendFormat": "verifier rejections"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (reason) (increase(getnet_refusals_total[1h]))",
+          "legendFormat": "refusal {{reason}}"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(increase(getnet_account_answers_without_data_total[1h]))",
+          "legendFormat": "account answers without data"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(increase(getnet_error_code_page_missing_total[1h]))",
+          "legendFormat": "error-code page missing"
+        }
+      ]
     }
   ]
 }

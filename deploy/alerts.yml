@@ -61,3 +61,30 @@ groups:
         labels: {severity: ticket}
         annotations:
           summary: "No chat requests for 30 minutes at a time that had traffic yesterday"
+
+      - alert: VerifierRejectingOften
+        # Product answers rejected by the verifier: retrieval or the model drifting.
+        expr: |
+          sum(rate(getnet_verifier_rejections_total[1h]))
+            / clamp_min(sum(rate(getnet_requests_total[1h])), 1e-9) > 0.2
+        for: 1h
+        labels: {severity: ticket}
+        annotations:
+          summary: "The verifier rejected more than 20% of answers in the last hour"
+
+      - alert: AccountAnswersWithoutData
+        # Account questions where Support read no data even after being asked again.
+        expr: sum(increase(getnet_account_answers_without_data_total[1h])) > 5
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 5 account questions in an hour could not read the account"
+
+      - alert: ErrorCodePagesMissing
+        # Error codes the merchants ask about that have no official page in the index.
+        expr: sum(increase(getnet_error_code_page_missing_total[1d])) > 10
+        for: 1h
+        labels: {severity: ticket}
+        annotations:
+          summary: "More than 10 error-code explanations replaced in a day: crawl the missing pages"
+

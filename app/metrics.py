@@ -9,6 +9,10 @@ HELP = {
     "getnet_handoffs_total": "Conversations handed to a human operator, by reason.",
     "getnet_llm_fallbacks_total": "Requests rerun on the degraded graph after an LLM failure.",
     "getnet_tool_calls_total": "Tool calls made by the agents, by tool.",
+    "getnet_verifier_rejections_total": "Knowledge drafts rejected by the verifier.",
+    "getnet_refusals_total": "Answers that were a fixed refusal, by reason.",
+    "getnet_account_answers_without_data_total": "Account questions answered without data.",
+    "getnet_error_code_page_missing_total": "Error-code explanations replaced (no page).",
 }
 
 

@@ -32,7 +32,7 @@ If the LLM fails after retries and the provider fallback, the same request is re
 
 ## Observability and production monitoring
 
-**Prometheus `/metrics`** (operator key, scrape with the `X-API-Key` header), five counters, a latency histogram and time per node ([`app/metrics.py`](../app/metrics.py), [`tests/api/test_metrics.py`](../tests/api/test_metrics.py)):
+**Prometheus `/metrics`** (operator key, scrape with the `X-API-Key` header), nine counters (four of them answer-quality signals: verifier rejections, refusals by reason, account answers without data, error-code explanations replaced), a latency histogram and time per node ([`app/metrics.py`](../app/metrics.py), [`tests/api/test_metrics.py`](../tests/api/test_metrics.py)):
 
 **Alert rules** in [`deploy/alerts.yml`](../deploy/alerts.yml): LLM fallbacks above 5% of requests, every answer in degraded mode for 15 min (no key, revoked key or billing stopped), p95 latency above 20 s, handoffs above 15% of requests, more than 20 guard blocks in 5 min, and no traffic at an hour that had traffic the day before. Thresholds are starting points for a pilot, not tuned on production traffic; `test_alert_rules_use_only_exposed_metrics_and_labels` keeps them in line with `/metrics`.
 

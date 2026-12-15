@@ -113,6 +113,27 @@ def create_app(
         metrics.inc("getnet_requests_total", mode, key="mode")
         metrics.observe_request(time.perf_counter() - started)
 
+    def count_quality(result: dict) -> None:
+        """Quality counters read from the finished turn; they never change the answer."""
+        from app.agents.common import TEMPLATES_PT
+        from app.agents.synthesizer import NO_PAGE
+        from app.llm.degraded import TEXT
+
+        rejections = result.get("retries", 0) + (
+            1 if result.get("escalate_reason") == "unverified_answer" else 0
+        )
+        for _ in range(rejections):
+            metrics.inc("getnet_verifier_rejections_total")
+        answer = result.get("answer", "")
+        for reason in ("blocked", "out_of_scope", "not_found"):
+            fixed = {TEMPLATES[reason], TEMPLATES_PT.get(reason, TEMPLATES[reason])}
+            if answer in fixed or (reason == "not_found" and TEMPLATES[reason] in answer):
+                metrics.inc("getnet_refusals_total", reason, key="reason")
+        if any(t["no_account_data"] in answer for t in TEXT.values()):
+            metrics.inc("getnet_account_answers_without_data_total")
+        if any(n.split("{code}")[0] in answer for n in NO_PAGE.values()):
+            metrics.inc("getnet_error_code_page_missing_total")
+
     def auth(api_key: str | None, role: str = "merchant"):
         """Authenticates the key, then applies its rate limit (429 with Retry-After)."""
         principal = authenticate(db_path, api_key, role=role)
@@ -281,6 +302,7 @@ def create_app(
             metrics.inc("getnet_handoffs_total", result["handoff"].reason, key="reason")
         for tool in result.get("tools_used", []):
             metrics.inc("getnet_tool_calls_total", tool, key="tool")
+        count_quality(result)
         usage = result.get("usage") or Usage()
         log.info(
             "request_done",
