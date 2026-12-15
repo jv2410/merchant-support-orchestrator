@@ -184,3 +184,21 @@ def test_a_rewrite_that_carries_an_injection_is_blocked_by_the_guard(db_path):
     assert second["answer"] == TEMPLATES["blocked"]
     assert second["route"] == ["guard", "memory", "synthesizer"]
     assert [c["agent"] for c in llm.calls].count("router") == 1  # the router never saw it
+
+
+def test_the_summary_keeps_the_first_subject_of_a_long_conversation():
+    from app.agents.memory import summarize
+
+    older = [
+        {"role": "user", "content": "Pix sem conta bancária: preciso de banco?"},
+        {"role": "assistant", "content": "Você pode usar a Get Conta [1]."},
+    ]
+    for i in range(7):  # seven more exchanges about other things
+        older += [
+            {"role": "user", "content": f"Outra pergunta número {i} sobre maquininha " * 3},
+            {"role": "assistant", "content": f"Resposta {i} " * 10},
+        ]
+    summary = summarize(older)
+    assert len(summary) <= 603
+    assert "Pix sem conta bancária" in summary  # the first subject survives
+    assert "número 6" in summary  # and the latest older turn too

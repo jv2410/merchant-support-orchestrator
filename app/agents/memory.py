@@ -78,4 +78,9 @@ def summarize(older: list[dict], limit: int = 600) -> str:
         elif m["role"] in ("assistant", "operator"):
             parts.append(f"{'Operator' if m['role'] == 'operator' else 'Assistant'}: {text[:120]}")
     summary = " | ".join(parts)
-    return summary[-limit:] if len(summary) > limit else summary
+    if len(summary) <= limit:
+        return summary
+    # Keep the start (the subject and the data first mentioned) and the end (the latest
+    # older turns), within the same total size.
+    head, tail = summary[: limit // 2].rstrip(), summary[-(limit // 2) :].lstrip()
+    return f"{head} … {tail}"

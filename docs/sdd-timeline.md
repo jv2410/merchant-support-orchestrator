@@ -171,6 +171,8 @@ The spec (constitution, spec with acceptance criteria, plan, tasks) was the firs
 | 163 | 21:43 | 1491 | fix | `71bd8e1` fix(write-action): a proposed advance expires and is checked again before it runs |
 | 164 | 21:43 | 1492 | fix | `a991195` fix(operator): the shared demo key acts as shared-operator-key, never as a named operator |
 | 165 | 21:44 | 1492 | fix | `7d48798` fix(support): at the tool-call limit the answer is written from the data already read |
+| 166 | 21:45 | 1493 | fix | `fc596f2` fix(memory): the rewritten message goes through the guard again before the router |
+| 167 | 21:45 | 1494 | docs | `28f0c6b` docs(readme): S04 read with the router rule written after it failed; S01 judged 2 for missing prices; decisions aligned with the blind human check |
 
 This commit and later ones follow the table; run the script for the full list.
 
