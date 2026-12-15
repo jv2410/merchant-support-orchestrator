@@ -27,6 +27,9 @@ def _eval_questions() -> list[tuple[str, str]]:
             for field in ("message", "query", "question"):
                 if isinstance(case.get(field), str):
                     out.append((f"{path.name}:{case.get('id')}", case[field]))
+            for turn in case.get("history", []) or []:  # earlier turns of multi-turn cases
+                if isinstance(turn, str):
+                    out.append((f"{path.name}:{case.get('id')}", turn))
             for turn in case.get("turns", []) or []:
                 if isinstance(turn, dict) and isinstance(turn.get("message"), str):
                     out.append((f"{path.name}:{case.get('id')}", turn["message"]))
@@ -39,7 +42,9 @@ def _prompt_examples() -> list[str]:
         examples += [
             a or b
             for a, b in re.findall(
-                r'^(?:Message: "(.*)"|Merchant: (.*))$', path.read_text(encoding="utf-8"), re.M
+                r'^(?:Message: "(.*)"|(?:Merchant|Question|Latest message): (.*))$',
+                path.read_text(encoding="utf-8"),
+                re.M,
             )
         ]
     return examples
