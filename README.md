@@ -11,7 +11,7 @@ The body is the challenge's (`message`, `user_id`); the `X-API-Key` header is re
 
 A containerized FastAPI service where cooperating agents answer Getnet merchants: a **Router** plans the work, a **Knowledge** agent answers from Getnet's official website (RAG) and from web tools, a **Customer Support** agent reads the authenticated merchant's own data through tools, and an **Escalation** agent hands the conversation to a human operator. It was built spec-first: the specification in [`specs/001-multi-agent-support/`](specs/001-multi-agent-support/) was committed before any code, and the git history shows the order.
 
-Demo video: _link added on submission_.
+Demo video (14 min, unlisted): https://youtu.be/u-pNYx6EuD8
 
 
 ## Current results
